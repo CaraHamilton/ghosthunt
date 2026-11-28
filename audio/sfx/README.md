@@ -16,6 +16,7 @@ need to change any code. Any name without a file stays silent.
 | File | When |
 |---|---|
 | `tools/set_down` | Putting a tool down (right click or Q) |
+| `tools/fog_machine` | Loops while the fog machine is on the floor (set Loop Mode to Forward in its Import tab) |
 | `tools/pick_up` | Picking a tool up |
 | `tools/holy_water_throw` | Throwing a flask |
 | `tools/holy_water_splash` | The flask landing (in the world, at the splash) |
@@ -35,6 +36,7 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 | `objects/switch_on` / `objects/switch_off` | `_on` things: sinks, tubs |
 | `objects/knock_over` / `objects/set_right` | `_knocked` things: book stacks |
 | `objects/break` | `_broken` things: jars, the vanity |
+| `objects/running_water` | Loops while a sink or tub is on (`_on` things) |
 | `objects/start_playing` | `_played` things: the rocking chair |
 | `objects/light_fire` / `objects/put_out_fire` | `_lit` things: fireplaces, candles |
 
