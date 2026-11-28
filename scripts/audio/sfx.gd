@@ -31,7 +31,7 @@ const PITCH_VARIATION := 0.06
 const BUS := &"SFX"
 ## How far (px) away a world sound can still be heard. The house is roughly
 ## 40 tiles across, so a sink running a room or two away is faint but there.
-const MAX_DISTANCE := 480.0
+const MAX_DISTANCE := 300.0
 ## How fast world sounds fade with distance (1 = linear, higher = drops off
 ## sooner).
 const ATTENUATION := 1.5

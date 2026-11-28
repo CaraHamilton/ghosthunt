@@ -31,6 +31,8 @@ const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.UP, Vector2i.LEFT, Vect
 ## whatever stands on the tile (see _ready). The figure sorts twice as far, in
 ## front of the fog.
 const FOG_SORT_NUDGE := 0.25
+## Loops while the machine is on the floor (res://audio/sfx/, see Sfx).
+const RUNNING_SOUND := "tools/fog_machine"
 
 @export var machine_art: Texture2D = preload("res://art/overworld/fog_machine_overworld.png")
 ## Which 16x16 frame of `machine_art` is the machine (counting from 0).
@@ -55,6 +57,9 @@ const FOG_SORT_NUDGE := 0.25
 @export var figure_frame_time := 0.15
 ## Seconds for the figure to fade fully in or out.
 @export var figure_fade_time := 0.4
+## How loud the machine's running sound is (dB; 0 = as exported, -6 = about
+## half).
+@export var running_volume_db := -6.0
 
 var _fog_rects: Array[Rect2] = []   # the fog's tiles, in world space
 var _fog_sprites := {}   # side (Vector2i) -> Sprite2D
@@ -100,6 +105,25 @@ func _ready() -> void:
 	_figure.visible = false
 	add_child(_figure)
 	_update_fog_frames()
+	_start_running_sound()
+
+
+## Loops the machine's running sound for as long as it's on the floor. It
+## stops by itself when the machine is picked up (the node goes away).
+func _start_running_sound() -> void:
+	var stream := Sfx.get_stream(RUNNING_SOUND)
+	if stream == null:
+		return
+	var player := AudioStreamPlayer2D.new()
+	player.stream = stream
+	player.bus = Sfx.BUS
+	player.volume_db = running_volume_db
+	player.max_distance = Sfx.MAX_DISTANCE
+	player.attenuation = Sfx.ATTENUATION
+	# Starts over when it ends, in case the file isn't set to loop.
+	player.finished.connect(player.play)
+	add_child(player)
+	player.play()
 
 
 func _process(delta: float) -> void:

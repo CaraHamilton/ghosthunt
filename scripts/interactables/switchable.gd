@@ -147,6 +147,11 @@ const DEFAULT_SOUNDS := {
 	"_played": ["objects/start_playing", ""],
 	"_lit": ["objects/light_fire", "objects/put_out_fire"],
 }
+## The loop used when loop_sound is empty, by tag: plays the whole time it
+## shows its other look (e.g. water running from a sink or tub that's on).
+const DEFAULT_LOOP_SOUNDS := {
+	"_on": "objects/running_water",
+}
 
 ## Draws `art` (a Prop just for its drawing). Not saved in the scene.
 var _art_node: Prop
@@ -487,9 +492,23 @@ func _play_change_sound() -> void:
 	Sfx.play(sound, global_position, sound_volume_db)
 
 
+## The loop to play while changed: loop_sound, or its tag's default.
+func _loop_stream() -> AudioStream:
+	if loop_sound:
+		return loop_sound
+	var tag := change_tag()
+	for kind: String in DEFAULT_LOOP_SOUNDS:
+		if tag.ends_with(kind):
+			return Sfx.get_stream(DEFAULT_LOOP_SOUNDS[kind])
+	return null
+
+
 ## Starts loop_sound while it shows its other look, and stops it after.
 func _update_loop_sound() -> void:
-	if Engine.is_editor_hint() or not is_inside_tree() or loop_sound == null:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
+	var stream := _loop_stream()
+	if stream == null:
 		return
 	if not changed:
 		if _loop_player:
@@ -497,7 +516,7 @@ func _update_loop_sound() -> void:
 		return
 	if _loop_player == null:
 		_loop_player = AudioStreamPlayer2D.new()
-		_loop_player.stream = loop_sound
+		_loop_player.stream = stream
 		_loop_player.bus = Sfx.BUS
 		_loop_player.volume_db = loop_volume_db
 		_loop_player.max_distance = Sfx.MAX_DISTANCE
