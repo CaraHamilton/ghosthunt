@@ -2,8 +2,9 @@ class_name LanternItem
 extends ItemInstance
 ## The lantern: the player's only light. It glows on its own (no need to hold
 ## F) whenever it's the selected toolbar item, or lying on the floor. Carried
-## but not selected, it's off and the player is in the dark. F (or left click)
-## within reach of a fireplace or candle lights it or puts it out.
+## but not selected, it's off and the player is in the dark. F or left click
+## (X or the right trigger on a controller) within reach of a fireplace or
+## candle lights it or puts it out.
 ##
 ## The light itself is res://scenes/lantern_light.tscn (tweak its colour and
 ## size there). It moves between the player and the lantern's floor node.

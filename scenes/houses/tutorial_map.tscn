@@ -417,3 +417,6 @@ facing = 2
 
 [node name="TeddyBear" parent="Furniture" unique_id=2013809813 instance=ExtResource("37_r64ms")]
 position = Vector2(408, 96)
+
+[node name="TeddyBear2" parent="Furniture" unique_id=1131091306 instance=ExtResource("37_r64ms")]
+position = Vector2(120, 320)

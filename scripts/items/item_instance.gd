@@ -17,6 +17,10 @@ var holder: Player
 var world_node: Node2D
 ## If true, the player stands still while using this item.
 var blocks_movement := false
+## If true, it's in use the whole time it's the selected toolbar item - no
+## button to hold (the thermometer, EMF reader and UV light). Set in the
+## item's _init.
+var always_on := false
 
 var display_name: String:
 	get:
@@ -46,7 +50,8 @@ func split(amount: int) -> ItemInstance:
 
 # --- Hooks: override these in an item's script ------------------------------
 
-## Called when the player starts using the item (F / left mouse).
+## Called when the player starts using the item (F / left mouse - or, for
+## an always_on item, as soon as it's selected).
 func start_use() -> void:
 	pass
 

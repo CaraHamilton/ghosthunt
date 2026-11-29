@@ -11,7 +11,8 @@ extends PanelContainer
 ## separation, and the Gap node between the two lists.
 ##
 ## While it's open the player can't move or use items (the game keeps
-## running, so the ghost can still hunt). Close with F, Esc or the button.
+## running, so the ghost can still hunt). Close with F, Esc or the button. On
+## a controller: the D-pad moves between the rows, A ticks one, B or X closes.
 
 const INK := Color("000000")
 ## Ghost types that don't fit the marked evidence.
@@ -46,9 +47,11 @@ func _ready() -> void:
 		row.focus_mode = Control.FOCUS_NONE
 		row.add_theme_font_size_override("font_size", 20)
 		row.add_theme_constant_override("h_separation", 8)
-		for state in ["normal", "pressed", "focus"]:
+		for state in ["normal", "pressed"]:
 			row.add_theme_stylebox_override(state, row_style)
-		row.add_theme_stylebox_override("hover", row_hover_style)
+		# (Focus only happens on a controller - it shows like the mouse hovering.)
+		for state in ["hover", "focus"]:
+			row.add_theme_stylebox_override(state, row_hover_style)
 		row.pressed.connect(_on_evidence_pressed.bind(evidence))
 		evidence_list.add_child(row)
 		_evidence_rows[evidence] = row
@@ -76,12 +79,15 @@ func open(journal: JournalItem, player: Player) -> void:
 	_refresh()
 	visible = true
 	player.set_in_menu(true)
+	if Controls.using_gamepad:
+		Controls.focus_first(_focus_buttons())
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
+	Controls.drop_focus(_focus_buttons())
 	if is_instance_valid(_player):
 		_player.set_in_menu(false)
 	_journal = null
@@ -97,10 +103,24 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	var key_use := event is InputEventKey and event.is_action_pressed("use_tool")
+	if Controls.wants_focus(event, _focus_buttons()):
+		Controls.focus_first(_focus_buttons())
+		get_viewport().set_input_as_handled()
+		return
+	# F or X closes it too (not a click or the trigger: clicks tick the boxes,
+	# and a held trigger keeps sending presses).
+	var key_use := (event is InputEventKey or event is InputEventJoypadButton) \
+			and event.is_action_pressed("use_tool")
 	if event.is_action_pressed("ui_cancel") or key_use:
 		close()
 		get_viewport().set_input_as_handled()
+
+
+## The evidence rows and the Close button, for controller focus (Controls).
+func _focus_buttons() -> Array:
+	var buttons: Array = _evidence_rows.values()
+	buttons.append(close_button)
+	return buttons
 
 
 ## Clicking a row moves it on to the next mark: empty -> found -> ruled out.

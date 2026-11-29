@@ -135,6 +135,7 @@ static func game_time() -> float:
 
 func _ready() -> void:
 	current = self
+	Controls.add_menu_buttons()
 	randomize()
 	# Always on in the game. (Hide the Darkness and HUD nodes in the editor
 	# while painting the map - they cover/darken the editor view too.)
@@ -167,6 +168,14 @@ func _ready() -> void:
 	toolbar.player = player
 	thermometer_overlay.player = player
 	emf_overlay.player = player
+
+
+## Notes whether the player is on a controller or mouse and keyboard (see
+## Controls) - every event, before anything uses it.
+func _input(event: InputEvent) -> void:
+	Controls.note(event)
+	if is_game_over:
+		_update_restart_hint()
 
 
 ## F11 switches between fullscreen and a window.
@@ -281,6 +290,15 @@ func _show_end_screen(title: String, stats: String, color: Color) -> void:
 	game_over_title.add_theme_color_override("font_color", color)
 	game_over_stats.text = stats
 	game_over_panel.visible = true
+	_update_restart_hint()
+
+
+## The end screen's hint names the button for the controller or keyboard,
+## whichever the player is using.
+func _update_restart_hint() -> void:
+	var hint := game_over_panel.get_node_or_null("Box/Hint") as Label
+	if hint:
+		hint.text = "Press Start to try again" if Controls.using_gamepad else "Press R to try again"
 
 
 # --- The ritual -----------------------------------------------------------------

@@ -1,6 +1,6 @@
 class_name UVLight
 extends ItemInstance
-## A UV flashlight. While held (F / left mouse) it shines a purple beam of
+## A UV flashlight. While it's in hand (no button needed) it shines a purple beam of
 ## real light about 4 tiles in front of the holder. Ghost residue (left by
 ## some ghost types on things they touch) glows green wherever the beam falls
 ## on it - see UVBeam.
@@ -9,6 +9,12 @@ extends ItemInstance
 ## pixels of each frame of the held_sheet, so it follows the hand's bob and
 ## any redraw. Frames with no lens showing (facing up, the light is in front
 ## of her) use the facing-down lens, mirrored to her other side.
+
+
+## Always in use while it's in hand - no button to hold.
+func _init() -> void:
+	always_on = true
+
 
 ## Where the beam starts if the held art has no lens to find (player space).
 const DEFAULT_LENS := Vector2(0, -6)
