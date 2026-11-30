@@ -9,5 +9,5 @@ script = ExtResource("1_14joa")
 art = ExtResource("2_14joa")
 residue_position = Vector2(0, -10)
 residue_art = ExtResource("3_p3wm7")
-footprint = Vector2(16, 16)
+footprint = Vector2(10, 10)
 player_can_use = true

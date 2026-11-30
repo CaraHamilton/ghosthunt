@@ -15,5 +15,5 @@ icon = ExtResource("1_hgv0d")
 held_sheet = ExtResource("3_held")
 floor_sprite = ExtResource("1_q5m27")
 can_place_on_surfaces = true
-footprint = Vector2(6, 12)
+footprint = Vector2(8, 14)
 instance_script = ExtResource("2_script")

@@ -69,6 +69,15 @@ const FALLBACK_TAGS := [
 	set(value):
 		side_footprint = value
 		queue_redraw()
+## Move it so its footprint sits in the middle of the floor tile(s) it's over,
+## instead of along the front edge - for furniture smaller than its tiles,
+## like a standing lamp. Draw the art standing on the bottom of its canvas as
+## usual; this moves the art along with the footprint. The editor draws it
+## where it will end up; the node itself only moves when the game starts.
+@export var center_on_tile := false:
+	set(value):
+		center_on_tile = value
+		queue_redraw()
 ## Colour of the placeholder box (unused once the prop has art).
 @export var color := Color("8a5a3b"):
 	set(value):
@@ -109,7 +118,10 @@ var _sheet_time := 0
 func _ready() -> void:
 	set_process(animation != "")
 	if Engine.is_editor_hint():
+		# Redraw when moved, to show where center_on_tile puts it.
+		set_notify_transform(true)
 		return
+	global_position += tile_center_shift()
 	collision_mask = 0
 	collision_layer = 0
 	if solid and not flat:
@@ -137,7 +149,25 @@ func get_footprint() -> Rect2:
 	return Rect2(global_position + Vector2(-size.x / 2.0, -size.y), size)
 
 
+## With center_on_tile: how far (px) to move it so its footprint is in the
+## middle of the floor tile(s) it's over - one tile for a lamp, the middle of
+## two for something 20px wide. Zero with it off, or outside a house.
+func tile_center_shift() -> Vector2:
+	if not center_on_tile:
+		return Vector2.ZERO
+	return DecorSnap.center_shift(self, current_footprint())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and center_on_tile:
+		queue_redraw()
+
+
 func _draw() -> void:
+	# In the editor, draw it where center_on_tile will put it (in the game
+	# it has already moved there).
+	if Engine.is_editor_hint():
+		draw_set_transform(tile_center_shift())
 	var size := current_footprint()
 	var r := Rect2(-size.x / 2.0, -size.y, size.x, size.y)
 	if art:

@@ -21,18 +21,29 @@ var item: ItemInstance
 ## node sits at the table's front edge (to Y-sort in front of it) and the
 ## item is drawn up on its top. 0 on the floor. Set before adding the node.
 var elevation := 0.0
+## On the floor: how far (px) the node sits above its tile's front edge, so
+## the item's base is in the middle of the tile. The whole node moves up (not just the art), so it Y-sorts
+## from its base like furniture: the player standing just in front of it is
+## drawn in front. Set before adding the node (see `place`).
+var tile_lift := 0.0
 
 
 ## Puts `item` on the floor at `at` in `world` and returns the node
 ## representing it (an ItemPickup, or the item's own world scene). Its world
 ## scene needs an `elevation` property to be placed on tables.
-static func drop(item: ItemInstance, world: Node2D, at: Vector2, raise := 0.0) -> Node2D:
+## `lift` centres it on its tile (see tile_lift): the node goes that much
+## higher, if its scene has a `tile_lift` property (ItemPickup, Doll and
+## Poultice do).
+static func drop(item: ItemInstance, world: Node2D, at: Vector2, raise := 0.0, lift := 0.0) -> Node2D:
 	var scene: PackedScene = item.data.world_scene if item.data.world_scene else load(DEFAULT_SCENE_PATH)
 	var node: Node2D = scene.instantiate()
 	node.item = item
 	node.position = at
 	if "elevation" in node:
 		node.elevation = raise
+	if lift != 0.0 and "tile_lift" in node:
+		node.tile_lift = lift
+		node.position.y -= lift
 	world.add_child(node)
 	item.holder = null
 	item.world_node = node
@@ -43,14 +54,26 @@ static func drop(item: ItemInstance, world: Node2D, at: Vector2, raise := 0.0) -
 ## Places `item` on a tile: `spot` is from House.get_place_spot (and must be
 ## ok). The tile then counts as taken until the item is picked up.
 static func place(item: ItemInstance, world: Node2D, spot: Dictionary) -> Node2D:
-	var node := drop(item, world, spot.position, spot.elevation)
+	# Centre its base on the tile (see ItemData.footprint): on the floor the
+	# node moves up (tile_lift); on a table it rests further back on the top
+	# instead (the node stays at the table's front edge, so it still sorts in
+	# front of the table).
+	var back := DecorSnap.center_lift(item.data.footprint.y)
+	var lift := 0.0
+	if spot.surface == null:
+		lift = back
+	elif Game.current and Game.current.house:
+		spot = spot.duplicate()
+		Game.current.house.push_back_on_surface(spot, back)
+	var node := drop(item, world, spot.position, spot.elevation, lift)
 	node.set_meta("place_tile", spot.cell)
 	# The tile outline shown when it was placed (lifted onto the table top for
 	# a table) - right click shows the same one to pick it up.
 	node.set_meta("place_rect", spot.rect)
 	node.add_to_group(House.PLACED_GROUP)
 	if spot.surface == null:
-		_add_blocker(node, item.data.footprint)
+		var lifted: float = node.get("tile_lift") if "tile_lift" in node else 0.0
+		_add_blocker(node, item.data.footprint, lifted)
 	return node
 
 
@@ -60,7 +83,8 @@ static func place(item: ItemInstance, world: Node2D, spot: Dictionary) -> Node2D
 ## layer, the ghost doesn't, so ghosts pass straight over it. It's a child of
 ## the item's node, so it goes when the item is picked up. (Tools on tables
 ## don't need one - the table already blocks.)
-static func _add_blocker(node: Node2D, footprint: Vector2) -> void:
+## `lift`: how far the node sits above the tile's front edge (tile_lift).
+static func _add_blocker(node: Node2D, footprint: Vector2, lift := 0.0) -> void:
 	var size := footprint.clamp(Vector2.ZERO, Vector2(16, 16))
 	if size.x <= 0.0 or size.y <= 0.0:
 		return  # no footprint: the player walks over it too
@@ -72,7 +96,8 @@ static func _add_blocker(node: Node2D, footprint: Vector2) -> void:
 	var rect := RectangleShape2D.new()
 	rect.size = size
 	shape.shape = rect
-	shape.position = Vector2(0, -8)  # the tile's middle (the node sits on its bottom edge)
+	# The tile's middle (the node sits on its bottom edge, or `lift` above it).
+	shape.position = Vector2(0, -8 + lift)
 	body.add_child(shape)
 	node.add_child(body)
 

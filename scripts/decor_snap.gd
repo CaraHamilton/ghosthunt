@@ -43,6 +43,57 @@ static func spot_for(node: Node2D) -> Dictionary:
 	return house.get_place_spot(cell, true, obstacles)
 
 
+## Center On Tile, for something placed by hand (furniture, unsnapped
+## decor): how far (px) to move `node` so a footprint of `size` (its origin
+## at the footprint's bottom-centre) sits in the middle of the floor tile(s)
+## it's over - one tile for a lamp, the middle of two for something 20px
+## wide. Zero outside a house.
+static func center_shift(node: Node2D, size: Vector2) -> Vector2:
+	var house := house_of(node)
+	if house == null or house.floor_layer == null or house.floor_layer.tile_set == null:
+		return Vector2.ZERO
+	var tile := Vector2(house.floor_layer.tile_set.tile_size)
+	var center := node.global_position - Vector2(0, size.y / 2.0)
+	# How many tiles it spans each way (at least one).
+	var tiles := Vector2(
+		maxf(1.0, ceilf(size.x / tile.x - 0.01)),
+		maxf(1.0, ceilf(size.y / tile.y - 0.01)))
+	# Where that many tiles would start if centred on it now, moved to the
+	# nearest tile edge; the footprint goes in the middle of them.
+	var start := center - tiles * tile / 2.0
+	var edge := house.tile_rect(house.tile_at(start)).position
+	if start.x - edge.x > tile.x / 2.0:
+		edge.x += tile.x
+	if start.y - edge.y > tile.y / 2.0:
+		edge.y += tile.y
+	return (edge + tiles * tile / 2.0 - center).round()
+
+
+## Centring something snapped to a tile (snapped decor, a placed tool): how
+## far (px) behind the tile's front edge the front of a base `depth` px deep
+## goes, to put it in the middle of the tile. Snapped decor draws its art
+## this much higher; a placed tool moves its whole node (ItemPickup.tile_lift).
+static func center_lift(depth: float) -> float:
+	return roundf((TILE_FOOTPRINT.y - clampf(depth, 0.0, TILE_FOOTPRINT.y)) / 2.0)
+
+
+## Centring snapped decor at `spot` (from spot_for, ok): how much
+## higher to draw its art so a base `depth` px deep sits in the middle of its
+## tile. On the floor, center_lift; up on a table, as far back on the top as
+## that (or as the table allows - see House.push_back_on_surface), the same
+## as a placed tool.
+static func snapped_center_lift(node: Node, spot: Dictionary, depth: float) -> float:
+	var back := center_lift(depth)
+	if spot.get("surface") == null:
+		return back
+	var house := house_of(node)
+	if house == null:
+		return 0.0
+	var moved := spot.duplicate()
+	house.push_back_on_surface(moved, back)
+	return moved.elevation - spot.elevation
+
+
 ## Editor: the box showing where snapped decor will go, drawn on `canvas`.
 ## White on the floor (what it blocks), blue up on a table (where it rests),
 ## red if it can't go there. `shift` is from the node to where it will

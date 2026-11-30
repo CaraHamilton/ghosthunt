@@ -1,0 +1,161 @@
+# Evidence and tools
+
+How the player works out which ghost it is, and what each tool does. For
+which ghost type shows which evidence, see the table in
+[ghosts.md](ghosts.md#ghost-types).
+
+## The goal
+
+1. Find the ghost's **favourite room** (the coldest room).
+2. Collect evidence and mark it in the **journal** until one ghost type is
+   left.
+3. Take that ghost's **poultice** from the craft table in the trailer.
+4. **Put it down** on a floor tile in the favourite room (not on a table,
+   not outside), then **light it with the lantern**. That starts the
+   ritual, and from then on the player can't move:
+   - It burns, and 3 s in the ghost appears on it.
+   - **Right poultice:** a second later the ghost is calmed, and you win.
+   - **Wrong poultice:** a second later the ghost attacks, and it's game
+     over when it reaches you.
+   - **Wrong room:** it just burns out and nothing comes (no message says
+     why). The poultice is used up and the player can move again.
+   - It can be lit during a hunt, but the ghost keeps hunting until it's
+     pulled in, so it can still catch you first.
+
+Being **caught during a hunt** is the other way to lose. Running out of
+sanity isn't.
+
+## The 6 kinds of evidence
+
+| Evidence | How to find it | Tool |
+|---|---|---|
+| **Freezing** | The favourite room drops **below 0 °C** | Thermometer |
+| **EMF 5** | The EMF reader hits **5** near something the ghost did | EMF reader |
+| **Doll possession** | The doll stands up and walks | Doll |
+| **UV residue** | Green handprints glow under UV light on things the ghost touched | UV light |
+| **Fog figure** | A ghostly figure shows up in fog while the ghost passes through it | Fog machine |
+| **Holy water** | A visible ghost **freezes** (icy tint) when splashed | Holy water |
+
+Defined in `scripts/evidence.gd`. Each ghost type's script turns its 3 on
+(see `scripts/ghost_types/`).
+
+## Starting toolbar
+
+Lantern, thermometer, EMF reader, doll, UV light, fog machine, holy water
+(10 flasks), journal. Set in `STARTING_ITEMS` in `scripts/game.gd`; each
+item's settings are in `items/*.tres`.
+
+**Always on in hand:** the thermometer, EMF reader and UV light work as soon
+as they're the selected item, with no button to hold.
+
+One item per tile. Lantern, thermometer, EMF reader and UV light can also
+go on tables.
+
+## Controls
+
+| Action | Keyboard and mouse | Controller |
+|---|---|---|
+| Walk | WASD / arrows (Shift runs) | Left stick / D-pad |
+| Use the selected item | F / left click | X / right trigger |
+| Use a house object, pick up a tool | E / Space | A |
+| Put the selected item down | Q (hold to see the tile, let go to place), or right click | Y (hold, let go to place) |
+| Change toolbar slot | 1–9 / mouse wheel | LB / RB |
+| Aim holy water | Mouse | Right stick |
+| Close a window | Esc | B |
+| Try again after game over | R | Start |
+
+The game switches between the two automatically: it hides the mouse
+pointer on a controller, and hints show the right buttons. Controller
+buttons are in **Project Settings → Input Map**; see `scripts/controls.gd`.
+
+## Tools
+
+### Lantern
+The player's only light.
+- On whenever it's the selected toolbar item, or lying on the floor. Carried
+  but not selected, it's off, and the player is in the dark.
+- F next to a fireplace or candles lights them or puts them out.
+- F next to a poultice on the floor lights it, which starts the ritual (see
+  [The goal](#the-goal)).
+- Light settings: `scenes/lantern_light.tscn`.
+
+### Thermometer
+Reads the temperature of the room it's in, as a scale with no number,
+shown whenever it's in hand.
+- It keeps measuring in your pocket or on the floor, so you can leave one in
+  a room and come back.
+- It's slow to settle, like a real one: 20 °C → 5 °C takes about 20 s.
+  (`response_rate` 0.15, at most 0.8 °C/s.)
+
+**Room temperatures** (`scripts/room_temperatures.gd`):
+
+| Room | Heads towards |
+|---|---|
+| Normal room | 20 °C (±0.8 per room) |
+| Any room the ghost is passing through | 10 °C |
+| Favourite room, ghost inside (non-freezing types) | 1 °C |
+| Favourite room, ghost inside (**freezing** types) | −3 to −6 °C, rolled each visit |
+| Favourite room, ghost away | Never warms above 12 °C |
+
+Rooms cool at 3% of the gap per second and warm back at 1%. The favourite
+room starts 60% of the way cold, since the ghost was there before you
+arrived.
+
+### EMF reader
+Reads 0–5 within **32 px** of where the ghost did something. The EMF comes
+from what the ghost did, never from the ghost itself, and fades after
+**60 s** (`emf_duration` in `game.gd`).
+
+| What the ghost did | Level | Chance it's a **5** instead (EMF 5 types only) |
+|---|---|---|
+| Switched something on/off (sink) | 1–2 | 10% |
+| Knocked something over (books) | 2–3 | 30% |
+| Broke something / appeared (jar) | 4 | 50% |
+| Possessed the doll | none | — |
+
+During a hunt it goes haywire: random 1–4 everywhere, never 5.
+
+### UV light
+Shines a purple beam about 4 tiles ahead whenever it's in hand. **UV residue** glows
+green where the beam falls.
+- Residue-leaving types leave it on **50%** of the things they touch.
+- It fades after **90–120 s**. A fresh touch restarts that.
+- Never on the doll.
+- Where it shows on each object: that object's **UV Residue** settings
+  (position and picture) in the Inspector.
+
+### Fog machine
+Put it down, and it fills the 4 tiles beside it (left, right, up, down) with
+fog. Walls and solid furniture block a side.
+- Fog-figure types show as a figure that fades in while their feet are in
+  the fog.
+- Only while the ghost is wandering. Not while it's hunting, heading home
+  after a hunt, possessing the doll or appearing.
+- Plays a looping running sound while it's on the floor.
+
+### Doll
+No use in hand; put it down. Possessing types may possess it (see
+[ghosts.md](ghosts.md#doll-possession)). It remembers when the ghost last
+touched it, even if you pick it up.
+
+### Holy water
+A stack of **10** flasks. F throws one at the mouse pointer (on a
+controller, X or the right trigger throws where the right stick aims), up
+to **8 tiles** (128 px) away. It splashes a 32×32 px area. A box shows where it
+will land and turns red where it can't (a wall, furniture, behind a wall).
+
+If the splash hits the ghost **while it's visible**, holy-water types freeze
+for 3 s. Invisible ghosts aren't affected.
+
+### Journal
+F opens the journal. Mark each kind of evidence **found** (✓) or **ruled
+out** (✗). It lists the ghost types that still fit.
+
+### Poultices
+Taken from the **craft table** in the trailer, one per ghost type, and it
+never runs out. Put one down on a floor tile in the house, then light it
+with the lantern to start the ritual (see [The goal](#the-goal)).
+- Until it's lit, E or right click picks it back up.
+- Once burnt out, it stays for **3 s** (`burned_linger`), then fades over
+  **1 s** and frees its tile. Set on `scenes/poultice.tscn`.
+- Floor only: not on tables, not outside.

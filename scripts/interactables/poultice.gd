@@ -31,6 +31,11 @@ var item: PoulticeItem
 ## How far (px) above its position it's drawn (see ItemPickup.elevation).
 ## Always 0: poultices only go on the floor.
 var elevation := 0.0
+## How far (px) the node sits above its tile's front edge, so its base is
+## centred on the tile like any placed tool. Set by ItemPickup.drop, from
+## the footprint in items/poultice.tres; the ritual's cutscene (and the
+## ghost) goes here too.
+var tile_lift := 0.0
 ## Which ghost it captures (kept after `item` is cleared).
 var ghost_type := GhostBehavior.Type.BANSHEE
 var state := State.UNLIT

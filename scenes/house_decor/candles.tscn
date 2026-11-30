@@ -22,7 +22,7 @@ art = ExtResource("2_xh33p")
 show_while_changed = NodePath("FireLight")
 residue_position = Vector2(0, -10)
 residue_art = ExtResource("3_fjmms")
-footprint = Vector2(16, 16)
+footprint = Vector2(8, 4)
 player_can_use = true
 
 [node name="FireLight" type="PointLight2D" parent="." unique_id=1598184729 groups=["world_lights"]]

@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://dmdqmu31femkc" path="res://scenes/furniture/oak_tub.tscn" id="9_1epbi"]
 [ext_resource type="PackedScene" path="res://scenes/furniture/oak_desk.tscn" id="10_jesb6"]
 [ext_resource type="PackedScene" uid="uid://1vshd3cgqaor" path="res://scenes/furniture/yellow_rug_large.tscn" id="11_yy0c0"]
-[ext_resource type="PackedScene" path="res://scenes/furniture/purple_bed.tscn" id="12_ak3kv"]
+[ext_resource type="PackedScene" uid="uid://cv6fd7f0s81ge" path="res://scenes/furniture/purple_bed.tscn" id="12_ak3kv"]
 [ext_resource type="PackedScene" path="res://scenes/furniture/oak_chair.tscn" id="14_11kvn"]
 [ext_resource type="PackedScene" uid="uid://cxk75ch7ysy2" path="res://scenes/furniture/purple_rocking_chair.tscn" id="15_d25jf"]
 [ext_resource type="PackedScene" path="res://scenes/furniture/oak_nightstand.tscn" id="16_5ppp2"]
@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" uid="uid://cybldhuho7xvh" path="res://scenes/furniture/oak_rocking_chair.tscn" id="36_yy0c0"]
 [ext_resource type="PackedScene" uid="uid://jhd5h3p0e2o1" path="res://scenes/house_decor/plate_and_fork.tscn" id="37_ak3kv"]
 [ext_resource type="PackedScene" uid="uid://b24sk7chj4873" path="res://scenes/house_decor/teddy_bear.tscn" id="37_r64ms"]
+[ext_resource type="PackedScene" uid="uid://de2egd10un0cs" path="res://scenes/furniture/standing_lamp.tscn" id="38_r64ms"]
 
 [node name="House" type="Node2D" unique_id=845306811]
 z_index = -10
@@ -130,7 +131,6 @@ position = Vector2(456, 272)
 
 [node name="PurpleBed" parent="Furniture" unique_id=1241269602 instance=ExtResource("12_ak3kv")]
 position = Vector2(400, 80)
-footprint = Vector2(48, 32)
 
 [node name="OakNightstand" parent="Furniture" unique_id=2098263074 instance=ExtResource("16_5ppp2")]
 position = Vector2(440, 64)
@@ -388,9 +388,6 @@ position = Vector2(248, 344)
 [node name="MaroonRugLarge2" parent="Furniture" unique_id=1260755165 instance=ExtResource("20_miyd6")]
 position = Vector2(16, 376)
 
-[node name="DriftwoodPlant" parent="Furniture" unique_id=1765742083 instance=ExtResource("35_jesb6")]
-position = Vector2(112, 384)
-
 [node name="DriftwoodPlant2" parent="Furniture" unique_id=1225378117 instance=ExtResource("35_jesb6")]
 position = Vector2(376, 192)
 
@@ -420,3 +417,6 @@ position = Vector2(408, 96)
 
 [node name="TeddyBear2" parent="Furniture" unique_id=1131091306 instance=ExtResource("37_r64ms")]
 position = Vector2(120, 320)
+
+[node name="StandingLamp" parent="Furniture" unique_id=564972465 instance=ExtResource("38_r64ms")]
+position = Vector2(312, 376)
