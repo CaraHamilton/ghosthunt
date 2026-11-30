@@ -31,6 +31,11 @@ var item: DollItem:
 ## How far (px) above its position the doll is drawn, when it's placed on a
 ## table (see ItemPickup.elevation). Set before adding it to the scene.
 var elevation := 0.0
+## On the floor: how far (px) the node sits above its tile's front edge, so
+## its `footprint`-sized base is centred on the tile (see ItemPickup.tile_lift
+## - set by ItemPickup.drop for a placed doll, by _snap_to_tile for a toy
+## that starts on the map). Every tile it walks to is centred the same way.
+var tile_lift := 0.0
 
 ## How long (seconds) a possession lasts, picked at random each time.
 @export var min_possess_time := 5.0
@@ -212,7 +217,9 @@ func _plan_walk() -> Array[Dictionary]:
 				continue
 			var spot := house.get_place_spot(c, false)
 			if spot.ok and not _player_on(spot.rect):
-				next = spot
+				# Centred on that tile, like where it started.
+				next = spot.duplicate()
+				next.position.y -= tile_lift
 				break
 		if next.is_empty():
 			break
@@ -252,7 +259,17 @@ func _snap_to_tile() -> void:
 		if not spot.is_empty():
 			push_warning("%s can't snap to its tile (wall, furniture or no floor)" % name)
 		return
-	global_position = spot.position
+	# Its base centred on the tile: on the floor the node moves up; on a
+	# table it rests further back on the top (as a placed tool does).
+	var back := DecorSnap.center_lift(footprint.y)
+	if spot.surface == null:
+		tile_lift = back
+	else:
+		var house := DecorSnap.house_of(self)
+		if house:
+			spot = spot.duplicate()
+			house.push_back_on_surface(spot, back)
+	global_position = spot.position - Vector2(0, tile_lift)
 	elevation = spot.elevation
 	set_meta("place_tile", spot.cell)
 	set_meta("place_rect", spot.rect)
@@ -261,7 +278,7 @@ func _snap_to_tile() -> void:
 	# through it): `footprint` sized, in the middle of the tile. It's a
 	# child, so it walks along with the toy. (On a table, the table blocks.)
 	if spot.surface == null:
-		ItemPickup._add_blocker(self, footprint)
+		ItemPickup._add_blocker(self, footprint, tile_lift)
 
 
 ## The animations built from the art sheet: name -> (row, frame count).

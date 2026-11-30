@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bootx0r33v352"
-path="res://.godot/imported/driftwood.png-df4ab4fbdf42d746fb66f19b909c7923.ctex"
+uid="uid://dlbdv35fpqyr"
+path="res://.godot/imported/driftwood_plant.png-56b1778004b7262c8e1a970143e8fe5d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/house_decor/driftwood.png"
-dest_files=["res://.godot/imported/driftwood.png-df4ab4fbdf42d746fb66f19b909c7923.ctex"]
+source_file="res://art/house_decor/driftwood_plant.png"
+dest_files=["res://.godot/imported/driftwood_plant.png-56b1778004b7262c8e1a970143e8fe5d.ctex"]
 
 [params]
 

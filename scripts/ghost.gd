@@ -20,7 +20,7 @@ extends CharacterBody2D
 ## The player can always walk straight through the ghost, so they never feel
 ## it while it is invisible. It only collides with walls and furniture.
 ## Hunts only start once the player's sanity is low enough. During a hunt,
-## touching the player catches them (costing them sanity) and ends the hunt.
+## touching the player catches them, which is game over (see Game).
 ##
 ## Appearances: whenever the ghost breaks something (a jar... only below 70%
 ## sanity) it becomes
@@ -543,7 +543,7 @@ func _start_search(center: Vector2) -> void:
 	set_state(State.SEARCHING)
 
 
-## Catching the player ends the hunt (the game takes away their sanity).
+## Catching the player ends the hunt - and the game (Game._on_ghost_caught_player).
 func _check_catch() -> void:
 	if state in HUNT_STATES and global_position.distance_to(player.global_position) < catch_radius:
 		behavior.on_caught_player()

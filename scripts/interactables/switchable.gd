@@ -130,6 +130,16 @@ extends GhostInteractable
 	set(value):
 		snap_to_tile = value
 		_update_art()
+## Only with `snap_to_tile` off: move it so its footprint and art sit in the
+## middle of the tile(s) it's over, like furniture's Center On Tile. The
+## editor shows where it will end up. (Snapped decor is always centred: its
+## art is drawn standing on the front of a `footprint`-sized base in the
+## middle of its tile, on the floor or a table - so set `footprint` to the
+## size of its base, e.g. 10x8, and draw the art on the bottom of its canvas.)
+@export var center_on_tile := false:
+	set(value):
+		center_on_tile = value
+		_update_art()
 ## Only with `snap_to_tile` off: how far (px) the art is drawn above the
 ## origin - e.g. to sit on a counter. 0 on the floor.
 @export var raise := 0.0:
@@ -169,6 +179,9 @@ var _residue_preview: Node2D
 var _play_time_left := 0.0
 ## Plays loop_sound while it shows its other look (made when first needed).
 var _loop_player: AudioStreamPlayer2D
+## Snapped (on the floor or a table): how much higher the art is drawn,
+## to put its base in the middle of the tile.
+var _center_lift := 0.0
 ## Snapped decor: the tile it sits on as drawn (up on the table's top if it's
 ## on one). Clicking anywhere on it uses the decor, not just its art.
 var _tile_click_rect := Rect2()
@@ -188,17 +201,20 @@ func _ready() -> void:
 				# Its tile is taken: no tools placed on top of it.
 				set_meta("place_tile", spot.cell)
 				add_to_group(House.PLACED_GROUP)
+				_center_lift = _snapped_center_lift(spot)
 			else:
 				push_warning("%s can't snap to its tile (wall, furniture or no floor)" % name)
+		elif center_on_tile:
+			global_position += DecorSnap.center_shift(self, current_footprint())
 		footprint = current_footprint()
 		# Up on a table it's out of the way; the table blocks instead.
 		solid = solid and _lift == 0.0
-		residue_offset = residue_position - Vector2(0, _lift)
+		residue_offset = residue_position - Vector2(0, _lift + _center_lift)
 		residue_texture = residue_art
 		residue_flip_h = residue_flip
 		# Up on a table, its light (a candle's flame) goes up with the art.
 		if is_instance_valid(show_while_changed):
-			show_while_changed.position.y -= _lift
+			show_while_changed.position.y -= _lift + _center_lift
 		# Breakables are the ghost's alone: no E or click zone for the player.
 		_update_art()
 		if is_breakable():
@@ -417,7 +433,7 @@ func _update_art() -> void:
 		add_child(_art_node, false, INTERNAL_MODE_FRONT)
 	_art_node.art = art
 	_art_node.facing = facing
-	_art_node.position = _shift + art_offset - Vector2(0, _lift)
+	_art_node.position = _shift + art_offset - Vector2(0, _lift + _center_lift)
 	# In the editor the node hasn't moved in front of the table yet, so lift
 	# the preview over it to show it on top.
 	_art_node.z_index = 1 if Engine.is_editor_hint() and _lift > 0.0 else 0
@@ -431,8 +447,11 @@ func _update_art() -> void:
 func _preview_snap() -> void:
 	_shift = Vector2.ZERO
 	_lift = raise
+	_center_lift = 0.0
 	_snap_ok = true
 	if not snap_to_tile:
+		if center_on_tile:
+			_shift = DecorSnap.center_shift(self, current_footprint())
 		return
 	var spot := snap_spot()
 	if spot.is_empty():
@@ -441,6 +460,17 @@ func _preview_snap() -> void:
 	if spot.ok:
 		_shift = spot.position - global_position
 		_lift = spot.elevation
+		_center_lift = _snapped_center_lift(spot)
+
+
+## How much higher it's drawn when snapped at `spot`, to centre its base on
+## its tile - on the floor or up on a table (where it rests further back on
+## the top, like a tool). Uses `footprint` as the size of its base (snapped,
+## it otherwise takes the whole tile).
+func _snapped_center_lift(spot: Dictionary) -> float:
+	if not snap_to_tile:
+		return 0.0
+	return DecorSnap.snapped_center_lift(self, spot, footprint.y)
 
 
 func _draw() -> void:
@@ -466,7 +496,7 @@ func _draw() -> void:
 func _draw_residue_preview() -> void:
 	if is_lit_type():
 		return  # the ghost never touches fires, so no residue
-	var g := _shift + residue_position - Vector2(0, _lift)
+	var g := _shift + residue_position - Vector2(0, _lift + _center_lift)
 	if preview_residue:
 		var tex := residue_art
 		if tex == null and ResourceLoader.exists(ResidueGlow.DEFAULT_ART):

@@ -29,7 +29,10 @@ extends Resource
 @export var can_place_on_surfaces := false
 ## The patch of floor (width, depth in px) the player bumps into when this
 ## item is placed on a floor tile - match it to the bottom of its art. It
-## sits in the middle of the tile and is capped at the tile (16x16). Ghosts
+## sits in the middle of the tile and is capped at the tile (16x16). The item
+## is drawn standing on its front edge, so its base is centred on the tile
+## too (on a table, it rests that far back on the top): draw the art
+## standing on the bottom of its canvas, with no padding underneath. Ghosts
 ## walk through it either way. The item still takes the whole tile: nothing
 ## else can be placed there.
 ## Keep it at least 5 wide and 11 deep if a row of these should stop the

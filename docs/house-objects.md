@@ -1,0 +1,86 @@
+# House objects
+
+Furniture, decor and the things the ghost and player can use, plus how
+everything is placed on the tile grid. The house is a grid of **16 px
+tiles**.
+
+## Kinds of object
+
+| Kind | Script | Examples | Notes |
+|---|---|---|---|
+| **Furniture** | `prop.gd` | Bed, wardrobe, couch, monstera, standing lamp | Placed by hand. Solid unless `flat` (rugs). Tables are `surface` |
+| **Still-life decor** | `decor.gd` | Plate and fork | Snaps to a tile; nobody can use it |
+| **Switchable** | `switchable.gd` | Sinks, tub, books, candles, jar, rocking chairs | Has a second look the ghost and/or player switches to |
+| **Toy** | `doll.gd` | Teddy bear, placed doll | Possessed and walks (see [ghosts.md](ghosts.md#doll-possession)) |
+| **Placed tool** | `item_pickup.gd` | Anything from the toolbar | See [evidence-and-tools.md](evidence-and-tools.md) |
+
+## Switchables
+
+A switchable's **art tags** (from Aseprite) decide what it is and who can
+use it. The tag is named after the facing, e.g. `down_on`.
+
+| Tag | Example | Ghost | Player (E / click) | Sanity needed (ghost) |
+|---|---|---|---|---|
+| `_on` | Sinks, tub | Switches it either way | Either way | Any |
+| `_played` | Rocking chairs | Sets it going (plays `play_time` s, default 5) | Same | Any |
+| `_knocked` | Book stack, table plant | Knocks it over (one way) | Knocks over and sets right | Below 85% |
+| `_broken` | Jar, vanity | Breaks it, then **appears** | Can't use it | Below 70% |
+| `_lit` | Fireplace, candles | Leaves it alone | Lantern (F) only | — |
+
+Current objects:
+
+| Object | Tag | Player can use |
+|---|---|---|
+| Green bath sink, oak kitchen sink, oak tub | `_on` | ✓ |
+| Oak / purple rocking chair | `_played` | ✓ |
+| Book stack, table plant | `_knocked` | ✓ |
+| Empty jar, oak vanity | `_broken` | — |
+| Gray fireplace, candles | `_lit` | ✓ (lantern) |
+
+All use the default **Ghost Interaction Chance 0.2** and **Cooldown 15 s**
+(see [ghosts.md](ghosts.md#touching-things-interactions)). The EMF each
+leaves is in [evidence-and-tools.md](evidence-and-tools.md#emf-reader).
+
+### Sounds
+- **Change sounds:** each tag has a default change sound, e.g.
+  `objects/switch_on`.
+- **Loop sound:** plays while it's in its other look. Sinks and tubs loop
+  `objects/running_water` by default.
+- **Overrides:** set per object under **Sound** in the Inspector. Sinks and
+  the tub play the loop at −6 dB and the clicks at −6 dB.
+- Every sound name is listed in [`audio/sfx/README.md`](../audio/sfx/README.md).
+
+## Placement and centering
+
+**Art rule:** draw every object standing on the **bottom of its canvas**,
+centred left to right, with no padding underneath. The code positions it
+from its **Footprint**, the size of its base in px (width, depth).
+
+| What | How it's centred |
+|---|---|
+| **Placed tools** (including poultices) | Always. The base is centred on the tile. On a table it rests further back on the top instead |
+| **Toys** (doll, teddy) | Always, the same as tools, including every tile they walk to |
+| **Snapped decor** (decor, switchables with Snap To Tile) | Always. It still takes the whole tile, but the art is drawn so its base is centred. On tables too |
+| **Furniture**, unsnapped switchables | Only with **Center On Tile** ticked. Then the footprint and art move to the middle of the tile(s) it covers. Off by default, so hand-placed pieces don't move |
+
+How far an item moves: `(16 − footprint depth) ÷ 2` px, rounded. A
+16 px-deep footprint doesn't move.
+
+| Footprint depth | Moves back |
+|---|---|
+| 16 | 0 px |
+| 12 | 2 px |
+| 10 | 3 px |
+| 8 | 4 px |
+| 6 | 5 px |
+
+**Objects whose shape changes with state** (books knocked over): set the
+footprint to cover the object in **both** states, and draw every frame
+relative to that same base, so the object doesn't jump when it changes.
+
+**Snapped decor and tools always take their whole tile:** nothing else can
+be placed there, whatever their footprint.
+
+Code: `DecorSnap` (`scripts/decor_snap.gd`) does the centering maths.
+`House.get_place_spot` and `House.push_back_on_surface`
+(`scripts/house.gd`) work out tile and table spots.

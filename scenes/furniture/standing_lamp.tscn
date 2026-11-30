@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://de2egd10un0cs"]
+
+[ext_resource type="Script" uid="uid://cd1tei14g3hwn" path="res://scripts/prop.gd" id="1_prop"]
+[ext_resource type="Texture2D" uid="uid://d06mp8gn5wgbu" path="res://art/furniture/oak/standing_lamp.png" id="2_3m7cv"]
+
+[node name="StandingLamp" type="StaticBody2D" unique_id=564972465]
+script = ExtResource("1_prop")
+art = ExtResource("2_3m7cv")
+footprint = Vector2(12, 8)
+center_on_tile = true
+surface_height = 0.0
