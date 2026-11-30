@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cc4p8ji4ngdbh"
-path="res://.godot/imported/circle.png-5a691976a16450bcf5766a952f9adcea.ctex"
+uid="uid://cy7u1c6lydncv"
+path="res://.godot/imported/acolyte.png-4cfdc3150b3ebf25f2cdf0763f1ef7f2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ritual/circle.png"
-dest_files=["res://.godot/imported/circle.png-5a691976a16450bcf5766a952f9adcea.ctex"]
+source_file="res://art/ghosts/acolyte.png"
+dest_files=["res://.godot/imported/acolyte.png-4cfdc3150b3ebf25f2cdf0763f1ef7f2.ctex"]
 
 [params]
 

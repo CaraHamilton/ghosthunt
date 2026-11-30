@@ -1,7 +1,7 @@
-class_name PotionMenu
+class_name CraftMenu
 extends MenuWindow
-## The craft table's window: one button per ghost type's potion. Each
-## click puts that potion in the player's toolbar; the window stays open so
+## The craft table's window: one button per ghost type's poultice.
+## Each click puts that poultice in the player's toolbar; the window stays open so
 ## they can take several (as many as the toolbar holds). Close with Esc or
 ## Close. (The window itself - and freezing the player - is MenuWindow.)
 
@@ -21,9 +21,9 @@ func _build() -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	content.add_child(grid)
 	for type: GhostBehavior.Type in GhostBehavior.Type.values():
-		var button := _make_button(PotionItem.name_for(type), Vector2(200, 44), 18,
-			_on_potion_pressed.bind(type))
-		button.add_theme_color_override("font_color", PotionItem.color_for(type).lightened(0.35))
+		var button := _make_button(PoulticeItem.name_for(type), Vector2(200, 44), 18,
+			_on_poultice_pressed.bind(type))
+		button.add_theme_color_override("font_color", PoulticeItem.color_for(type).lightened(0.35))
 		grid.add_child(button)
 
 	var cancel := _make_button("Close", Vector2(140, 36), 16, close)
@@ -33,7 +33,7 @@ func _build() -> void:
 
 func open(table: CraftTable, player: Player) -> void:
 	_table = table
-	_note.text = "Use a potion in the ghost's favourite room."
+	_note.text = "Set a poultice down in the ghost's favourite room, then light it with the lantern."
 	_note.add_theme_color_override("font_color", Color(0.8, 0.78, 0.9))
 	_show_for(player)
 
@@ -42,10 +42,10 @@ func _on_closed() -> void:
 	_table = null
 
 
-func _on_potion_pressed(type: GhostBehavior.Type) -> void:
-	if _table.take_potion(type, _player):
-		_note.text = "Took the %s." % PotionItem.name_for(type)
-		_note.add_theme_color_override("font_color", PotionItem.color_for(type).lightened(0.35))
+func _on_poultice_pressed(type: GhostBehavior.Type) -> void:
+	if _table.take_poultice(type, _player):
+		_note.text = "Took the %s." % PoulticeItem.name_for(type)
+		_note.add_theme_color_override("font_color", PoulticeItem.color_for(type).lightened(0.35))
 	else:
 		_note.text = "Your toolbar is full - put something down first."
 		_note.add_theme_color_override("font_color", Color(0.95, 0.45, 0.45))

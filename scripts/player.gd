@@ -325,7 +325,16 @@ func place_target() -> Vector2i:
 ## tile in front of us, on a table there only if the item may go on one.
 func place_spot() -> Dictionary:
 	var on_surfaces := selected_item != null and selected_item.data.can_place_on_surfaces
-	return Game.current.house.get_place_spot(place_target(), on_surfaces)
+	return _place_spot_at(place_target(), on_surfaces)
+
+
+## House.get_place_spot for `cell`, but not ok if the selected item refuses
+## that spot (ItemInstance.can_place_at - e.g. a poultice outside the house).
+func _place_spot_at(cell: Vector2i, on_surfaces: bool) -> Dictionary:
+	var spot := Game.current.house.get_place_spot(cell, on_surfaces)
+	if spot.ok and selected_item and not selected_item.can_place_at(spot):
+		spot.ok = false
+	return spot
 
 
 ## True if the selected item can be put down (not empty, and not an item
@@ -496,7 +505,7 @@ func right_click_target(point: Vector2) -> Dictionary:
 			for dx in range(-1, 2):
 				if dx == 0 and dy == 0:
 					continue
-				var spot := house.get_place_spot(me + Vector2i(dx, dy), on_surfaces)
+				var spot := _place_spot_at(me + Vector2i(dx, dy), on_surfaces)
 				if (spot.rect as Rect2).has_point(point):
 					if spot.ok:
 						return {kind = &"place", spot = spot, rect = spot.rect}
@@ -548,7 +557,7 @@ func _furniture_target(furniture: Prop, point: Vector2) -> Dictionary:
 				cell = c
 	if cell == Vector2i.MAX:
 		return {kind = &"blocked", rect = house.tile_rect(house.tile_at(point))}
-	var spot := house.get_place_spot(cell, selected_item.data.can_place_on_surfaces)
+	var spot := _place_spot_at(cell, selected_item.data.can_place_on_surfaces)
 	var top := house.tile_rect(cell)
 	spot.rect = Rect2(top.position - Vector2(0, furniture.surface_height), top.size)
 	if not is_next_to(cell) or cell == standing_cell():

@@ -77,6 +77,12 @@ func get_readout() -> String:
 	return ""
 
 
+## False if the item can't be put down at `spot` (from House.get_place_spot,
+## already ok) - e.g. a poultice outside the house.
+func can_place_at(_spot: Dictionary) -> bool:
+	return true
+
+
 ## Called after the item is dropped and its world node is in the scene.
 func on_dropped(_node: Node2D) -> void:
 	pass

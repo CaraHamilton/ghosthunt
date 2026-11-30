@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/poultice.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c1tx2ydgy2dd" path="res://art/overworld/poultice.png" id="2_art"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down"]
+atlas = ExtResource("2_art")
+region = Rect2(0, 0, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lit0"]
+atlas = ExtResource("2_art")
+region = Rect2(0, 24, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lit1"]
+atlas = ExtResource("2_art")
+region = Rect2(16, 24, 16, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_burned"]
+atlas = ExtResource("2_art")
+region = Rect2(0, 48, 16, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_poultice"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_down")
+}],
+"loop": true,
+"name": &"down",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lit0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lit1")
+}],
+"loop": true,
+"name": &"down_lit",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_burned")
+}],
+"loop": true,
+"name": &"burned",
+"speed": 5.0
+}]
+
+[sub_resource type="Gradient" id="Gradient_flame"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_flame"]
+gradient = SubResource("Gradient_flame")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="Poultice" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -12)
+sprite_frames = SubResource("SpriteFrames_poultice")
+animation = &"down"
+
+[node name="FlameLight" type="PointLight2D" parent="."]
+visible = false
+position = Vector2(0, -10)
+color = Color(1, 0.6, 0.25, 1)
+energy = 0.9
+texture = SubResource("GradientTexture2D_flame")

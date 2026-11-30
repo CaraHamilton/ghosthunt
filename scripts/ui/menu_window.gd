@@ -1,6 +1,6 @@
 class_name MenuWindow
 extends CenterContainer
-## The base for the game's pop-up windows (PotionMenu, ConfirmMenu): a
+## The base for the game's pop-up windows (CraftMenu, ConfirmMenu): a
 ## bordered panel in the middle of the screen, built in code as a
 ## placeholder (Game adds them to the HUD). Subclasses fill `content` in
 ## _build.
