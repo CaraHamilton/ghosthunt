@@ -6,16 +6,19 @@ extends CharacterBody2D
 ## anywhere in the house.
 ##
 ## During a hunt the ghost can only go after what it has seen:
-##   INVESTIGATING  walks (at the player's walking speed) to the last place
+##   INVESTIGATING  walks (at 75% of the player's speed) to the last place
 ##                  it saw the player - it remembers this even between hunts
-##   CHASING        it can see the player: straight for them. Starts a bit
-##                  slower than the player runs, speeds up the longer it
-##                  keeps sight of them, and resets when it loses them.
+##   CHASING        it can see the player: straight for them. Starts well
+##                  slower than the player, speeds up the longer it keeps
+##                  sight of them (to 95% of the player's speed at most),
+##                  and resets when it loses them.
 ##                  It pauses briefly on spotting the player (a head start)
 ##   SEARCHING      reached the last-seen spot and the player isn't there:
 ##                  prowls nearby until a timer runs out, then the hunt ends
 ## Seeing the player at any point switches to CHASING; losing sight of them
 ## switches back to INVESTIGATING. Walls and furniture block its view.
+## While it hunts it mostly stays visible, but now and then it flickers out
+## for a few seconds (still hunting) - see the Hunt flicker settings.
 ##
 ## The player can always walk straight through the ghost, so they never feel
 ## it while it is invisible. It only collides with walls and furniture.
@@ -83,8 +86,8 @@ const GLOW_LIGHT_LAYER := 4
 ## (<1 = slower than the player).
 @export var chase_start_speed_factor := 0.75
 ## Top chase speed, reached after keeping sight of the player for
-## `chase_ramp_time` seconds (>1 = faster than the player).
-@export var chase_max_speed_factor := 1.15
+## `chase_ramp_time` seconds (1 = as fast as the player walks).
+@export var chase_max_speed_factor := 0.95
 ## Seconds of unbroken sight to go from start speed to top speed. Losing
 ## sight (ending the chase) resets it - break line of sight quickly!
 @export var chase_ramp_time := 7.0
@@ -93,7 +96,7 @@ const GLOW_LIGHT_LAYER := 4
 ## anyone during this pause.
 @export var chase_start_delay := 0.5
 ## Investigate speed as a multiple of the player's WALK speed.
-@export var investigate_speed_factor := 1.0
+@export var investigate_speed_factor := 0.75
 ## Search speed as a multiple of the player's WALK speed.
 @export var search_speed_factor := 0.6
 ## Seconds the ghost searches around the last-seen spot before the hunt ends.
@@ -123,6 +126,22 @@ const GLOW_LIGHT_LAYER := 4
 ## end of a hunt, and of an appearance.
 @export var fade_time := 1.0
 @export var catch_radius := 10.0
+
+@export_group("Hunt flicker")
+## While it hunts (once it's faded in) the ghost mostly stays visible, but
+## every so often it flickers out, stays invisible for a while - still
+## hunting, and still able to catch the player - then flickers back in.
+## Seconds it stays visible between vanishes, picked at random each time.
+@export var min_visible_time := 4.0
+@export var max_visible_time := 8.0
+## Seconds it stays invisible each time, picked at random.
+@export var min_vanish_time := 2.0
+@export var max_vanish_time := 3.0
+## Seconds each flicker (out, and back in) lasts.
+@export var flicker_time := 0.6
+## How long (seconds) each blink of a flicker lasts, picked at random.
+@export var min_blink_time := 0.04
+@export var max_blink_time := 0.12
 
 @export_group("Appearances")
 ## An appearance: the ghost becomes visible for a few seconds where it is,
@@ -271,6 +290,17 @@ var _possess_time_left := 0.0
 ## Where it's flying to attack the player after a failed ritual (INF when
 ## it isn't).
 var _ritual_attack_target := Vector2.INF
+## The hunt flicker (see the Hunt flicker settings): which part it's in,
+## seconds left of it, and during a flicker, whether it's showing and
+## seconds left of this blink.
+enum Flicker { VISIBLE, FLICKER_OUT, HIDDEN, FLICKER_IN }
+var _flicker := Flicker.VISIBLE
+var _flicker_left := 0.0
+var _blink_on := true
+var _blink_left := 0.0
+## The hunt states where it flickers (not its fade-in or fade-out).
+const FLICKER_STATES := [State.INVESTIGATING, State.CHASING, State.SEARCHING]
+
 ## True once the ghost has cried at the player this hunt (it cries the
 ## first time it starts chasing them in each hunt).
 var _cried_this_hunt := false
@@ -546,6 +576,10 @@ func _start_search(center: Vector2) -> void:
 ## Catching the player ends the hunt (the game takes away their sanity).
 func _check_catch() -> void:
 	if state in HUNT_STATES and global_position.distance_to(player.global_position) < catch_radius:
+		# Always seen when it gets them, even mid-flicker (the game stops it
+		# here, so it stays shown on the end screen).
+		_flicker = Flicker.VISIBLE
+		modulate.a = VISIBLE_ALPHA
 		behavior.on_caught_player()
 		end_hunt()
 		caught_player.emit()
@@ -944,7 +978,46 @@ func _pick_wander_room() -> String:
 
 func _update_fade(delta: float) -> void:
 	var target := VISIBLE_ALPHA if is_manifested else _hidden_alpha()
+	if is_manifested and state in FLICKER_STATES:
+		_update_flicker(delta)
+		match _flicker:
+			Flicker.HIDDEN:
+				modulate.a = _hidden_alpha()
+				return
+			Flicker.FLICKER_OUT, Flicker.FLICKER_IN:
+				modulate.a = VISIBLE_ALPHA if _blink_on else _hidden_alpha()
+				return
+	else:
+		_flicker = Flicker.VISIBLE
+		_flicker_left = randf_range(min_visible_time, max_visible_time)
 	modulate.a = move_toward(modulate.a, target, VISIBLE_ALPHA / fade_time * delta)
+
+
+## Steps the hunt flicker on: visible -> flickering out -> hidden ->
+## flickering back in -> visible again.
+func _update_flicker(delta: float) -> void:
+	_flicker_left -= delta
+	_blink_left -= delta
+	if _blink_left <= 0.0:
+		_blink_on = not _blink_on
+		_blink_left = randf_range(min_blink_time, max_blink_time)
+	if _flicker_left > 0.0:
+		return
+	match _flicker:
+		Flicker.VISIBLE:
+			_flicker = Flicker.FLICKER_OUT
+			_flicker_left = flicker_time
+			_blink_on = false
+		Flicker.FLICKER_OUT:
+			_flicker = Flicker.HIDDEN
+			_flicker_left = randf_range(min_vanish_time, max_vanish_time)
+		Flicker.HIDDEN:
+			_flicker = Flicker.FLICKER_IN
+			_flicker_left = flicker_time
+			_blink_on = true
+		Flicker.FLICKER_IN:
+			_flicker = Flicker.VISIBLE
+			_flicker_left = randf_range(min_visible_time, max_visible_time)
 
 
 func _hidden_alpha() -> float:

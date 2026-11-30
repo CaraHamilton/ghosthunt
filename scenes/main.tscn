@@ -39,6 +39,7 @@ corner_radius_bottom_left = 4
 [node name="Main" type="Node2D" unique_id=18073823]
 y_sort_enabled = true
 script = ExtResource("1_game")
+debug_start_at_hunt_threshold = true
 play_background_ambience = false
 
 [node name="House" parent="." unique_id=845306811 instance=ExtResource("2_tefeu")]
@@ -61,8 +62,7 @@ y_sort_enabled = true
 position = Vector2(248, 370)
 
 [node name="Darkness" type="CanvasModulate" parent="." unique_id=388993979]
-visible = false
-color = Color(0.065, 0.06, 0.11, 1)
+color = Color(0.14749569, 0.1337631, 0.22086683, 1)
 
 [node name="RoomTemperatures" type="Node" parent="." unique_id=1162116692]
 script = ExtResource("5_temps")
