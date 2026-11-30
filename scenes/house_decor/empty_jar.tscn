@@ -10,4 +10,3 @@ art = ExtResource("2_yvecf")
 residue_position = Vector2(0, -10)
 residue_art = ExtResource("3_lwf77")
 footprint = Vector2(16, 16)
-player_can_use = false

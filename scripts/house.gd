@@ -147,10 +147,6 @@ func _get_room_rects(room_name: String) -> Array[Rect2]:
 
 ## Items are placed on the floor tiles' grid, one per tile.
 const PLACED_GROUP := &"placed_items"
-## On a table, how far (px) behind the front edge of the tile's part of the
-## top an item's bottom rests. 0: items (16px footprints) fill their tile,
-## so on a table's front row their bottom is right on the table's front edge.
-const SURFACE_FRONT_INSET := 0.0
 
 
 ## The floor tile containing `point`.
@@ -168,9 +164,9 @@ func tile_rect(cell: Vector2i) -> Rect2:
 ## Where an item placed on `cell` would go:
 ##   ok        - false if the tile is a wall, under furniture, off the floor
 ##               or already has an item on it
-##   position  - the item's node position (its spot on the floor; for an
-##               item on a table, the table's front edge, so it Y-sorts in
-##               front of the table)
+##   position  - the item's node position (on the floor, the bottom-centre
+##               of the tile; for an item on a table, the table's front edge,
+##               so it Y-sorts in front of the table)
 ##   elevation - how far (px) above `position` the item is drawn (0 on the floor)
 ##   rect      - the tile's square as it looks (raised onto a table's top)
 ##   surface   - the Prop it sits on, or null on the floor
@@ -178,10 +174,11 @@ func tile_rect(cell: Vector2i) -> Rect2:
 ## a table counts as blocked. `obstacles` is the furniture to check; by
 ## default everything registered in "nav_obstacles" (only filled in once the
 ## game runs - Switchable passes the house's Props itself).
+## This is where an item 16px deep goes; smaller ones then move back so
+## their base is centred on the tile (see ItemPickup.place and
+## DecorSnap.snapped_center_lift).
 func get_place_spot(cell: Vector2i, on_surfaces := true, obstacles: Variant = null) -> Dictionary:
 	var rect := tile_rect(cell)
-	# Items have 16px footprints: the bottom-centre of the tile, so the item
-	# sits exactly over it.
 	var spot := {ok = false, cell = cell, position = Vector2(rect.get_center().x, rect.end.y),
 		elevation = 0.0, rect = rect, surface = null}
 	if floor_layer.get_cell_source_id(cell) == -1 or _is_solid_wall(cell) or is_tile_taken(cell):
@@ -202,10 +199,10 @@ func get_place_spot(cell: Vector2i, on_surfaces := true, obstacles: Variant = nu
 		return spot
 	spot.ok = true
 	if surface:
-		# Rest it near the front of the table's top, over this tile (kept a
-		# little in from the sides, bottom on the tile's front edge).
-		var top := surface.get_footprint().grow_individual(-5.0, -2.0, -5.0, -SURFACE_FRONT_INSET)
-		var rest := Vector2(rect.get_center().x, rect.end.y - SURFACE_FRONT_INSET)
+		# Rest it over this tile on the table's top, its bottom on the tile's
+		# front edge (kept on the top, a little in from the sides).
+		var top := _surface_top(surface)
+		var rest := Vector2(rect.get_center().x, rect.end.y)
 		rest = rest.clamp(top.position, top.end)
 		var front := surface.get_footprint().end.y + 0.5
 		spot.surface = surface
@@ -213,6 +210,26 @@ func get_place_spot(cell: Vector2i, on_surfaces := true, obstacles: Variant = nu
 		spot.elevation = front - rest.y + surface.surface_height
 		spot.rect = Rect2(rect.position - Vector2(0, surface.surface_height), rect.size)
 	return spot
+
+
+## Where on a table's top an item can rest (kept a little in from the sides
+## and back), in world space.
+func _surface_top(surface: Prop) -> Rect2:
+	return surface.get_footprint().grow_individual(-5.0, -2.0, -5.0, 0.0)
+
+
+## Centring up on a table: moves the item on a table `spot` (from
+## get_place_spot, with a surface) `back` px further back on the top, so its
+## base sits in the middle of its tile instead of at the front - but never
+## off the back of the table. The node stays at the table's front edge (to
+## Y-sort in front of it); only how high it's drawn changes.
+func push_back_on_surface(spot: Dictionary, back: float) -> void:
+	var surface: Prop = spot.get("surface")
+	if surface == null or back <= 0.0:
+		return
+	var rest_y: float = spot.position.y - (spot.elevation - surface.surface_height)
+	var moved := maxf(rest_y - back, _surface_top(surface).position.y)
+	spot.elevation += rest_y - moved
 
 
 ## True if fog (or anything else drifting over the floor) can fill `cell`:

@@ -6,4 +6,5 @@
 [node name="Monstera" type="StaticBody2D" unique_id=1441249990]
 script = ExtResource("1_dxd3l")
 art = ExtResource("2_dk106")
-footprint = Vector2(16, 16)
+footprint = Vector2(16, 12)
+center_on_tile = true

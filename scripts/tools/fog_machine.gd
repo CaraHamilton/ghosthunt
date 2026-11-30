@@ -76,10 +76,11 @@ func _ready() -> void:
 	if game == null or game.house == null:
 		return
 	var house := game.house
-	# Sit exactly on a tile (it may have been dropped off the grid).
+	# Sit exactly on a tile (it may have been dropped off the grid) - or
+	# tile_lift above its front edge, to centre it (see ItemPickup.tile_lift).
 	var cell := house.tile_at(global_position + Vector2(0, -1))
 	var tile := house.tile_rect(cell)
-	global_position = Vector2(tile.get_center().x, tile.end.y)
+	global_position = Vector2(tile.get_center().x, tile.end.y - tile_lift)
 	for side in SIDES:
 		if not house.is_tile_open(cell + side):
 			continue
@@ -93,7 +94,8 @@ func _ready() -> void:
 		# standing on the tile - things placed on a tile have their origin
 		# exactly on that edge, and would otherwise tie with it (and the one
 		# put down last would win). Drawn in the same place all the same.
-		fog.position = Vector2(side) * 16.0 + Vector2(0, FOG_SORT_NUDGE)
+		# (+ tile_lift: from the node back down to the tile's front edge.)
+		fog.position = Vector2(side) * 16.0 + Vector2(0, FOG_SORT_NUDGE + tile_lift)
 		fog.offset = _fog_offset(side) - Vector2(0, FOG_SORT_NUDGE)
 		fog.modulate.a = fog_opacity
 		add_child(fog)
