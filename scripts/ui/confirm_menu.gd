@@ -1,8 +1,8 @@
 class_name ConfirmMenu
 extends MenuWindow
-## A yes/no question window, e.g. "Use the Banshee Potion?" (see
-## Game.ask_to_use_potion). Yes runs the callback it was opened with; No, Esc
-## or the player dying just closes it. (The window itself - and freezing the
+## A yes/no question window, e.g. "Are you sure?" (nothing uses it right
+## now). Yes runs the callback it was opened with; No, Esc or the player
+## dying just closes it. (The window itself - and freezing the
 ## player - is MenuWindow.)
 
 var _on_yes: Callable

@@ -1,8 +1,8 @@
 class_name GhostBehavior
 extends RefCounted
 ## Base class for type-specific ghost behaviour. Each ghost type (Banshee,
-## Poltergeist, Sentry, Marionette, Wraith, Phantom, Hell Hound, Wendigo, Fae,
-## Beldam, High Priest, Fury, Imp) extends this and overrides the hooks it cares
+## Poltergeist, Sentry, Heretic, Wraith, Phantom, Hell Hound, Wendigo, Fae,
+## Beldam, Acolyte, Fury, Imp, Marionette) extends this and overrides the hooks it cares
 ## about.
 ## The defaults do nothing, so every ghost currently acts the same.
 ##
@@ -10,7 +10,7 @@ extends RefCounted
 ## hook that doesn't exist yet, add it here with a do-nothing default and
 ## call it from ghost.gd.
 
-enum Type { BANSHEE, POLTERGEIST, SENTRY, MARIONETTE, WRAITH, PHANTOM, HELL_HOUND, WENDIGO, FAE, BELDAM, HIGH_PRIEST, FURY, IMP }
+enum Type { BANSHEE, POLTERGEIST, SENTRY, HERETIC, WRAITH, PHANTOM, HELL_HOUND, WENDIGO, FAE, BELDAM, ACOLYTE, FURY, IMP, MARIONETTE }
 
 ## The ghost this behaviour drives. Set before `on_spawned()` is called.
 var ghost: Ghost
@@ -25,8 +25,8 @@ static func create(type: Type) -> GhostBehavior:
 			return PoltergeistBehavior.new()
 		Type.SENTRY:
 			return SentryBehavior.new()
-		Type.MARIONETTE:
-			return MarionetteBehavior.new()
+		Type.HERETIC:
+			return HereticBehavior.new()
 		Type.WRAITH:
 			return WraithBehavior.new()
 		Type.PHANTOM:
@@ -39,12 +39,14 @@ static func create(type: Type) -> GhostBehavior:
 			return FaeBehavior.new()
 		Type.BELDAM:
 			return BeldamBehavior.new()
-		Type.HIGH_PRIEST:
-			return HighPriestBehavior.new()
+		Type.ACOLYTE:
+			return AcolyteBehavior.new()
 		Type.FURY:
 			return FuryBehavior.new()
 		Type.IMP:
 			return ImpBehavior.new()
+		Type.MARIONETTE:
+			return MarionetteBehavior.new()
 	push_error("Unknown ghost type: %s" % type)
 	return GhostBehavior.new()
 
@@ -139,7 +141,7 @@ func get_return_home_chance(base_chance: float) -> float:
 	return base_chance
 
 
-## What freezing ghost types (Banshee, Sentry, Marionette, Wraith, Wendigo, Fury)
+## What freezing ghost types (Banshee, Sentry, Heretic, Wraith, Wendigo, Fury)
 ## chill their favourite room towards at most, in °C. Each visit only goes part of the way
 ## there (see RoomTemperatures.freezing_warmest_low), but always below
 ## zero.

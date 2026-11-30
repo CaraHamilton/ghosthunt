@@ -2,8 +2,10 @@ class_name LanternItem
 extends ItemInstance
 ## The lantern: the player's only light. It glows on its own (no need to hold
 ## F) whenever it's the selected toolbar item, or lying on the floor. Carried
-## but not selected, it's off and the player is in the dark. F (or left click)
-## within reach of a fireplace or candle lights it or puts it out.
+## but not selected, it's off and the player is in the dark. F or left click
+## (X or the right trigger on a controller) within reach of a fireplace or
+## candle lights it or puts it out. Next to a poultice set down in the house,
+## it lights that, starting the ritual (see Poultice).
 ##
 ## The light itself is res://scenes/lantern_light.tscn (tweak its colour and
 ## size there). It moves between the player and the lantern's floor node.
@@ -34,11 +36,12 @@ func on_dropped(node: Node2D) -> void:
 
 ## F (or left click) within reach of a fireplace or candle (a Switchable with
 ## a "_lit" tag - see Switchable.in_lantern_reach) lights it or puts it out.
-## The closest one, if several.
+## Within reach of an unlit poultice, lights it (starting the ritual - see
+## Poultice). The closest one, if several.
 func start_use() -> void:
 	if holder == null:
 		return
-	var best: Switchable = null
+	var best: Node2D = null
 	var best_dist := INF
 	for thing in holder.get_tree().get_nodes_in_group("ghost_interactables"):
 		var fire := thing as Switchable
@@ -48,6 +51,14 @@ func start_use() -> void:
 		if d < best_dist:
 			best_dist = d
 			best = fire
+	for thing in holder.get_tree().get_nodes_in_group(Poultice.GROUP):
+		var poultice := thing as Poultice
+		if poultice == null or poultice.is_queued_for_deletion() or not poultice.can_light(holder):
+			continue
+		var d := holder.global_position.distance_squared_to(poultice.get_reach_area().get_center())
+		if d < best_dist:
+			best_dist = d
+			best = poultice
 	if best:
 		best.light_with_lantern()
 

@@ -31,8 +31,8 @@ extends CharacterBody2D
 ## appears at random.
 ##
 ## The node's origin is the floor point under the ghost. What *kind* of ghost
-## it is (Banshee, Poltergeist, Sentry, Marionette, Wraith, Phantom, Hell Hound,
-## Wendigo, Fae, Beldam, High Priest, Fury, Imp) lives in `behavior` - see scripts/ghost_types/. Every ghost looks the
+## it is (Banshee, Poltergeist, Sentry, Heretic, Wraith, Phantom, Hell Hound,
+## Wendigo, Fae, Beldam, Acolyte, Fury, Imp, Marionette) lives in `behavior` - see scripts/ghost_types/. Every ghost looks the
 ## same, so the player has to work out the type from how it behaves.
 
 signal hunt_started
@@ -644,7 +644,7 @@ const DEFAULT_CALM_ART := "res://art/ghosts/poltergeist.png"
 
 
 ## The art for this ghost's calmed form: res://art/ghosts/<type>.png (e.g.
-## hell_hound.png, high_priest.png) - a row of CALM_FRAME_WIDTH-px frames,
+## hell_hound.png, acolyte.png) - a row of CALM_FRAME_WIDTH-px frames,
 ## any height - or the poltergeist's if that type has none yet.
 func calm_texture() -> Texture2D:
 	var path := "res://art/ghosts/%s.png" % GhostBehavior.Type.keys()[type].to_lower()

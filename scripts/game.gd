@@ -74,18 +74,15 @@ const DOOR_START_GRACE := 0.5
 ## The ritual's cutscene: its animations decide what happens when (see
 ## RitualCutscene).
 const RITUAL_CUTSCENE := preload("res://scenes/ritual_cutscene.tscn")
-## How far (px) from the player the ghost appears during the ritual.
-const RITUAL_GHOST_DISTANCE := 36.0
-
-## The craft table's potion window (see CraftTable), built in _ready.
-var potion_menu: PotionMenu
-## The "Use the X Potion?" question (see ask_to_use_potion), built in _ready.
+## The craft table's poultice window (see CraftTable), built in _ready.
+var craft_menu: CraftMenu
+## A yes/no question window (nothing uses it right now), built in _ready.
 var confirm_menu: ConfirmMenu
 ## True from starting the ritual on (it can only happen once).
 var ritual_started := false
 ## True while a ritual outside the ghost's favourite room is fizzling out.
 var ritual_fizzling := false
-## The ghost type the ritual's potion was for.
+## The ghost type the ritual's poultice was for.
 var _ritual_guess := GhostBehavior.Type.BANSHEE
 var _cutscene: RitualCutscene
 
@@ -135,6 +132,7 @@ static func game_time() -> float:
 
 func _ready() -> void:
 	current = self
+	Controls.add_menu_buttons()
 	randomize()
 	# Always on in the game. (Hide the Darkness and HUD nodes in the editor
 	# while painting the map - they cover/darken the editor view too.)
@@ -143,9 +141,9 @@ func _ready() -> void:
 	player.global_position = _player_start()
 	_inside_darkness = darkness.color
 	_build_fade()
-	potion_menu = PotionMenu.new()
-	$HUD.add_child(potion_menu)
-	$HUD.move_child(potion_menu, game_over_panel.get_index())  # under the end screen
+	craft_menu = CraftMenu.new()
+	$HUD.add_child(craft_menu)
+	$HUD.move_child(craft_menu, game_over_panel.get_index())  # under the end screen
 	confirm_menu = ConfirmMenu.new()
 	$HUD.add_child(confirm_menu)
 	$HUD.move_child(confirm_menu, game_over_panel.get_index())
@@ -167,6 +165,14 @@ func _ready() -> void:
 	toolbar.player = player
 	thermometer_overlay.player = player
 	emf_overlay.player = player
+
+
+## Notes whether the player is on a controller or mouse and keyboard (see
+## Controls) - every event, before anything uses it.
+func _input(event: InputEvent) -> void:
+	Controls.note(event)
+	if is_game_over:
+		_update_restart_hint()
 
 
 ## F11 switches between fullscreen and a window.
@@ -275,78 +281,78 @@ const WIN_COLOR := Color(0.55, 0.9, 0.6)
 func _show_end_screen(title: String, stats: String, color: Color) -> void:
 	is_game_over = true
 	journal_panel.close()
-	potion_menu.close()
+	craft_menu.close()
 	confirm_menu.close()
 	game_over_title.text = title
 	game_over_title.add_theme_color_override("font_color", color)
 	game_over_stats.text = stats
 	game_over_panel.visible = true
+	_update_restart_hint()
+
+
+## The end screen's hint names the button for the controller or keyboard,
+## whichever the player is using.
+func _update_restart_hint() -> void:
+	var hint := game_over_panel.get_node_or_null("Box/Hint") as Label
+	if hint:
+		hint.text = "Press Start to try again" if Controls.using_gamepad else "Press R to try again"
 
 
 # --- The ritual -----------------------------------------------------------------
 
-## Called when the player uses a potion: asks "Use the X Potion?" (see
-## ConfirmMenu) and starts the ritual on Yes. The game keeps running while
-## the question is up - a hunting ghost keeps coming.
-func ask_to_use_potion(potion: PotionItem) -> void:
-	if is_game_over or ritual_started or ritual_fizzling or confirm_menu.visible:
+## Called when the player lights `poultice` with the lantern (see Poultice):
+## starts the ritual. The player can't move from now on. It's a cutscene
+## (scenes/ritual_cutscene.tscn) on the poultice: it burns, and the ghost is
+## pulled in and appears on it (the "build" animation's summon_ghost key, 3s
+## in). A second later, if the poultice matches the ghost, it turns into its
+## calmed form and the player wins; if not, it attacks - game over. Either
+## way the poultice burns out at that moment (the burn_poultice key).
+## It can be lit during a hunt: the ghost keeps hunting until it's pulled
+## in, so it can still catch the player first.
+## It only works in the ghost's favourite room. Anywhere else the poultice
+## just burns out (see _fizzle_ritual) and nothing comes - with no text
+## saying why.
+func start_ritual(poultice: Poultice) -> void:
+	if is_game_over or ritual_started or ritual_fizzling or poultice.state != Poultice.State.UNLIT:
 		return
 	journal_panel.close()
-	potion_menu.close()
-	confirm_menu.open("Use the %s?" % PotionItem.name_for(potion.ghost_type), player,
-		start_ritual.bind(potion), PotionItem.color_for(potion.ghost_type).lightened(0.35))
-
-
-## Starts the ritual with `potion` (used up). The ritual is a cutscene
-## (scenes/ritual_cutscene.tscn): a glowing circle draws itself in front of
-## the player, and the ghost is pulled into it (the "build" animation's
-## summon_ghost key, 3s in). If the potion matches the ghost, it turns into
-## its calmed form and the player wins; if not, it attacks - game over.
-## It can be started during a hunt: the ghost keeps hunting until it's
-## pulled in, so it can still catch the player (who can't move) first.
-## It only works in the ghost's favourite room. Anywhere else (another room,
-## or outside, like the trailer) the potion is used up but the ritual fizzles
-## out (see _fizzle_ritual) and nothing happens - with no text saying why.
-func start_ritual(potion: PotionItem) -> void:
-	if is_game_over or ritual_started or ritual_fizzling:
-		return
-	journal_panel.close()
-	potion_menu.close()
-	player.inventory.remove_from_slot(player.inventory.slots.find(potion))
+	craft_menu.close()
+	confirm_menu.close()
 	player.set_in_menu(true)  # the player can't move or use things now
-	if not player.is_in_house() or house.room_at(player.global_position) != ghost.favorite_room:
-		_fizzle_ritual(potion)
+	player.face_toward(poultice.global_position)
+	poultice.light()
+	var room := house.room_at(poultice.room_point())
+	if room != ghost.favorite_room:
+		_fizzle_ritual(poultice, room)
 		return
 	ritual_started = true
-	_ritual_guess = potion.ghost_type
+	_ritual_guess = poultice.ghost_type
 	if OS.is_debug_build():
 		print("[debug] Ritual started with the %s (the ghost is a %s)" % [
-			PotionItem.name_for(_ritual_guess), GhostBehavior.type_name(ghost_type)])
-	_run_ritual()
+			PoulticeItem.name_for(_ritual_guess), GhostBehavior.type_name(ghost_type)])
+	_run_ritual(poultice)
 
 
-## Puts a ritual cutscene where the ghost will appear (_ritual_ghost_spot):
-## the circle goes around the ghost, near the player, who turns to face it.
-func _start_cutscene() -> RitualCutscene:
+## Puts a ritual cutscene on `poultice`: the ghost appears there. (A pixel
+## behind it, so the flames draw in front of the ghost's feet.)
+func _start_cutscene(poultice: Poultice) -> RitualCutscene:
 	var cutscene: RitualCutscene = RITUAL_CUTSCENE.instantiate()
+	cutscene.poultice = poultice
 	world.add_child(cutscene)
-	cutscene.global_position = _ritual_ghost_spot()
-	player.face_toward(cutscene.global_position)
+	cutscene.global_position = poultice.global_position - Vector2(0, 1)
 	return cutscene
 
 
-## The ritual outside the ghost's favourite room (another room, or outside):
-## the cutscene's "fizzle" animation plays, then the player can move again.
-## The ghost isn't pulled in: a hunt already going carries on, but no new
-## one starts meanwhile.
-func _fizzle_ritual(potion: PotionItem) -> void:
+## The poultice lit outside the ghost's favourite room (`room`): the
+## cutscene's "fizzle" animation plays (the poultice burns out), then the
+## player can move again. The ghost isn't pulled in: a hunt already going
+## carries on, but no new one starts meanwhile.
+func _fizzle_ritual(poultice: Poultice, room: String) -> void:
 	ritual_fizzling = true
 	if OS.is_debug_build():
-		var why := "not in the ghost's favourite room (%s)" % ghost.favorite_room
-		if not player.is_in_house():
-			why = "outside the house"
-		print("[debug] The %s fizzled out: %s" % [PotionItem.name_for(potion.ghost_type), why])
-	var cutscene := _start_cutscene()
+		print("[debug] The %s burned out: lit in \"%s\", not the ghost's favourite room (%s)" % [
+			PoulticeItem.name_for(poultice.ghost_type), room, ghost.favorite_room])
+	var cutscene := _start_cutscene(poultice)
 	await cutscene.play(&"fizzle")
 	cutscene.queue_free()
 	ritual_fizzling = false
@@ -357,8 +363,8 @@ func _fizzle_ritual(potion: PotionItem) -> void:
 ## The ritual's cutscene: "build", then "success" (and the win screen) or
 ## "fail" (its ghost_attack sends the ghost at the player: caught_player ->
 ## game over).
-func _run_ritual() -> void:
-	_cutscene = _start_cutscene()
+func _run_ritual(poultice: Poultice) -> void:
+	_cutscene = _start_cutscene(poultice)
 	await _cutscene.play(&"build")
 	if is_game_over:
 		return
@@ -369,27 +375,6 @@ func _run_ritual() -> void:
 	if not is_game_over:
 		_show_end_screen("YOU CAPTURED THE GHOST", "It was a %s. You caught it in %d seconds." % [
 			GhostBehavior.type_name(ghost_type), int(survived_time)], WIN_COLOR)
-
-
-## Where the ghost appears during the ritual: RITUAL_GHOST_DISTANCE px from
-## the player, on open floor they can see (above them if possible, then
-## around them), closer if there's no room. Outside (a fizzle in the
-## trailer...) open floor is anywhere inside that area's edges.
-func _ritual_ghost_spot() -> Vector2:
-	var from := player.global_position
-	var space := get_world_2d().direct_space_state
-	var outside := outside_area_at(from)
-	for distance in [RITUAL_GHOST_DISTANCE, RITUAL_GHOST_DISTANCE * 0.66, RITUAL_GHOST_DISTANCE * 0.4]:
-		for i in 8:
-			var dir := Vector2.UP.rotated(TAU * i / 8.0)
-			var spot: Vector2 = from + dir * distance
-			var open := outside.get_bounds().grow(-16.0).has_point(spot) if outside else house.is_walkable(spot)
-			if not open:
-				continue
-			var query := PhysicsRayQueryParameters2D.create(from, spot, Ghost.WORLD_LAYER)
-			if space.intersect_ray(query).is_empty():
-				return spot
-	return from + Vector2(0, -16)
 
 
 func _update_sanity_bar() -> void:
@@ -414,7 +399,7 @@ func _flash_hurt() -> void:
 	tween.tween_property(hurt_flash, "color:a", 0.0, 0.8)
 
 
-## True if the player's guess (the ritual's potion) matches this game's ghost
+## True if the player's guess (the ritual's poultice) matches this game's ghost
 ## type.
 func is_correct_guess(guess: GhostBehavior.Type) -> bool:
 	return guess == ghost_type

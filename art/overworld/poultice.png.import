@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cy7u1c6lydncv"
-path="res://.godot/imported/high_priest.png-f23ce565ddf514de02c736ecbdd9ab70.ctex"
+uid="uid://c1tx2ydgy2dd"
+path="res://.godot/imported/poultice.png-933f427fab198e96de830c4ca2f20fb5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ghosts/high_priest.png"
-dest_files=["res://.godot/imported/high_priest.png-f23ce565ddf514de02c736ecbdd9ab70.ctex"]
+source_file="res://art/overworld/poultice.png"
+dest_files=["res://.godot/imported/poultice.png-933f427fab198e96de830c4ca2f20fb5.ctex"]
 
 [params]
 

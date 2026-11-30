@@ -1,17 +1,20 @@
 class_name MenuWindow
 extends CenterContainer
-## The base for the game's pop-up windows (PotionMenu, ConfirmMenu): a
+## The base for the game's pop-up windows (CraftMenu, ConfirmMenu): a
 ## bordered panel in the middle of the screen, built in code as a
 ## placeholder (Game adds them to the HUD). Subclasses fill `content` in
 ## _build.
 ##
 ## While a window is open the player can't move or use items, but the game
-## keeps running (the ghost carries on - even hunting). Esc closes it, and so
+## keeps running (the ghost carries on - even hunting). Esc (B on a
+## controller) closes it, and so
 ## does the player dying.
 
 ## The panel's column: subclasses add their labels and buttons here.
 var content: VBoxContainer
 var _player: Player
+## Every button made with _make_button, for controller focus (see Controls).
+var _buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -49,12 +52,15 @@ func _show_for(player: Player) -> void:
 	_player = player
 	visible = true
 	player.set_in_menu(true)
+	if Controls.using_gamepad:
+		Controls.focus_first(_buttons)
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
+	Controls.drop_focus(_buttons)
 	if is_instance_valid(_player):
 		_player.set_in_menu(false)
 	_player = null
@@ -70,7 +76,8 @@ func _make_label(text: String, font_size: int) -> Label:
 	return label
 
 
-## A button that doesn't steal keyboard focus (so Space/E keep working).
+## A button that doesn't steal keyboard focus (so Space/E keep working) -
+## except on a controller, where the D-pad moves between them (Controls).
 func _make_button(text: String, size: Vector2, font_size: int, on_pressed: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -78,6 +85,7 @@ func _make_button(text: String, size: Vector2, font_size: int, on_pressed: Calla
 	button.custom_minimum_size = size
 	button.add_theme_font_size_override("font_size", font_size)
 	button.pressed.connect(on_pressed)
+	_buttons.append(button)
 	return button
 
 
@@ -87,6 +95,10 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if visible and Controls.wants_focus(event, _buttons):
+		Controls.focus_first(_buttons)
+		get_viewport().set_input_as_handled()
+		return
 	if visible and event.is_action_pressed("ui_cancel"):
 		close()
 		get_viewport().set_input_as_handled()

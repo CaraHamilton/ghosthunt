@@ -1,7 +1,9 @@
 class_name HolyWaterItem
 extends ItemInstance
 ## Holy water: a stack of flasks. Click (or F) throws one at the mouse
-## pointer - anywhere within THROW_RANGE of the player. It's lobbed through
+## pointer (on a controller: X or the right trigger throws at the spot the
+## right stick aims, see Player.aim_point) - anywhere within THROW_RANGE of
+## the player. It's lobbed through
 ## the air, then shatters in a SPLASH_SIZE splash (see HolyWaterFlask). If it
 ## splashes the ghost while it's visible, ghost types that react to holy
 ## water freeze for a moment.
@@ -37,7 +39,7 @@ func start_use() -> void:
 	var player := holder
 	if player == null or player.selected_item != self or player.is_dead:
 		return
-	var aim := aim_toward(player.get_global_mouse_position())
+	var aim := aim_toward(player.aim_point())
 	if not aim.ok:
 		return  # can't land there
 	player.inventory.remove_from_slot(player.selected_slot, 1)
@@ -111,7 +113,7 @@ func process_always(_delta: float) -> void:
 			_reticle.draw_rect(r, color, false, 1.0)
 			_reticle.draw_circle(Vector2.ZERO, 1.5, color))
 		Game.current.world.add_child(_reticle)
-	var aim := aim_toward(holder.get_global_mouse_position())
+	var aim := aim_toward(holder.aim_point())
 	if aim.ok != _aim_ok:
 		_aim_ok = aim.ok
 		_reticle.queue_redraw()

@@ -1,24 +1,22 @@
 class_name RitualCutscene
 extends Node2D
-## The ritual cutscene (scenes/ritual_cutscene.tscn). Game puts one where
-## the ghost will appear, a little in front of the player, when they answer
-## Yes to "Use the X Potion?", and plays its animations:
-##   build   - always first: the circle draws itself, and the ghost is
-##             pulled in by the summon_ghost key (until then it carries on
-##             as normal - even hunting). Its length is how long the ritual
-##             takes.
-##   success - the right potion: the ghost is calmed. The win screen shows
-##             when it ends.
-##   fail    - the wrong potion: the ghost attacks (game over when it
-##             reaches the player).
-##   fizzle  - not in the ghost's favourite room (or outside, like the
-##             trailer): plays instead of build, and the player can move
-##             again when it ends.
+## The ritual cutscene (scenes/ritual_cutscene.tscn). Game puts one on the
+## poultice when the player lights it with the lantern (see
+## Game.start_ritual), and plays its animations:
+##   build   - always first: the poultice burns, and the ghost is pulled in
+##             by the summon_ghost key and appears on it (until then it
+##             carries on as normal - even hunting). Its length is how long
+##             that takes.
+##   success - the right poultice: the ghost is calmed, and the poultice
+##             burns out (burn_poultice). The win screen shows when it ends.
+##   fail    - the wrong poultice: the ghost attacks (game over when it
+##             reaches the player), and the poultice burns out.
+##   fizzle  - not in the ghost's favourite room: plays instead of build.
+##             The poultice burns, then burns out (burn_poultice) and
+##             nothing comes; the player can move again when it ends.
 ##
 ## Edit them in the Animation panel: select the AnimationPlayer node. The
-## node's origin is the ghost's feet (fizzle: where they would be). Floor art
-## goes a little above the origin (y below 0) so it's drawn behind the ghost
-## - see the Circle node.
+## node's origin is the poultice (where the ghost appears).
 ##
 ## The animations can also call the functions below with a Call Method
 ## track on this node (summon the ghost, calm it, play sounds...), and key
@@ -30,6 +28,9 @@ extends Node2D
 @export var camera_zoom := 1.0
 ## How far (px) the camera shakes: 0 = still.
 @export var camera_shake := 0.0
+
+## The poultice that was lit (set before it's added to the scene).
+var poultice: Poultice
 
 var _camera: Camera2D
 var _camera_zoom := Vector2.ONE
@@ -73,7 +74,7 @@ func play_sound(sound: String) -> void:
 
 
 ## The ghost is pulled into the ritual: whatever it was doing stops (a hunt
-## too), and it fades in here (in the middle of the circle), facing the
+## too), and it fades in here (on the poultice), facing the
 ## player. Until this key, it carries on as normal.
 func summon_ghost() -> void:
 	var game := Game.current
@@ -91,3 +92,9 @@ func calm_ghost(time: float) -> void:
 ## The ghost flies at the player (game over when it reaches them).
 func ghost_attack() -> void:
 	Game.current.ghost.ritual_attack(Game.current.player.global_position)
+
+
+## The poultice burns out (shows burned, then fades away - see Poultice).
+func burn_poultice() -> void:
+	if is_instance_valid(poultice):
+		poultice.burn_out()

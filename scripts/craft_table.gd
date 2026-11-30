@@ -3,8 +3,8 @@ class_name CraftTable
 extends Prop
 ## The craft table in the trailer (scenes/furniture/craft_table.tscn): a
 ## piece of furniture like any other Prop (art, footprint, facing...), that
-## the player can also click (or press E next to) to open the potion list
-## (see PotionMenu). Picking one puts that potion in the toolbar. It never
+## the player can also click (or press E next to) to open the poultice list
+## (see CraftMenu). Picking one puts that poultice in the toolbar. It never
 ## runs out: take as many as the toolbar holds.
 
 
@@ -27,19 +27,19 @@ func is_clicked_at(point: Vector2) -> bool:
 
 
 func player_interact(player: Player) -> void:
-	Game.current.potion_menu.open(self, player)
+	Game.current.craft_menu.open(self, player)
 
 
-## Called by the menu: gives the player the potion for `type`. Returns false
+## Called by the menu: gives the player the poultice for `type`. Returns false
 ## (and gives nothing) if their toolbar is full.
-func take_potion(type: GhostBehavior.Type, player: Player) -> bool:
-	var potion := ItemDB.create(&"potion") as PotionItem
-	potion.ghost_type = type
-	if not player.inventory.has_room_for(potion):
+func take_poultice(type: GhostBehavior.Type, player: Player) -> bool:
+	var poultice := ItemDB.create(&"poultice") as PoulticeItem
+	poultice.ghost_type = type
+	if not player.inventory.has_room_for(poultice):
 		return false
-	player.inventory.add_item(potion)
-	player.select_slot(player.inventory.slots.find(potion))
+	player.inventory.add_item(poultice)
+	player.select_slot(player.inventory.slots.find(poultice))
 	Sfx.play("tools/pick_up")
 	if OS.is_debug_build():
-		print("[debug] Took the %s" % PotionItem.name_for(type))
+		print("[debug] Took the %s" % PoulticeItem.name_for(type))
 	return true

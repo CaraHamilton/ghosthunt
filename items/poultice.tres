@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cr08oxhik4axq" path="res://scripts/items/item_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/tools/poultice_item.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://c7hhsbbphlpil" path="res://art/toolbar_icons/poultice.png" id="3_icon"]
+[ext_resource type="PackedScene" path="res://scenes/poultice.tscn" id="4_world"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"poultice"
+display_name = "Poultice"
+description = "Captures one type of ghost. Set it down in the ghost's favourite room and light it with the lantern - if it's the wrong poultice, the ghost attacks."
+icon = ExtResource("3_icon")
+footprint = Vector2(8, 8)
+instance_script = ExtResource("2_script")
+world_scene = ExtResource("4_world")

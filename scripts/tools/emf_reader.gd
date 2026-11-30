@@ -9,6 +9,12 @@ extends ItemInstance
 ##        sometimes instead of the above - 10% of 1-2s, 30% of 2-3s, 50% of 4s
 ## During a hunt it goes haywire everywhere, flashing 1-4 at random (never 5).
 
+
+## Always in use while it's in hand - no button to hold.
+func _init() -> void:
+	always_on = true
+
+
 ## How close (px) the reader must be to an object (its footprint) or a spot
 ## to pick up its EMF.
 var reach := 32.0

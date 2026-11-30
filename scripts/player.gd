@@ -87,6 +87,19 @@ var selected_item: ItemInstance:
 var _use_blocked_until_release := false
 ## Outlines the tile Q would place the selected item on.
 var _place_highlight: PlaceHighlight
+## On a controller: where the aim point (for holy water) is, from the
+## player. It sits PAD_AIM_DEFAULT px ahead of her until the right stick
+## moves it; then it stays where it was put (moving with her) until another
+## toolbar slot is picked.
+var _pad_aim := Vector2.ZERO
+var _pad_aim_moved := false
+
+## How fast (px/s) the right stick moves the aim point, at full tilt.
+const PAD_AIM_SPEED := 160.0
+## How far ahead of the player (px) the controller aim point starts.
+const PAD_AIM_DEFAULT := 48.0
+## How far (px) the right stick can move the aim point from the player.
+const PAD_AIM_RANGE := 128.0
 
 
 @onready var sprite: AnimatedSprite2D = $Sprite
@@ -115,6 +128,7 @@ func _physics_process(delta: float) -> void:
 	if not is_dead and is_in_house():
 		lose_sanity(sanity_drain_per_second * delta)
 	_update_item_use(delta)
+	_update_pad_aim(delta)
 	if is_dead:
 		velocity = Vector2.ZERO
 		return
@@ -239,6 +253,26 @@ func lose_sanity(amount: float) -> void:
 		sanity_depleted.emit()
 
 
+## Where the player is aiming (world space), for things thrown at a spot
+## (holy water): the mouse pointer - or on a controller, a point the right
+## stick moves around her (see _pad_aim).
+func aim_point() -> Vector2:
+	if Controls.using_gamepad:
+		return global_position + _pad_aim
+	return get_global_mouse_position()
+
+
+func _update_pad_aim(delta: float) -> void:
+	var stick := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+	if stick != Vector2.ZERO and not in_menu:
+		if not _pad_aim_moved:
+			_pad_aim = facing * PAD_AIM_DEFAULT
+			_pad_aim_moved = true
+		_pad_aim = (_pad_aim + stick * PAD_AIM_SPEED * delta).limit_length(PAD_AIM_RANGE)
+	elif not _pad_aim_moved:
+		_pad_aim = facing * PAD_AIM_DEFAULT
+
+
 ## Turns to look at `point` (world space) - up, down, left or right,
 ## whichever is closest. Works while frozen (e.g. in the ritual).
 func face_toward(point: Vector2) -> void:
@@ -262,6 +296,7 @@ func select_slot(slot: int) -> void:
 		return
 	_set_using_item(false)
 	selected_slot = slot
+	_pad_aim_moved = false  # the controller aim point starts ahead again
 	inventory.changed.emit()
 	Sfx.play("ui/select_slot")
 
@@ -290,7 +325,16 @@ func place_target() -> Vector2i:
 ## tile in front of us, on a table there only if the item may go on one.
 func place_spot() -> Dictionary:
 	var on_surfaces := selected_item != null and selected_item.data.can_place_on_surfaces
-	return Game.current.house.get_place_spot(place_target(), on_surfaces)
+	return _place_spot_at(place_target(), on_surfaces)
+
+
+## House.get_place_spot for `cell`, but not ok if the selected item refuses
+## that spot (ItemInstance.can_place_at - e.g. a poultice outside the house).
+func _place_spot_at(cell: Vector2i, on_surfaces: bool) -> Dictionary:
+	var spot := Game.current.house.get_place_spot(cell, on_surfaces)
+	if spot.ok and selected_item and not selected_item.can_place_at(spot):
+		spot.ok = false
+	return spot
 
 
 ## True if the selected item can be put down (not empty, and not an item
@@ -461,7 +505,7 @@ func right_click_target(point: Vector2) -> Dictionary:
 			for dx in range(-1, 2):
 				if dx == 0 and dy == 0:
 					continue
-				var spot := house.get_place_spot(me + Vector2i(dx, dy), on_surfaces)
+				var spot := _place_spot_at(me + Vector2i(dx, dy), on_surfaces)
 				if (spot.rect as Rect2).has_point(point):
 					if spot.ok:
 						return {kind = &"place", spot = spot, rect = spot.rect}
@@ -513,7 +557,7 @@ func _furniture_target(furniture: Prop, point: Vector2) -> Dictionary:
 				cell = c
 	if cell == Vector2i.MAX:
 		return {kind = &"blocked", rect = house.tile_rect(house.tile_at(point))}
-	var spot := house.get_place_spot(cell, selected_item.data.can_place_on_surfaces)
+	var spot := _place_spot_at(cell, selected_item.data.can_place_on_surfaces)
 	var top := house.tile_rect(cell)
 	spot.rect = Rect2(top.position - Vector2(0, furniture.surface_height), top.size)
 	if not is_next_to(cell) or cell == standing_cell():
@@ -549,8 +593,11 @@ func _update_item_use(delta: float) -> void:
 	var pressed := Input.is_action_pressed("use_tool")
 	if not pressed:
 		_use_blocked_until_release = false
-	var want := pressed and selected_item != null and not is_dead \
-		and not in_menu and not _use_blocked_until_release
+	# An always_on item (thermometer, EMF reader, UV light) is in use the
+	# whole time it's in hand; anything else while the use button is held.
+	var held := selected_item
+	var want := held != null and not is_dead and not in_menu \
+		and (held.always_on or (pressed and not _use_blocked_until_release))
 	_set_using_item(want)
 	if not is_dead:
 		for item in inventory.items():
@@ -585,7 +632,7 @@ func can_reach(thing: GhostInteractable) -> bool:
 	return feet_rect().grow(USE_REACH).intersects(thing.get_reach_area(), true)
 
 
-## What E / Space uses: the closest of
+## What E / Space (A on a controller) uses: the closest of
 ##   - a house object she can use (a sink, a book stack...) within reach
 ##     (can_reach), or a "player_clickables" thing (the trailer's craft table)
 ##   - a placed tool on her tile or the 8 around it, to pick up - the same

@@ -297,13 +297,13 @@ position = Vector2(472, 376)
 position = Vector2(264, 136)
 
 [node name="Candles4" parent="Furniture" unique_id=1189680589 instance=ExtResource("26_o6uuj")]
-position = Vector2(104, 56)
+position = Vector2(136, 56)
 
 [node name="Candles5" parent="Furniture" unique_id=677347598 instance=ExtResource("26_o6uuj")]
 position = Vector2(24, 312)
 
 [node name="Candles6" parent="Furniture" unique_id=799067656 instance=ExtResource("26_o6uuj")]
-position = Vector2(24, 104)
+position = Vector2(24, 120)
 
 [node name="Candles7" parent="Furniture" unique_id=504836339 instance=ExtResource("26_o6uuj")]
 position = Vector2(432, 56)
@@ -320,10 +320,10 @@ position = Vector2(384, 304)
 residue_position = Vector2(-12, -18)
 
 [node name="EmptyJar" parent="Furniture" unique_id=1594905741 instance=ExtResource("28_ii8ak")]
-position = Vector2(120, 64)
+position = Vector2(104, 88)
 
 [node name="EmptyJar2" parent="Furniture" unique_id=1922107305 instance=ExtResource("28_ii8ak")]
-position = Vector2(24, 136)
+position = Vector2(24, 104)
 
 [node name="PurpleRockingChair" parent="Furniture" unique_id=880106828 instance=ExtResource("15_d25jf")]
 position = Vector2(264, 176)
@@ -377,7 +377,7 @@ position = Vector2(152, 64)
 position = Vector2(40, 64)
 
 [node name="YellowRugMed" parent="Furniture" unique_id=168656792 instance=ExtResource("34_jesb6")]
-position = Vector2(400, 104)
+position = Vector2(400, 96)
 
 [node name="YellowRugMed2" parent="Furniture" unique_id=1165992601 instance=ExtResource("34_jesb6")]
 position = Vector2(40, 96)
@@ -417,3 +417,6 @@ facing = 2
 
 [node name="TeddyBear" parent="Furniture" unique_id=2013809813 instance=ExtResource("37_r64ms")]
 position = Vector2(408, 96)
+
+[node name="TeddyBear2" parent="Furniture" unique_id=1131091306 instance=ExtResource("37_r64ms")]
+position = Vector2(120, 320)
