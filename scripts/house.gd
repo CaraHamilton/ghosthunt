@@ -60,7 +60,9 @@ func _ready() -> void:
 ## Puts a WindowLight (res://scenes/window_light.tscn - tweak it there) on
 ## every WallDecor tile whose "window_light" custom data is ticked (TileSet >
 ## Paint > Custom Data). It sits on that tile's bottom edge, so tick the top
-## tile of a two-tile-tall window to light it from the middle.
+## tile of a two-tile-tall window to light it from the middle. Its picture
+## (art/lights/window_beam.png) is a beam from there down onto the floor
+## below: the top of the picture is at the window.
 func _add_window_lights() -> void:
 	var decor := get_node_or_null("WallDecor") as TileMapLayer
 	if decor == null or decor.tile_set.get_custom_data_layer_by_name("window_light") == -1:
