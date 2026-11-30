@@ -34,12 +34,6 @@ const COLORS := {
 var ghost_type := GhostBehavior.Type.BANSHEE
 
 
-func _init() -> void:
-	# Nothing to press: being "in use" while selected just shows its name
-	# above the toolbar.
-	always_on = true
-
-
 ## "Banshee Poultice", etc.
 static func name_for(type: GhostBehavior.Type) -> String:
 	return "%s Poultice" % GhostBehavior.type_name(type)
@@ -54,7 +48,3 @@ func can_place_at(spot: Dictionary) -> bool:
 	var house := Game.current.house if Game.current else null
 	return house != null and house.is_inside((spot.rect as Rect2).get_center())
 
-
-## Shown above the toolbar while it's selected: which poultice it is.
-func get_readout() -> String:
-	return name_for(ghost_type)
