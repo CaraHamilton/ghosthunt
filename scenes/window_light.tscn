@@ -6,4 +6,4 @@
 color = Color(0.65, 0.75, 1, 1)
 energy = 0.8
 texture = ExtResource("1_beam")
-offset = Vector2(0, 40)
+offset = Vector2(0, 30)
