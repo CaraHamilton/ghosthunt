@@ -61,8 +61,7 @@ y_sort_enabled = true
 position = Vector2(248, 370)
 
 [node name="Darkness" type="CanvasModulate" parent="." unique_id=388993979]
-visible = false
-color = Color(0.065, 0.06, 0.11, 1)
+color = Color(0.14749569, 0.1337631, 0.22086683, 1)
 
 [node name="RoomTemperatures" type="Node" parent="." unique_id=1162116692]
 script = ExtResource("5_temps")
