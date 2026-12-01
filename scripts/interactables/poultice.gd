@@ -3,10 +3,12 @@ extends Node2D
 ## A poultice set down on a floor tile in the house - the world version of a
 ## PoulticeItem (scenes/poultice.tscn). E or right click picks it back up
 ## until it's lit. The lantern (F / left click, X or the right trigger on a
-## controller) lights it, which starts the ritual (see Game.start_ritual):
+## controller) asks "Burn <type> Poultice?"; Yes lights it and starts the
+## ritual (see Game.ask_to_burn and Game.start_ritual):
 ##   down     - sitting there, unlit.
-##   down_lit - burning. The player can't move from now on. In the ghost's
-##              favourite room the ghost appears on it 3s in, then calms or
+##   down_lit - burning. The player can't move from now on: she backs away
+##              from it, then in the ghost's favourite room the ghost
+##              appears on it 3s later, then calms or
 ##              attacks a second later; elsewhere nothing comes.
 ##   burned   - burnt out: the moment the ghost calms or attacks (or 3s in,
 ##              in the wrong room - see the ritual cutscene's animations). It
@@ -89,9 +91,10 @@ func can_light(player: Player) -> bool:
 		and player.feet_rect().grow(Player.USE_REACH).intersects(get_reach_area(), true)
 
 
-## Called by the lantern: starts the ritual (which calls light()).
+## Called by the lantern: asks "Burn ... Poultice?" - Yes starts the ritual
+## (see Game.ask_to_burn), which calls light().
 func light_with_lantern() -> void:
-	Game.current.start_ritual(self)
+	Game.current.ask_to_burn(self)
 
 
 ## Catches fire: plays down_lit. It can't be picked up from now on.

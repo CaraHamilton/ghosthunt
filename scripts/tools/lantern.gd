@@ -5,7 +5,7 @@ extends ItemInstance
 ## but not selected, it's off and the player is in the dark. F or left click
 ## (X or the right trigger on a controller) within reach of a fireplace or
 ## candle lights it or puts it out. Next to a poultice set down in the house,
-## it lights that, starting the ritual (see Poultice).
+## it asks to burn it (Yes starts the ritual - see Poultice).
 ##
 ## The light itself is res://scenes/lantern_light.tscn (tweak its colour and
 ## size there). It moves between the player and the lantern's floor node.
@@ -36,7 +36,8 @@ func on_dropped(node: Node2D) -> void:
 
 ## F (or left click) within reach of a fireplace or candle (a Switchable with
 ## a "_lit" tag - see Switchable.in_lantern_reach) lights it or puts it out.
-## Within reach of an unlit poultice, lights it (starting the ritual - see
+## Within reach of an unlit poultice, asks to burn it (Yes starts the
+## ritual - see
 ## Poultice). The closest one, if several.
 func start_use() -> void:
 	if holder == null:

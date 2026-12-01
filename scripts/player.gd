@@ -64,6 +64,15 @@ const LIGHT_LAYER := 3
 ## (0.15/s = full to empty in about 11 minutes).
 @export var sanity_drain_per_second := 0.15
 
+@export_group("Ritual")
+## How far (px) she backs away from the poultice once it's lit, so she
+## doesn't stand in the way of the ghost appearing (16 = one tile). If
+## something's in the way she goes as far as she can; with no room at all
+## she stays where she is.
+@export var ritual_step_back_distance := 24.0
+## How fast (px/s) she backs away (her walk is 70).
+@export var ritual_step_back_speed := 40.0
+
 @export_group("")
 var sanity := 100.0
 ## Sanity as a fraction of the maximum (0-1).
@@ -131,6 +140,9 @@ func _physics_process(delta: float) -> void:
 	_update_pad_aim(delta)
 	if is_dead:
 		velocity = Vector2.ZERO
+		return
+	if _step_back_left != Vector2.ZERO:
+		_update_step_back(delta)
 		return
 
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -224,6 +236,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func die() -> void:
 	is_dead = true
+	if _step_back_left != Vector2.ZERO:
+		_step_back_left = Vector2.ZERO
+		stepped_back.emit()
 	_place_highlight.aiming = false
 	_place_highlight.mouse_aiming = false
 	velocity = Vector2.ZERO
@@ -741,3 +756,64 @@ func _play_footstep() -> void:
 		return
 	if footstep_frames.has(sprite.frame):
 		Sfx.play("player/footstep", null, footstep_volume_db)
+
+
+# --- Stepping back from the ritual -------------------------------------------
+
+## Emitted when step_back_from has finished moving her.
+signal stepped_back
+## How far she still has to go backing away (zero when she isn't).
+var _step_back_left := Vector2.ZERO
+## What she keeps facing while she backs away.
+var _step_back_look := Vector2.ZERO
+
+
+## Backs her away from `point` (the lit poultice), facing it all the way, by
+## up to ritual_step_back_distance. Await it: it returns once she's there.
+## She tries straight away from it first, then the two diagonals away, then
+## the two sides, and takes the first way with full room - or, if none has,
+## whichever goes furthest. With no room at all she doesn't move.
+func step_back_from(point: Vector2) -> void:
+	face_toward(point)
+	_step_back_left = _step_back_motion(point)
+	_step_back_look = point
+	if _step_back_left.length() < MIN_STEP_BACK:
+		_step_back_left = Vector2.ZERO
+		_update_animation(false)
+		return
+	await stepped_back
+
+
+## Shorter than this (px) isn't worth walking: she stays put.
+const MIN_STEP_BACK := 2.0
+
+
+## The move step_back_from makes (see there), checked against walls and
+## furniture without moving her.
+func _step_back_motion(point: Vector2) -> Vector2:
+	var away := global_position - point
+	away = away.normalized() if away.length() > 0.5 else -facing.normalized()
+	var best := Vector2.ZERO
+	for angle in [0.0, -45.0, 45.0, -90.0, 90.0]:
+		var motion: Vector2 = away.rotated(deg_to_rad(angle)) * ritual_step_back_distance
+		var hit := move_and_collide(motion, true)
+		var travel := hit.get_travel() if hit else motion
+		if hit == null:
+			return motion
+		if travel.length() > best.length():
+			best = travel
+	return best
+
+
+## One physics frame of backing away (see step_back_from).
+func _update_step_back(delta: float) -> void:
+	var step := _step_back_left.limit_length(ritual_step_back_speed * delta)
+	var hit := move_and_collide(step)
+	_step_back_left -= hit.get_travel() if hit else step
+	face_toward(_step_back_look)
+	if hit or _step_back_left.length() < 0.01:
+		_step_back_left = Vector2.ZERO
+		_update_animation(false)
+		stepped_back.emit()
+	else:
+		_update_animation(true)

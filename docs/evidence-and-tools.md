@@ -11,8 +11,17 @@ which ghost type shows which evidence, see the table in
    left.
 3. Take that ghost's **poultice** from the craft table in the trailer.
 4. **Put it down** on a floor tile in the favourite room (not on a table,
-   not outside), then **light it with the lantern**. That starts the
-   ritual, and from then on the player can't move:
+   not outside), then **light it with the lantern**. A pop-up asks
+   "Burn <type> Poultice?" (the player can't move while it's open). No
+   leaves it unlit. Yes starts the ritual, and from then on the player
+   can't move:
+   - She lights it, then **backs away** from it, facing it, so she isn't
+     in the ghost's way: up to **24 px** (1.5 tiles) at **40 px/s**
+     (`ritual_step_back_distance`, `ritual_step_back_speed` under Ritual
+     on the Player). She tries straight away from it, then the diagonals
+     away, then the sides, and takes the first with full room, or else the
+     one that goes furthest. With no room at all she stays put (the ghost
+     may appear behind her). The ritual's timer starts once she stops.
    - It burns, and 3 s in the ghost appears on it.
    - **Right poultice:** a second later the ghost is calmed, and you win.
    - **Wrong poultice:** a second later the ghost attacks, and it's game
@@ -75,7 +84,8 @@ The player's only light.
 - On whenever it's the selected toolbar item, or lying on the floor. Carried
   but not selected, it's off, and the player is in the dark.
 - F next to a fireplace or candles lights them or puts them out.
-- F next to a poultice on the floor lights it, which starts the ritual (see
+- F next to a poultice on the floor asks "Burn <type> Poultice?"; Yes
+  lights it and starts the ritual (see
   [The goal](#the-goal)).
 - Light settings: `scenes/lantern_light.tscn`.
 
