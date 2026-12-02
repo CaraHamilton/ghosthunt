@@ -21,6 +21,12 @@ extends Resource
 ## This item lying on the floor, drawn at full size with its bottom-centre on
 ## the spot it was dropped. Empty = a small version of the icon.
 @export var floor_sprite: Texture2D
+## How many frames floor_sprite holds, side by side and all the same width.
+## Above 1, the item loops through them while it lies there (e.g. the
+## lighter's flame flickering).
+@export_range(1, 16) var floor_frames := 1
+## How long (seconds) each floor_sprite frame shows before the next.
+@export var floor_frame_time := 0.2
 ## If unticked, the item can never be put down (right click or Q) - like
 ## the journal, which always stays in your hands.
 @export var can_place := true

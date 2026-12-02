@@ -6,7 +6,7 @@ extends Node2D
 const GhostScene := preload("res://scenes/ghost.tscn")
 ## Items the player starts with, by id (see res://items/). Stackable ones
 ## (holy water) start as a full stack.
-const STARTING_ITEMS: Array[StringName] = [&"lantern", &"thermometer", &"emf_reader", &"doll", &"uv_light", &"fog_machine", &"holy_water", &"journal"]
+const STARTING_ITEMS: Array[StringName] = [&"lighter", &"thermometer", &"emf_reader", &"doll", &"uv_light", &"fog_machine", &"holy_water", &"journal"]
 
 ## The running game, so items can find the house, ghost, etc.
 static var current: Game
@@ -76,7 +76,8 @@ const DOOR_START_GRACE := 0.5
 const RITUAL_CUTSCENE := preload("res://scenes/ritual_cutscene.tscn")
 ## The craft table's poultice window (see CraftTable), built in _ready.
 var craft_menu: CraftMenu
-## A yes/no question window (nothing uses it right now), built in _ready.
+## The yes/no question window ("Burn ... Poultice?" - see ask_to_burn), built
+## in _ready.
 var confirm_menu: ConfirmMenu
 ## True from starting the ritual on (it can only happen once).
 var ritual_started := false
@@ -300,13 +301,30 @@ func _update_restart_hint() -> void:
 
 # --- The ritual -----------------------------------------------------------------
 
-## Called when the player lights `poultice` with the lantern (see Poultice):
-## starts the ritual. The player can't move from now on. It's a cutscene
-## (scenes/ritual_cutscene.tscn) on the poultice: it burns, and the ghost is
-## pulled in and appears on it (the "build" animation's summon_ghost key, 3s
-## in). A second later, if the poultice matches the ghost, it turns into its
-## calmed form and the player wins; if not, it attacks - game over. Either
-## way the poultice burns out at that moment (the burn_poultice key).
+## Called when the player uses the lighter on `poultice` (see Poultice): asks
+## "Burn <type> Poultice?" (the player can't move while it's open). Yes
+## starts the ritual (start_ritual); No leaves the poultice unlit.
+func ask_to_burn(poultice: Poultice) -> void:
+	if is_game_over or ritual_started or ritual_fizzling or poultice.state != Poultice.State.UNLIT:
+		return
+	confirm_menu.open("Burn %s?" % PoulticeItem.name_for(poultice.ghost_type), player,
+		func() -> void:
+			if is_instance_valid(poultice):
+				start_ritual(poultice),
+		PoulticeItem.color_for(poultice.ghost_type))
+
+
+## Starts the ritual on `poultice` (after the player said Yes - see
+## ask_to_burn). The player can't move from now on. She lights it (her
+## lighting motion - see Player.light_motion), then backs away from it a
+## little, facing it (Player.step_back_from - only as far as there's room),
+## so she isn't in the ghost's way. Then the cutscene
+## (scenes/ritual_cutscene.tscn) plays on the poultice: it burns, and the
+## ghost is pulled in and appears on it (the "build" animation's
+## summon_ghost key, 3s in). A second later, if the poultice matches the
+## ghost, it turns into its calmed form and the player wins; if not, it
+## attacks - game over. Either way the poultice burns out at that moment
+## (the burn_poultice key).
 ## It can be lit during a hunt: the ghost keeps hunting until it's pulled
 ## in, so it can still catch the player first.
 ## It only works in the ghost's favourite room. Anywhere else the poultice
@@ -319,14 +337,24 @@ func start_ritual(poultice: Poultice) -> void:
 	craft_menu.close()
 	confirm_menu.close()
 	player.set_in_menu(true)  # the player can't move or use things now
-	player.face_toward(poultice.global_position)
-	poultice.light()
 	var room := house.room_at(poultice.room_point())
-	if room != ghost.favorite_room:
+	var right_room := room == ghost.favorite_room
+	# Set now, so nothing else can start (or a door take her) mid-motion.
+	if right_room:
+		ritual_started = true
+		_ritual_guess = poultice.ghost_type
+	else:
+		ritual_fizzling = true
+	# Her lighting motion: the poultice catches when the flame touches.
+	await player.light_motion(poultice.room_point(), poultice.light)
+	if is_game_over:
+		return
+	await player.step_back_from(poultice.global_position)
+	if is_game_over:
+		return
+	if not right_room:
 		_fizzle_ritual(poultice, room)
 		return
-	ritual_started = true
-	_ritual_guess = poultice.ghost_type
 	if OS.is_debug_build():
 		print("[debug] Ritual started with the %s (the ghost is a %s)" % [
 			PoulticeItem.name_for(_ritual_guess), GhostBehavior.type_name(ghost_type)])
@@ -348,7 +376,6 @@ func _start_cutscene(poultice: Poultice) -> RitualCutscene:
 ## player can move again. The ghost isn't pulled in: a hunt already going
 ## carries on, but no new one starts meanwhile.
 func _fizzle_ritual(poultice: Poultice, room: String) -> void:
-	ritual_fizzling = true
 	if OS.is_debug_build():
 		print("[debug] The %s burned out: lit in \"%s\", not the ghost's favourite room (%s)" % [
 			PoulticeItem.name_for(poultice.ghost_type), room, ghost.favorite_room])
@@ -458,7 +485,7 @@ func outside_area_at(point: Vector2) -> Outside:
 ## lighting up for where they are now, and fades back in. The house keeps
 ## running all the while.
 func go_through(door: Door) -> void:
-	if _traveling or is_game_over or game_time() < DOOR_START_GRACE:
+	if _traveling or is_game_over or ritual_started or ritual_fizzling or game_time() < DOOR_START_GRACE:
 		return
 	var to := door.get_partner()
 	if to == null:

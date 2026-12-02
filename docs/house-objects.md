@@ -25,7 +25,7 @@ use it. The tag is named after the facing, e.g. `down_on`.
 | `_played` | Rocking chairs | Sets it going (plays `play_time` s, default 5) | Same | Any |
 | `_knocked` | Book stack, table plant | Knocks it over (one way) | Knocks over and sets right | Below 85% |
 | `_broken` | Jar, vanity | Breaks it, then **appears** | Can't use it | Below 70% |
-| `_lit` | Fireplace, candles | Leaves it alone | Lantern (F) only | — |
+| `_lit` | Fireplace, candles | Leaves it alone | Lights it with the lighter (F) only; puts it out with E or a click (holding anything), not the lighter | — |
 
 Current objects:
 
@@ -35,7 +35,7 @@ Current objects:
 | Oak / purple rocking chair | `_played` | ✓ |
 | Book stack, table plant | `_knocked` | ✓ |
 | Empty jar, oak vanity | `_broken` | — |
-| Gray fireplace, candles | `_lit` | ✓ (lantern) |
+| Gray fireplace, candles | `_lit` | ✓ (lights with the lighter; puts out by hand) |
 
 All use the default **Ghost Interaction Chance 0.2** and **Cooldown 15 s**
 (see [ghosts.md](ghosts.md#touching-things-interactions)). The EMF each
@@ -81,6 +81,24 @@ relative to that same base, so the object doesn't jump when it changes.
 **Snapped decor and tools always take their whole tile:** nothing else can
 be placed there, whatever their footprint.
 
+**Draw order on a table:** everything on a table is drawn in front of the
+table. Between things on the same table, the one on the nearer row is
+drawn in front (a candle at the front of a counter covers a jar behind
+it). Set in `House.get_place_spot`.
+
 Code: `DecorSnap` (`scripts/decor_snap.gd`) does the centering maths.
 `House.get_place_spot` and `House.push_back_on_surface`
 (`scripts/house.gd`) work out tile and table spots.
+
+## Window light
+
+Each window with **window_light** ticked on its tile (TileSet > Paint >
+Custom Data) gets a beam of light down onto the floor below it
+(`scenes/window_light.tscn`, script `scripts/window_light.gd`).
+
+- **Art:** `art/lights/window_beam.png`, the beam's frames side by side,
+  all the same width. Its top lines up with the top of the window.
+- **Shimmer:** it loops the frames for ever, **0.4 s** each
+  (`frame_time`; `frame_count` is **2**), set on the WindowLight scene.
+  Every window shows the same frame at the same time.
+- **Colour and brightness:** the scene's Color and Energy.

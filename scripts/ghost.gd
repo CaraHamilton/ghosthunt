@@ -76,7 +76,7 @@ const VISIBLE_ALPHA := 0.85
 ## Seconds the ghost stops, facing an object, after using it.
 const INTERACT_PAUSE := 1.0
 ## Light mask layer only the ghost's sprite is on (as well as the world
-## layer, so the lantern still lights it). Its Glow light shines on just this
+## layer, so the lighter still lights it). Its Glow light shines on just this
 ## layer, so the ghost glows softly without lighting anything around it - the
 ## same trick as the UV light's glow on the player.
 const GLOW_LIGHT_LAYER := 4

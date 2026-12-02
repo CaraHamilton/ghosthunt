@@ -2,11 +2,13 @@ class_name Poultice
 extends Node2D
 ## A poultice set down on a floor tile in the house - the world version of a
 ## PoulticeItem (scenes/poultice.tscn). E or right click picks it back up
-## until it's lit. The lantern (F / left click, X or the right trigger on a
-## controller) lights it, which starts the ritual (see Game.start_ritual):
+## until it's lit. The lighter (F / left click, X or the right trigger on a
+## controller) asks "Burn <type> Poultice?"; Yes lights it and starts the
+## ritual (see Game.ask_to_burn and Game.start_ritual):
 ##   down     - sitting there, unlit.
-##   down_lit - burning. The player can't move from now on. In the ghost's
-##              favourite room the ghost appears on it 3s in, then calms or
+##   down_lit - burning. The player can't move from now on: she backs away
+##              from it, then in the ghost's favourite room the ghost
+##              appears on it 3s later, then calms or
 ##              attacks a second later; elsewhere nothing comes.
 ##   burned   - burnt out: the moment the ghost calms or attacks (or 3s in,
 ##              in the wrong room - see the ritual cutscene's animations). It
@@ -15,7 +17,7 @@ extends Node2D
 ## The art (art/overworld/poultice.png) is exported from Aseprite by rows, in
 ## the order of the tags: 16x24 frames.
 
-## Every poultice on the floor is in this group (the lantern looks here).
+## Every poultice on the floor is in this group (the lighter looks here).
 const GROUP := &"poultices"
 
 ## How long (seconds) it stays burned before fading away.
@@ -83,15 +85,16 @@ func room_point() -> Vector2:
 	return get_reach_area().get_center()
 
 
-## True if the lantern can light it: it's unlit and `player` is within reach.
+## True if the lighter can light it: it's unlit and `player` is within reach.
 func can_light(player: Player) -> bool:
 	return state == State.UNLIT \
 		and player.feet_rect().grow(Player.USE_REACH).intersects(get_reach_area(), true)
 
 
-## Called by the lantern: starts the ritual (which calls light()).
-func light_with_lantern() -> void:
-	Game.current.start_ritual(self)
+## Called by the lighter: asks "Burn ... Poultice?" - Yes starts the ritual
+## (see Game.ask_to_burn), which calls light().
+func light_with_lighter() -> void:
+	Game.current.ask_to_burn(self)
 
 
 ## Catches fire: plays down_lit. It can't be picked up from now on.

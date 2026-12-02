@@ -62,7 +62,8 @@ func _ready() -> void:
 ## Paint > Custom Data). It sits on that tile's bottom edge, so tick the top
 ## tile of a two-tile-tall window to light it from the middle. Its picture
 ## (art/lights/window_beam.png) is a beam from the window down onto the
-## floor below. The top of the picture lines up with the top of the window
+## floor below, its frames side by side (the light loops them - see
+## WindowLight). The top of the picture lines up with the top of the window
 ## art (16px above the light), so draw the beam starting over the window:
 ## the scene's Offset is half the picture's height minus 16.
 func _add_window_lights() -> void:
@@ -167,7 +168,8 @@ func tile_rect(cell: Vector2i) -> Rect2:
 
 ## Where an item placed on `cell` would go:
 ##   ok        - false if the tile is a wall, under furniture, off the floor
-##               or already has an item on it
+##               (outside, only an Outside area with allow_placing counts
+##               as floor) or already has an item on it
 ##   position  - the item's node position (on the floor, the bottom-centre
 ##               of the tile; for an item on a table, the table's front edge,
 ##               so it Y-sorts in front of the table)
@@ -185,7 +187,7 @@ func get_place_spot(cell: Vector2i, on_surfaces := true, obstacles: Variant = nu
 	var rect := tile_rect(cell)
 	var spot := {ok = false, cell = cell, position = Vector2(rect.get_center().x, rect.end.y),
 		elevation = 0.0, rect = rect, surface = null}
-	if floor_layer.get_cell_source_id(cell) == -1 or _is_solid_wall(cell) or is_tile_taken(cell):
+	if not _can_hold_items(cell) or is_tile_taken(cell):
 		return spot
 	# A table here takes the item (even with a chair tucked under it);
 	# otherwise any furniture overlapping the tile is in the way.
@@ -208,12 +210,30 @@ func get_place_spot(cell: Vector2i, on_surfaces := true, obstacles: Variant = nu
 		var top := _surface_top(surface)
 		var rest := Vector2(rect.get_center().x, rect.end.y)
 		rest = rest.clamp(top.position, top.end)
-		var front := surface.get_footprint().end.y + 0.5
+		# The node sits just in front of the table's front edge (so it's drawn
+		# in front of the table). Things on a nearer row of the table go a
+		# hair further forward (at most 0.1 px), so a candle in front of a
+		# jar on the same counter is drawn in front of it, not tied with it.
+		var nearness := clampf((rest.y - top.position.y) / maxf(top.size.y, 1.0), 0.0, 1.0)
+		var front := surface.get_footprint().end.y + 0.5 + 0.1 * nearness
 		spot.surface = surface
 		spot.position = Vector2(rest.x, front)
 		spot.elevation = front - rest.y + surface.surface_height
 		spot.rect = Rect2(rect.position - Vector2(0, surface.surface_height), rect.size)
 	return spot
+
+
+## True if `cell` is somewhere items can go: house floor that isn't a solid
+## wall, or ground in an outdoor area that allows placing (Outside.allow_placing
+## - the trailer).
+func _can_hold_items(cell: Vector2i) -> bool:
+	if floor_layer.get_cell_source_id(cell) != -1:
+		return not _is_solid_wall(cell)
+	var rect := tile_rect(cell)
+	for area: Outside in get_tree().get_nodes_in_group("outside_areas"):
+		if area.can_place_on(rect):
+			return true
+	return false
 
 
 ## Where on a table's top an item can rest (kept a little in from the sides

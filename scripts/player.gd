@@ -32,7 +32,7 @@ const INVENTORY_SIZE := 9
 const TOOLBAR_SLOTS := 9
 ## How close (px) the edge of her feet (her collision box) must be to a house
 ## object - its footprint, or for decor up on a table the tile it sits on - to
-## use it: left click, E, or the lantern on a fire. Any way she faces.
+## use it: left click, E, or the lighter on a fire. Any way she faces.
 const USE_REACH := 8.0
 ## Corner correction: walking straight into the corner of a wall or piece of
 ## furniture, overlapping it by up to this many px, slides her around it
@@ -41,7 +41,7 @@ const CORNER_NUDGE := 4
 ## The rows of an item's held_sheet, top to bottom.
 const HELD_ROWS: Array[StringName] = [&"hold_down", &"hold_up", &"hold_side"]
 ## Light mask layer the player's sprite is on, instead of the default layer
-## 1. World lights (the lantern, fireplaces) don't reach it directly - her
+## 1. World lights (the lighter, fireplaces) don't reach it directly - her
 ## PlayerLight copies the brightest of them, so overlapping lights don't add
 ## up on her. The UV beam's cone doesn't either (it would light her body in
 ## the cone's pattern) - UVBeam tints her with a soft glow instead.
@@ -63,6 +63,23 @@ const LIGHT_LAYER := 3
 ## How much sanity drains per second just from being in the house
 ## (0.15/s = full to empty in about 11 minutes).
 @export var sanity_drain_per_second := 0.15
+
+@export_group("Lighter")
+## How long (seconds) each frame of her lighting motion shows (the
+## light_down / light_up / light_side rows of art/player_light.png).
+@export var light_frame_time := 0.22
+## The frame of the lighting motion where the flame touches and the fire,
+## candle or poultice catches (counting from 0: 1 is the second frame).
+@export var light_catch_frame := 1
+
+@export_group("Ritual")
+## How far (px) she backs away from the poultice once it's lit, so she
+## doesn't stand in the way of the ghost appearing (16 = one tile). If
+## something's in the way she goes as far as she can; with no room at all
+## she stays where she is.
+@export var ritual_step_back_distance := 24.0
+## How fast (px/s) she backs away (her walk is 70).
+@export var ritual_step_back_speed := 40.0
 
 @export_group("")
 var sanity := 100.0
@@ -121,6 +138,9 @@ func _ready() -> void:
 	sprite.frame_changed.connect(_sync_held_item)
 	sprite.frame_changed.connect(_play_footstep)
 	sprite.animation_changed.connect(_sync_held_item)
+	sprite.frame_changed.connect(_check_light_catch)
+	sprite.animation_finished.connect(_on_sprite_animation_finished)
+	_add_light_animations()
 	_update_animation(false)
 
 
@@ -131,6 +151,12 @@ func _physics_process(delta: float) -> void:
 	_update_pad_aim(delta)
 	if is_dead:
 		velocity = Vector2.ZERO
+		return
+	if is_lighting:
+		velocity = Vector2.ZERO
+		return
+	if _step_back_left != Vector2.ZERO:
+		_update_step_back(delta)
 		return
 
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -224,6 +250,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func die() -> void:
 	is_dead = true
+	if _step_back_left != Vector2.ZERO:
+		_step_back_left = Vector2.ZERO
+		stepped_back.emit()
+	if is_lighting:
+		is_lighting = false
+		_on_light_catch = Callable()
+		light_motion_done.emit()
 	_place_highlight.aiming = false
 	_place_highlight.mouse_aiming = false
 	velocity = Vector2.ZERO
@@ -399,8 +432,8 @@ func _placed_tools_near() -> Array:
 ## of the held tool: something the player can switch, like a sink, tub or
 ## book stack, whose art (or tile, for decor) is under `point` - near or far
 ## (left_click checks the reach). The front-most one if several overlap. Null
-## if none. Fires (left click with the lantern lights them), breakables (only
-## the ghost touches those) and placed tools (right click picks those up)
+## if none. Unlit fires (left click with the lighter lights them), breakables
+## (only the ghost touches those) and placed tools (right click picks those up)
 ## don't count - see _is_house_object.
 func house_object_at(point: Vector2) -> GhostInteractable:
 	var best: GhostInteractable = null
@@ -664,11 +697,16 @@ func _interact_target() -> Node2D:
 	return best
 
 
-## True for a house object the player can use (click or E): not a fire (the
-## lantern lights those), a breakable (only the ghost touches those) or a
-## placed tool (those get picked up instead).
+## True for a house object the player can use (click or E): not an unlit
+## fire (the lighter lights those), a breakable (only the ghost touches
+## those) or a placed tool (those get picked up instead). A lit fire always
+## counts, even without player_can_use: she can put it out by hand.
 func _is_house_object(thing: GhostInteractable) -> bool:
-	if not thing.player_can_use or thing.is_queued_for_deletion():
+	if thing.is_queued_for_deletion():
+		return false
+	if thing is Switchable and (thing as Switchable).is_lit_type():
+		return (thing as Switchable).player_can_switch()
+	if not thing.player_can_use:
 		return false
 	if "item" in thing and thing.item != null:
 		return false
@@ -682,6 +720,8 @@ func _is_house_object(thing: GhostInteractable) -> bool:
 ## selected item has a held_sheet it plays hold_down / hold_up / hold_side
 ## instead, with that item drawn on top. Standing still holds the first frame.
 func _update_animation(moving: bool) -> void:
+	if is_lighting:
+		return  # the lighting motion plays to the end (see light_motion)
 	var prefix := "hold_" if _held_sheet() else "walk_"
 	var anim: StringName
 	if absf(facing.x) > absf(facing.y):
@@ -737,7 +777,148 @@ func _draw() -> void:
 
 ## A footstep when the walk animation reaches a frame where a foot lands.
 func _play_footstep() -> void:
-	if not sprite.is_playing() or is_dead:
+	if not sprite.is_playing() or is_dead or is_lighting:
 		return
 	if footstep_frames.has(sprite.frame):
 		Sfx.play("player/footstep", null, footstep_volume_db)
+
+
+# --- Stepping back from the ritual -------------------------------------------
+
+## Emitted when step_back_from has finished moving her.
+signal stepped_back
+## How far she still has to go backing away (zero when she isn't).
+var _step_back_left := Vector2.ZERO
+## What she keeps facing while she backs away.
+var _step_back_look := Vector2.ZERO
+
+
+## Backs her away from `point` (the lit poultice), facing it all the way, by
+## up to ritual_step_back_distance. Await it: it returns once she's there.
+## She tries straight away from it first, then the two diagonals away, then
+## the two sides, and takes the first way with full room - or, if none has,
+## whichever goes furthest. With no room at all she doesn't move.
+func step_back_from(point: Vector2) -> void:
+	face_toward(point)
+	_step_back_left = _step_back_motion(point)
+	_step_back_look = point
+	if _step_back_left.length() < MIN_STEP_BACK:
+		_step_back_left = Vector2.ZERO
+		_update_animation(false)
+		return
+	await stepped_back
+
+
+## Shorter than this (px) isn't worth walking: she stays put.
+const MIN_STEP_BACK := 2.0
+
+
+## The move step_back_from makes (see there), checked against walls and
+## furniture without moving her.
+func _step_back_motion(point: Vector2) -> Vector2:
+	var away := global_position - point
+	away = away.normalized() if away.length() > 0.5 else -facing.normalized()
+	var best := Vector2.ZERO
+	for angle in [0.0, -45.0, 45.0, -90.0, 90.0]:
+		var motion: Vector2 = away.rotated(deg_to_rad(angle)) * ritual_step_back_distance
+		var hit := move_and_collide(motion, true)
+		var travel := hit.get_travel() if hit else motion
+		if hit == null:
+			return motion
+		if travel.length() > best.length():
+			best = travel
+	return best
+
+
+## One physics frame of backing away (see step_back_from).
+func _update_step_back(delta: float) -> void:
+	var step := _step_back_left.limit_length(ritual_step_back_speed * delta)
+	var hit := move_and_collide(step)
+	_step_back_left -= hit.get_travel() if hit else step
+	face_toward(_step_back_look)
+	if hit or _step_back_left.length() < 0.01:
+		_step_back_left = Vector2.ZERO
+		_update_animation(false)
+		stepped_back.emit()
+	else:
+		_update_animation(true)
+
+
+# --- The lighting motion ---------------------------------------------------------
+
+## Her lighting motion, drawn with the lighter in her hand: a row each in
+## LIGHT_SHEET (down, up, side - the side faces left and is mirrored for
+## right), 16x32 frames, as many as the sheet is wide. The held-item overlay
+## hides while it plays (it has no rows for these).
+const LIGHT_SHEET := preload("res://art/player_light.png")
+const LIGHT_ROWS: Array[StringName] = [&"light_down", &"light_up", &"light_side"]
+
+## Emitted when the lighting motion has finished (see light_motion).
+signal light_motion_done
+## True while she plays the lighting motion: she can't move till it ends.
+var is_lighting := false
+## Called on light_catch_frame (then cleared).
+var _on_light_catch := Callable()
+
+
+## Plays her lighting motion toward `point` (she turns to face it), calling
+## `on_catch` on light_catch_frame - when the flame touches. Await it: it
+## returns when the motion ends and she's back to standing.
+func light_motion(point: Vector2, on_catch: Callable) -> void:
+	face_toward(point)
+	is_lighting = true
+	_on_light_catch = on_catch
+	var anim: StringName
+	if absf(facing.x) > absf(facing.y):
+		anim = &"light_side"
+		sprite.flip_h = facing.x > 0.0
+	else:
+		anim = &"light_down" if facing.y > 0.0 else &"light_up"
+		sprite.flip_h = false
+	sprite.play(anim)
+	sprite.frame = 0
+	_check_light_catch()
+	await light_motion_done
+
+
+## Adds the light_ animations (see LIGHT_SHEET) to her sprite's frames.
+func _add_light_animations() -> void:
+	var frames := sprite.sprite_frames
+	var count := int(LIGHT_SHEET.get_width() / 16)
+	for row in LIGHT_ROWS.size():
+		var anim := LIGHT_ROWS[row]
+		if frames.has_animation(anim):
+			frames.remove_animation(anim)
+		frames.add_animation(anim)
+		frames.set_animation_loop(anim, false)
+		frames.set_animation_speed(anim, 1.0 / light_frame_time)
+		for i in count:
+			var frame := AtlasTexture.new()
+			frame.atlas = LIGHT_SHEET
+			frame.region = Rect2(i * 16, row * 32, 16, 32)
+			frames.add_frame(anim, frame)
+
+
+func _check_light_catch() -> void:
+	if is_lighting and sprite.frame == light_catch_frame and _on_light_catch.is_valid():
+		var catch := _on_light_catch
+		_on_light_catch = Callable()
+		catch.call()
+
+
+## The motion has ended. (If light_catch_frame is past its last frame, the
+## fire catches now.)
+func _on_sprite_animation_finished() -> void:
+	if not is_lighting:
+		return
+	if _on_light_catch.is_valid():
+		_on_light_catch.call()
+	_end_light_motion()
+
+
+func _end_light_motion() -> void:
+	is_lighting = false
+	_on_light_catch = Callable()
+	if not is_dead:
+		_update_animation(false)
+	light_motion_done.emit()

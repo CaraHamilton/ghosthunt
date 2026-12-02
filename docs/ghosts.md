@@ -87,7 +87,7 @@ What it's allowed to touch gets more violent as the player's sanity drops:
 - **Break cooldown:** after breaking something, it can't break anything else
   for a random **30–60 s**. Switching and knocking carry on as normal.
 - **Never touched:** fires and candles. Only the player lights those, with
-  the lantern.
+  the lighter, and puts them out by hand (E or a click).
 - **The doll:** only touched by types that possess it (see below).
 
 Each touch can leave evidence: EMF on the object, and UV residue for some

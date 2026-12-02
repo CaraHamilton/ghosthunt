@@ -1,25 +1,26 @@
-class_name LanternItem
+class_name LighterItem
 extends ItemInstance
-## The lantern: the player's only light. It glows on its own (no need to hold
+## The lighter: the player's only light. It glows on its own (no need to hold
 ## F) whenever it's the selected toolbar item, or lying on the floor. Carried
 ## but not selected, it's off and the player is in the dark. F or left click
 ## (X or the right trigger on a controller) within reach of a fireplace or
-## candle lights it or puts it out. Next to a poultice set down in the house,
-## it lights that, starting the ritual (see Poultice).
+## candle lights it (put a lit one out by hand: E or a click). Next to a poultice set down in the house,
+## it asks to burn it (Yes starts the ritual - see Poultice).
 ##
-## The light itself is res://scenes/lantern_light.tscn (tweak its colour and
-## size there). It moves between the player and the lantern's floor node.
+## The light itself is res://scenes/lighter_light.tscn (tweak its colour and
+## size there). It moves between the player and the lighter's floor node.
 
-const LIGHT_SCENE := preload("res://scenes/lantern_light.tscn")
+const LIGHT_SCENE := preload("res://scenes/lighter_light.tscn")
 ## Where the light sits on the player (about hand height).
 const HELD_OFFSET := Vector2(0, -10)
-## Where the light sits on the lantern lying on the floor.
-const FLOOR_OFFSET := Vector2(0, -6)
+## Where the light sits on the lighter lying on the floor (its flame, in
+## art/overworld/lighter.png).
+const FLOOR_OFFSET := Vector2(1, -11)
 
 var _light: PointLight2D
 
 
-## Keeps the light on the player while the lantern is selected, off while
+## Keeps the light on the player while the lighter is selected, off while
 ## it's in a pocket, and on its floor node while it lies on the floor.
 func process_always(_delta: float) -> void:
 	if holder:
@@ -35,17 +36,21 @@ func on_dropped(node: Node2D) -> void:
 
 
 ## F (or left click) within reach of a fireplace or candle (a Switchable with
-## a "_lit" tag - see Switchable.in_lantern_reach) lights it or puts it out.
-## Within reach of an unlit poultice, lights it (starting the ritual - see
-## Poultice). The closest one, if several.
+## a "_lit" tag - see Switchable.in_lighter_reach) lights it, with her
+## lighting motion (see Player.light_motion). Lit ones are skipped: the
+## lighter doesn't put fires out (E or a click does - see Switchable).
+## Within reach of an unlit poultice, asks to burn it (Yes starts the
+## ritual - see Poultice). The closest one, if several. With nothing in
+## reach, she plays the lighting motion anyway.
 func start_use() -> void:
-	if holder == null:
+	if holder == null or holder.is_lighting:
 		return
 	var best: Node2D = null
 	var best_dist := INF
 	for thing in holder.get_tree().get_nodes_in_group("ghost_interactables"):
 		var fire := thing as Switchable
-		if fire == null or not fire.is_lit_type() or not fire.in_lantern_reach(holder):
+		if fire == null or not fire.is_lit_type() or fire.changed \
+				or not fire.in_lighter_reach(holder):
 			continue
 		var d := holder.global_position.distance_squared_to(fire.get_footprint().get_center())
 		if d < best_dist:
@@ -59,11 +64,20 @@ func start_use() -> void:
 		if d < best_dist:
 			best_dist = d
 			best = poultice
-	if best:
-		best.light_with_lantern()
+	if best is Switchable:
+		# Lighting a fire: her lighting motion first; it catches when the
+		# flame touches (Player.light_motion).
+		holder.light_motion((best as Switchable).get_footprint().get_center(), best.light_with_lighter)
+	elif best:
+		# A poultice asks first (its lighting motion plays in
+		# Game.start_ritual).
+		best.light_with_lighter()
+	else:
+		# Nothing in reach: she flicks it anyway, the way she's facing.
+		holder.light_motion(holder.global_position + holder.facing, Callable())
 
 
-## On a table, the light sits up on the table top with the lantern.
+## On a table, the light sits up on the table top with the lighter.
 func _floor_offset(node: Node2D) -> Vector2:
 	var raised: float = node.get("elevation") if "elevation" in node else 0.0
 	return FLOOR_OFFSET - Vector2(0, raised)

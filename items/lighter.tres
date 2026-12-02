@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ca2dx0ian1lr5"]
+
+[ext_resource type="Script" uid="uid://cr08oxhik4axq" path="res://scripts/items/item_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://dyym6pmqpuvul" path="res://art/held/lighter.png" id="1_held"]
+[ext_resource type="Texture2D" uid="uid://bqq6qroq000xt" path="res://art/toolbar_icons/lighter.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://b3d4dvjxuqfvn" path="res://scripts/tools/lighter.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://dtjk4oqibcktp" path="res://art/overworld/lighter.png" id="3_floor"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"lighter"
+display_name = "Lighter"
+description = "Lights the way while it's in your hand. Set it down to light up a room."
+icon = ExtResource("2_icon")
+held_sheet = ExtResource("1_held")
+floor_sprite = ExtResource("3_floor")
+can_place_on_surfaces = true
+footprint = Vector2(8, 6)
+floor_frames = 2
+floor_frame_time = 0.225
+instance_script = ExtResource("2_script")

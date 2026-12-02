@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://co3xg3lcscgbo"]
 
 [ext_resource type="Texture2D" uid="uid://danojnvw7qa37" path="res://art/lights/window_beam.png" id="1_beam"]
+[ext_resource type="Script" uid="uid://riwr3786stex" path="res://scripts/window_light.gd" id="2_script"]
 
 [node name="WindowLight" type="PointLight2D" unique_id=275991510 groups=["world_lights"]]
 color = Color(0.65, 0.75, 1, 1)
 energy = 0.8
-texture = ExtResource("1_beam")
 offset = Vector2(0, 30)
+script = ExtResource("2_script")
+sheet = ExtResource("1_beam")

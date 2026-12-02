@@ -44,6 +44,8 @@ static func drop(item: ItemInstance, world: Node2D, at: Vector2, raise := 0.0, l
 	if lift != 0.0 and "tile_lift" in node:
 		node.tile_lift = lift
 		node.position.y -= lift
+	# Lit by the brightest light it touches, like the player.
+	node.add_child(BrightestLightTint.new())
 	world.add_child(node)
 	item.holder = null
 	item.world_node = node
@@ -118,7 +120,8 @@ func get_art_rect() -> Rect2:
 	var up := global_position + Vector2(0, -elevation)
 	var art := item.data.floor_sprite
 	if art:
-		return Rect2(up + Vector2(-art.get_width() / 2, -art.get_height()), art.get_size())
+		var frame := _floor_frame_size()
+		return Rect2(up + Vector2(-frame.x / 2.0, -frame.y), frame)
 	return Rect2(up + Vector2(-FLOOR_ICON_SIZE / 2.0, -FLOOR_ICON_SIZE), Vector2.ONE * FLOOR_ICON_SIZE)
 
 
@@ -127,7 +130,12 @@ func _draw() -> void:
 	var up := Vector2(0, -elevation)  # raised onto a table
 	var art := item.data.floor_sprite
 	if art:
-		draw_texture(art, up + Vector2(-art.get_width() / 2, -art.get_height()))
+		var frame := _floor_frame_size()
+		var shown := 0
+		if item.data.floor_frames > 1 and item.data.floor_frame_time > 0.0:
+			shown = int(Time.get_ticks_msec() / 1000.0 / item.data.floor_frame_time) % item.data.floor_frames
+		draw_texture_rect_region(art, Rect2(up + Vector2(-frame.x / 2.0, -frame.y), frame),
+			Rect2(Vector2(frame.x * shown, 0), frame))
 	else:
 		# The item's own icon, shrunk down. Icons are drawn for a 44px toolbar
 		# slot, so scale that down to floor size.
@@ -138,3 +146,16 @@ func _draw() -> void:
 	if item.count > 1:
 		draw_string(ThemeDB.fallback_font, up + Vector2(size * 0.3, 0), str(item.count),
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 6, Color.WHITE)
+
+
+func _process(_delta: float) -> void:
+	# A floor_sprite with several frames: redraw so the next frame shows.
+	if item.data.floor_sprite and item.data.floor_frames > 1:
+		queue_redraw()
+
+
+## The size (px) of one frame of the item's floor_sprite (see
+## ItemData.floor_frames).
+func _floor_frame_size() -> Vector2:
+	var art := item.data.floor_sprite
+	return Vector2(floor(art.get_width() / float(maxi(item.data.floor_frames, 1))), art.get_height())
