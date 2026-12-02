@@ -1,6 +1,6 @@
 class_name PlayerLight
 extends PointLight2D
-## The one light that lights the player's sprite. World lights (the lantern,
+## The one light that lights the player's sprite. World lights (the lighter,
 ## fireplaces...) only light the world; each frame this copies whichever of
 ## them is brightest where she's standing. So standing in two lights at once
 ## lights her as much as the brighter one, not both added together.

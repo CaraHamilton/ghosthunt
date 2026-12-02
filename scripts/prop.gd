@@ -98,7 +98,7 @@ const FALLBACK_TAGS := [
 		surface = value
 		queue_redraw()
 ## How far (px) the top of the surface is above the floor in the art: items
-## on it are drawn this much higher (and a lantern lights from up there). In
+## on it are drawn this much higher (and a lighter lights from up there). In
 ## the editor, the blue box shows where the top is - line it up with the art.
 @export var surface_height := 12.0:
 	set(value):

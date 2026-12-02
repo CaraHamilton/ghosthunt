@@ -3,7 +3,7 @@ extends ItemInstance
 ## A poultice for capturing one type of ghost, taken from the craft table in
 ## the trailer (see CraftTable). Put it down on a floor tile in the house
 ## (right click or Q - not outside, and not up on a table), then light it
-## with the lantern (see Poultice, its floor version). That starts the ritual
+## with the lighter (see Poultice, its floor version). That starts the ritual
 ## (Game.start_ritual): it burns, the ghost appears on it, and if it matches
 ## the ghost the ghost is calmed; if not, it attacks. Lit in any other room
 ## than the ghost's favourite, it just burns out and nothing comes.

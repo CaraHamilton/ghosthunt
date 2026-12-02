@@ -25,7 +25,7 @@ use it. The tag is named after the facing, e.g. `down_on`.
 | `_played` | Rocking chairs | Sets it going (plays `play_time` s, default 5) | Same | Any |
 | `_knocked` | Book stack, table plant | Knocks it over (one way) | Knocks over and sets right | Below 85% |
 | `_broken` | Jar, vanity | Breaks it, then **appears** | Can't use it | Below 70% |
-| `_lit` | Fireplace, candles | Leaves it alone | Lantern (F) only | — |
+| `_lit` | Fireplace, candles | Leaves it alone | Lighter (F) only | — |
 
 Current objects:
 
@@ -35,7 +35,7 @@ Current objects:
 | Oak / purple rocking chair | `_played` | ✓ |
 | Book stack, table plant | `_knocked` | ✓ |
 | Empty jar, oak vanity | `_broken` | — |
-| Gray fireplace, candles | `_lit` | ✓ (lantern) |
+| Gray fireplace, candles | `_lit` | ✓ (lighter) |
 
 All use the default **Ghost Interaction Chance 0.2** and **Cooldown 15 s**
 (see [ghosts.md](ghosts.md#touching-things-interactions)). The EMF each

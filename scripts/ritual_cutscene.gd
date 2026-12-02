@@ -1,7 +1,7 @@
 class_name RitualCutscene
 extends Node2D
 ## The ritual cutscene (scenes/ritual_cutscene.tscn). Game puts one on the
-## poultice when the player lights it with the lantern (see
+## poultice when the player lights it with the lighter (see
 ## Game.start_ritual), and plays its animations:
 ##   build   - always first: the poultice burns, and the ghost is pulled in
 ##             by the summon_ghost key and appears on it (until then it

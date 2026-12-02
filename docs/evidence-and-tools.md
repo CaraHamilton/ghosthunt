@@ -11,11 +11,12 @@ which ghost type shows which evidence, see the table in
    left.
 3. Take that ghost's **poultice** from the craft table in the trailer.
 4. **Put it down** on a floor tile in the favourite room (not on a table,
-   not outside), then **light it with the lantern**. A pop-up asks
+   not outside), then **light it with the lighter**. A pop-up asks
    "Burn <type> Poultice?" (the player can't move while it's open). No
    leaves it unlit. Yes starts the ritual, and from then on the player
    can't move:
-   - She lights it, then **backs away** from it, facing it, so she isn't
+   - She lights it (her lighting motion - see [Lighter](#lighter)), then
+     **backs away** from it, facing it, so she isn't
      in the ghost's way: up to **24 px** (1.5 tiles) at **40 px/s**
      (`ritual_step_back_distance`, `ritual_step_back_speed` under Ritual
      on the Player). She tries straight away from it, then the diagonals
@@ -50,14 +51,14 @@ Defined in `scripts/evidence.gd`. Each ghost type's script turns its 3 on
 
 ## Starting toolbar
 
-Lantern, thermometer, EMF reader, doll, UV light, fog machine, holy water
+Lighter, thermometer, EMF reader, doll, UV light, fog machine, holy water
 (10 flasks), journal. Set in `STARTING_ITEMS` in `scripts/game.gd`; each
 item's settings are in `items/*.tres`.
 
 **Always on in hand:** the thermometer, EMF reader and UV light work as soon
 as they're the selected item, with no button to hold.
 
-One item per tile. Lantern, thermometer, EMF reader and UV light can also
+One item per tile. Lighter, thermometer, EMF reader and UV light can also
 go on tables.
 
 ## Controls
@@ -79,15 +80,24 @@ buttons are in **Project Settings → Input Map**; see `scripts/controls.gd`.
 
 ## Tools
 
-### Lantern
+### Lighter
 The player's only light.
 - On whenever it's the selected toolbar item, or lying on the floor. Carried
   but not selected, it's off, and the player is in the dark.
-- F next to a fireplace or candles lights them or puts them out.
+- F next to an unlit fireplace or candles plays her **lighting motion**
+  and they catch on its **second frame**. She can't move until it ends
+  (2 frames × **0.22 s**). F next to a lit one puts it out at once, with
+  no motion. F with nothing in reach plays the motion anyway (the way
+  she's facing), lighting nothing.
+  - Settings: `light_frame_time` (0.22) and `light_catch_frame` (1,
+    counting from 0) under **Lighter** on the Player.
+  - Art: `art/player_light.png`, a row each for `light_down`, `light_up`,
+    `light_side` (16×32 frames, side faces left). The lighter is drawn
+    in her hand there; the held-lighter overlay hides while it plays.
 - F next to a poultice on the floor asks "Burn <type> Poultice?"; Yes
-  lights it and starts the ritual (see
+  starts the ritual, which plays the same lighting motion (see
   [The goal](#the-goal)).
-- Light settings: `scenes/lantern_light.tscn`.
+- Light settings: `scenes/lighter_light.tscn`.
 
 ### Thermometer
 Reads the temperature of the room it's in, as a scale with no number,
@@ -164,7 +174,7 @@ out** (✗). It lists the ghost types that still fit.
 ### Poultices
 Taken from the **craft table** in the trailer, one per ghost type, and it
 never runs out. Put one down on a floor tile in the house, then light it
-with the lantern to start the ritual (see [The goal](#the-goal)).
+with the lighter to start the ritual (see [The goal](#the-goal)).
 - Until it's lit, E or right click picks it back up.
 - Once burnt out, it stays for **3 s** (`burned_linger`), then fades over
   **1 s** and frees its tile. Set on `scenes/poultice.tscn`.

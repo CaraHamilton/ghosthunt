@@ -9,7 +9,7 @@
 script = ExtResource("1_data")
 id = &"poultice"
 display_name = "Poultice"
-description = "Captures one type of ghost. Set it down in the ghost's favourite room and light it with the lantern - if it's the wrong poultice, the ghost attacks."
+description = "Captures one type of ghost. Set it down in the ghost's favourite room and light it with the lighter - if it's the wrong poultice, the ghost attacks."
 icon = ExtResource("3_icon")
 footprint = Vector2(8, 8)
 instance_script = ExtResource("2_script")

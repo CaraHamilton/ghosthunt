@@ -6,7 +6,7 @@ extends Node2D
 const GhostScene := preload("res://scenes/ghost.tscn")
 ## Items the player starts with, by id (see res://items/). Stackable ones
 ## (holy water) start as a full stack.
-const STARTING_ITEMS: Array[StringName] = [&"lantern", &"thermometer", &"emf_reader", &"doll", &"uv_light", &"fog_machine", &"holy_water", &"journal"]
+const STARTING_ITEMS: Array[StringName] = [&"lighter", &"thermometer", &"emf_reader", &"doll", &"uv_light", &"fog_machine", &"holy_water", &"journal"]
 
 ## The running game, so items can find the house, ghost, etc.
 static var current: Game
@@ -301,7 +301,7 @@ func _update_restart_hint() -> void:
 
 # --- The ritual -----------------------------------------------------------------
 
-## Called when the player uses the lantern on `poultice` (see Poultice): asks
+## Called when the player uses the lighter on `poultice` (see Poultice): asks
 ## "Burn <type> Poultice?" (the player can't move while it's open). Yes
 ## starts the ritual (start_ritual); No leaves the poultice unlit.
 func ask_to_burn(poultice: Poultice) -> void:
@@ -315,9 +315,10 @@ func ask_to_burn(poultice: Poultice) -> void:
 
 
 ## Starts the ritual on `poultice` (after the player said Yes - see
-## ask_to_burn). The player can't move from now on. She lights it, then
-## backs away from it a little, facing it (Player.step_back_from - only as
-## far as there's room), so she isn't in the ghost's way. Then the cutscene
+## ask_to_burn). The player can't move from now on. She lights it (her
+## lighting motion - see Player.light_motion), then backs away from it a
+## little, facing it (Player.step_back_from - only as far as there's room),
+## so she isn't in the ghost's way. Then the cutscene
 ## (scenes/ritual_cutscene.tscn) plays on the poultice: it burns, and the
 ## ghost is pulled in and appears on it (the "build" animation's
 ## summon_ghost key, 3s in). A second later, if the poultice matches the
@@ -336,16 +337,18 @@ func start_ritual(poultice: Poultice) -> void:
 	craft_menu.close()
 	confirm_menu.close()
 	player.set_in_menu(true)  # the player can't move or use things now
-	player.face_toward(poultice.global_position)
-	poultice.light()
 	var room := house.room_at(poultice.room_point())
 	var right_room := room == ghost.favorite_room
-	# Set now, so nothing else can start (or a door take her) mid step-back.
+	# Set now, so nothing else can start (or a door take her) mid-motion.
 	if right_room:
 		ritual_started = true
 		_ritual_guess = poultice.ghost_type
 	else:
 		ritual_fizzling = true
+	# Her lighting motion: the poultice catches when the flame touches.
+	await player.light_motion(poultice.room_point(), poultice.light)
+	if is_game_over:
+		return
 	await player.step_back_from(poultice.global_position)
 	if is_game_over:
 		return

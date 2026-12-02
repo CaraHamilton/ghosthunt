@@ -2,7 +2,7 @@ class_name Poultice
 extends Node2D
 ## A poultice set down on a floor tile in the house - the world version of a
 ## PoulticeItem (scenes/poultice.tscn). E or right click picks it back up
-## until it's lit. The lantern (F / left click, X or the right trigger on a
+## until it's lit. The lighter (F / left click, X or the right trigger on a
 ## controller) asks "Burn <type> Poultice?"; Yes lights it and starts the
 ## ritual (see Game.ask_to_burn and Game.start_ritual):
 ##   down     - sitting there, unlit.
@@ -17,7 +17,7 @@ extends Node2D
 ## The art (art/overworld/poultice.png) is exported from Aseprite by rows, in
 ## the order of the tags: 16x24 frames.
 
-## Every poultice on the floor is in this group (the lantern looks here).
+## Every poultice on the floor is in this group (the lighter looks here).
 const GROUP := &"poultices"
 
 ## How long (seconds) it stays burned before fading away.
@@ -85,15 +85,15 @@ func room_point() -> Vector2:
 	return get_reach_area().get_center()
 
 
-## True if the lantern can light it: it's unlit and `player` is within reach.
+## True if the lighter can light it: it's unlit and `player` is within reach.
 func can_light(player: Player) -> bool:
 	return state == State.UNLIT \
 		and player.feet_rect().grow(Player.USE_REACH).intersects(get_reach_area(), true)
 
 
-## Called by the lantern: asks "Burn ... Poultice?" - Yes starts the ritual
+## Called by the lighter: asks "Burn ... Poultice?" - Yes starts the ritual
 ## (see Game.ask_to_burn), which calls light().
-func light_with_lantern() -> void:
+func light_with_lighter() -> void:
 	Game.current.ask_to_burn(self)
 
 

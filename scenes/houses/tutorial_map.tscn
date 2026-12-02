@@ -419,4 +419,4 @@ position = Vector2(408, 96)
 position = Vector2(120, 320)
 
 [node name="StandingLamp" parent="Furniture" unique_id=564972465 instance=ExtResource("38_r64ms")]
-position = Vector2(312, 376)
+position = Vector2(312, 384)

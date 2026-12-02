@@ -19,7 +19,7 @@ extends GhostInteractable
 ##       for `play_time` seconds, then stops by itself. Same rules as "_on"
 ##       (the ghost does it at any sanity, EMF 1-2).
 ##   "<facing>_lit" (e.g. "down_lit"): a fire. Only the player can light it
-##       and put it out, with the lantern (F) standing next to it - not E.
+##       and put it out, with the lighter (F) standing next to it - not E.
 ##       The ghost leaves it alone.
 ##   "<facing>_broken" (e.g. "down_broken"): a breakable, like a jar. Only
 ##       the ghost can break it (once sanity is below 70% - see
@@ -275,12 +275,12 @@ func is_breakable() -> bool:
 
 
 ## True if the player can switch it with a click or E: not fires (the
-## lantern lights those) or breakables (only the ghost touches those).
+## lighter lights those) or breakables (only the ghost touches those).
 func player_can_switch() -> bool:
 	return change_tag() != "" and not is_lit_type() and not is_breakable()
 
 
-## True for a fire (a "_lit" tag): only the player's lantern lights it.
+## True for a fire (a "_lit" tag): only the player's lighter lights it.
 func is_lit_type() -> bool:
 	return change_tag().ends_with("_lit")
 
@@ -293,9 +293,9 @@ func ghost_can_use(_ghost: Ghost) -> bool:
 	return change_tag() != "" and not is_lit_type()
 
 
-## True if `player` can light it with the lantern: within Player.USE_REACH
+## True if `player` can light it with the lighter: within Player.USE_REACH
 ## of her feet, like any house object (for decor up on a table, of its tile).
-func in_lantern_reach(player: Player) -> bool:
+func in_lighter_reach(player: Player) -> bool:
 	return player.can_reach(self)
 
 
@@ -309,8 +309,8 @@ func get_reach_area() -> Rect2:
 	return super()
 
 
-## Called by the lantern (F): lights it, or puts it out.
-func light_with_lantern() -> void:
+## Called by the lighter (F): lights it, or puts it out.
+func light_with_lighter() -> void:
 	changed = not changed
 	_play_change_sound()
 
@@ -375,7 +375,7 @@ func is_clicked_at(point: Vector2) -> bool:
 
 func _on_player_interact(_player: Player) -> void:
 	if not player_can_switch():
-		return  # fires are lit with the lantern; breakables stay broken
+		return  # fires are lit with the lighter; breakables stay broken
 	if is_played_type():
 		_start_playing()
 		return
