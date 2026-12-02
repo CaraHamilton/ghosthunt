@@ -4,8 +4,8 @@ extends ItemInstance
 ## F) whenever it's the selected toolbar item, or lying on the floor. Carried
 ## but not selected, it's off and the player is in the dark. F or left click
 ## (X or the right trigger on a controller) within reach of a fireplace or
-## candle lights it (put a lit one out by hand: E or a click). Next to a poultice set down in the house,
-## it asks to burn it (Yes starts the ritual - see Poultice).
+## candle lights it (put a lit one out by hand: E or a click). Next to a jar set down in the house,
+## it asks to light its candle (Yes starts the ritual - see GhostJar).
 ##
 ## The light itself is res://scenes/lighter_light.tscn (tweak its colour and
 ## size there). It moves between the player and the lighter's floor node.
@@ -39,8 +39,8 @@ func on_dropped(node: Node2D) -> void:
 ## a "_lit" tag - see Switchable.in_lighter_reach) lights it, with her
 ## lighting motion (see Player.light_motion). Lit ones are skipped: the
 ## lighter doesn't put fires out (E or a click does - see Switchable).
-## Within reach of an unlit poultice, asks to burn it (Yes starts the
-## ritual - see Poultice). The closest one, if several. With nothing in
+## Within reach of an unlit jar, asks to light its candle (Yes starts the
+## ritual - see GhostJar). The closest one, if several. With nothing in
 ## reach, she plays the lighting motion anyway.
 func start_use() -> void:
 	if holder == null or holder.is_lighting:
@@ -56,20 +56,20 @@ func start_use() -> void:
 		if d < best_dist:
 			best_dist = d
 			best = fire
-	for thing in holder.get_tree().get_nodes_in_group(Poultice.GROUP):
-		var poultice := thing as Poultice
-		if poultice == null or poultice.is_queued_for_deletion() or not poultice.can_light(holder):
+	for thing in holder.get_tree().get_nodes_in_group(GhostJar.GROUP):
+		var jar := thing as GhostJar
+		if jar == null or jar.is_queued_for_deletion() or not jar.can_light(holder):
 			continue
-		var d := holder.global_position.distance_squared_to(poultice.get_reach_area().get_center())
+		var d := holder.global_position.distance_squared_to(jar.get_reach_area().get_center())
 		if d < best_dist:
 			best_dist = d
-			best = poultice
+			best = jar
 	if best is Switchable:
 		# Lighting a fire: her lighting motion first; it catches when the
 		# flame touches (Player.light_motion).
 		holder.light_motion((best as Switchable).get_footprint().get_center(), best.light_with_lighter)
 	elif best:
-		# A poultice asks first (its lighting motion plays in
+		# A jar asks first (its lighting motion plays in
 		# Game.start_ritual).
 		best.light_with_lighter()
 	else:

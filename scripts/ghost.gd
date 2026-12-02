@@ -632,10 +632,16 @@ func begin_ritual() -> void:
 	set_state(State.RITUAL)
 
 
-## The ritual pulls it to `spot`, where it fades in facing `look_at`.
-func appear_for_ritual(spot: Vector2, look_at: Vector2) -> void:
+## The ritual pulls it to `spot`, where it fades in facing `look_at`,
+## floating `height` px up off the floor (over the ghost jar). Only the
+## picture and its glow go up: its feet - its shadow, and what it's drawn
+## in front of or behind - stay at `spot`. Its calmed form floats there too.
+func appear_for_ritual(spot: Vector2, look_at: Vector2, height := 0.0) -> void:
 	modulate.a = 0.0
 	global_position = spot
+	_float_height = height
+	$Sprite.position.y = SPRITE_Y - height
+	$Glow.position.y = SPRITE_Y - height
 	is_manifested = true  # fades in (see _update_fade)
 	face_toward(Rect2(look_at, Vector2.ZERO))
 	Sfx.play("ghost/appear", global_position)
@@ -669,6 +675,33 @@ func calm(time: float) -> void:
 	tween.tween_property(calmed, "modulate", Color.WHITE, time * 0.6)
 
 
+## The end of a successful ritual: the calmed ghost is sucked into the ghost
+## jar at `point` (global) - it shrinks towards it and fades out over `time`
+## seconds, its glow with it - then it's gone (hidden; it isn't freed -
+## other things still look it up).
+func suck_into(point: Vector2, time: float) -> void:
+	var target := to_local(point)
+	var tween := create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	for node in [$Sprite, get_node_or_null(^"CalmSprite")]:
+		var sprite := node as Node2D
+		if sprite == null or not sprite.visible:
+			continue
+		tween.tween_property(sprite, "position", target, time)
+		tween.tween_property(sprite, "scale", Vector2(0.1, 0.1), time)
+		tween.tween_property(sprite, "modulate:a", 0.0, time)
+	tween.tween_property($Glow, "energy", 0.0, time)
+	tween.chain().tween_callback(func() -> void:
+		is_manifested = false
+		visible = false)
+
+
+## Where the sprite and its glow normally sit (px above the feet - as in
+## scenes/ghost.tscn).
+const SPRITE_Y := -20.0
+## How far (px) the ghost floats off the floor in the ritual (see
+## appear_for_ritual); 0 the rest of the time.
+var _float_height := 0.0
+
 ## Frames of a calmed ghost's sheet are this many px wide, side by side.
 const CALM_FRAME_WIDTH := 16
 ## Frames per second of the calmed animation.
@@ -699,7 +732,7 @@ func _make_calm_sprite() -> AnimatedSprite2D:
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "CalmSprite"
 	sprite.sprite_frames = frames
-	sprite.position = Vector2(0, -sheet.get_height() / 2.0)
+	sprite.position = Vector2(0, -sheet.get_height() / 2.0 - _float_height)
 	sprite.light_mask = $Sprite.light_mask  # lit by its own glow, like the ghost
 	add_child(sprite)
 	return sprite

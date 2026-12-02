@@ -45,7 +45,7 @@ them do yet.
 
 Each game the ghost picks a random **favourite room**. It's the room it
 keeps coming back to, the coldest room in the house, and the only room where
-a lit poultice works (see
+a lit candle captures it (see
 [evidence-and-tools.md](evidence-and-tools.md#the-goal)).
 
 ## Wandering (invisible)

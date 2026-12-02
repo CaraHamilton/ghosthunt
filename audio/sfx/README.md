@@ -50,7 +50,8 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 ## Ritual
 | File | When |
 |---|---|
-| `ritual/start` | Starting the ritual: Yes to "Use the X Potion?" |
-| `ritual/success` | The right potion: the ghost turns into its calmed form (in the world, at the ghost) |
-| `ritual/fail` | The wrong potion: the ghost attacks (in the world, at the ghost) |
+| `ritual/start` | Starting the ritual: Yes to "Light the X Candle?" |
+| `ritual/success` | The right candle: the ghost turns into its calmed form (in the world, at the ghost) |
+| `ritual/capture` | The calmed ghost is sealed in the ghost jar: the lid goes on (in the world, at the jar) |
+| `ritual/fail` | The wrong candle: the ghost attacks (in the world, at the ghost) |
 | `ritual/fizzle` | The ritual sputters out (not in the ghost's favourite room, or outside - e.g. the trailer) |

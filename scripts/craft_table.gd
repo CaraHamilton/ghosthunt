@@ -3,8 +3,8 @@ class_name CraftTable
 extends Prop
 ## The craft table in the trailer (scenes/furniture/craft_table.tscn): a
 ## piece of furniture like any other Prop (art, footprint, facing...), that
-## the player can also click (or press E next to) to open the poultice list
-## (see CraftMenu). Picking one puts that poultice in the toolbar. It never
+## the player can also click (or press E next to) to open the candle list
+## (see CraftMenu). Picking one puts that candle (in its ghost jar) in the toolbar. It never
 ## runs out: take as many as the toolbar holds.
 
 
@@ -30,16 +30,16 @@ func player_interact(player: Player) -> void:
 	Game.current.craft_menu.open(self, player)
 
 
-## Called by the menu: gives the player the poultice for `type`. Returns false
+## Called by the menu: gives the player the candle for `type`. Returns false
 ## (and gives nothing) if their toolbar is full.
-func take_poultice(type: GhostBehavior.Type, player: Player) -> bool:
-	var poultice := ItemDB.create(&"poultice") as PoulticeItem
-	poultice.ghost_type = type
-	if not player.inventory.has_room_for(poultice):
+func take_candle(type: GhostBehavior.Type, player: Player) -> bool:
+	var jar := ItemDB.create(&"ghost_jar") as CandleItem
+	jar.ghost_type = type
+	if not player.inventory.has_room_for(jar):
 		return false
-	player.inventory.add_item(poultice)
-	player.select_slot(player.inventory.slots.find(poultice))
+	player.inventory.add_item(jar)
+	player.select_slot(player.inventory.slots.find(jar))
 	Sfx.play("tools/pick_up")
 	if OS.is_debug_build():
-		print("[debug] Took the %s" % PoulticeItem.name_for(type))
+		print("[debug] Took the %s" % CandleItem.name_for(type))
 	return true

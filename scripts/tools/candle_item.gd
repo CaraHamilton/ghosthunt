@@ -1,17 +1,19 @@
-class_name PoulticeItem
+class_name CandleItem
 extends ItemInstance
-## A poultice for capturing one type of ghost, taken from the craft table in
-## the trailer (see CraftTable). Put it down on a floor tile in the house
-## (right click or Q - not outside, and not up on a table), then light it
-## with the lighter (see Poultice, its floor version). That starts the ritual
-## (Game.start_ritual): it burns, the ghost appears on it, and if it matches
-## the ghost the ghost is calmed; if not, it attacks. Lit in any other room
-## than the ghost's favourite, it just burns out and nothing comes.
+## A candle in a ghost jar, for capturing one type of ghost, taken from the
+## craft table in the trailer (see CraftTable). Put the jar down on a floor
+## tile in the house (right click or Q - not outside, and not up on a
+## table), then light its candle with the lighter (see GhostJar, its floor
+## version). That starts the ritual (Game.start_ritual): it burns, the ghost
+## appears on it and transforms. The right candle: the calmed ghost is
+## sucked into the jar and sealed in. The wrong one: it attacks. Lit in any
+## other room than the ghost's favourite, it just burns out and nothing
+## comes.
 ##
-## Every type shows the same toolbar icon: ItemData.icon in items/poultice.tres
-## (art/toolbar_icons/poultice.png).
+## Every type shows the same toolbar icon: ItemData.icon in
+## items/ghost_jar.tres (the unlit frame of art/overworld/ghost_jar.png).
 
-## A colour for each ghost type's poultice, used for the craft table's button
+## A colour for each ghost type's candle, used for the craft table's button
 ## text and its "Took the X." note.
 const COLORS := {
 	GhostBehavior.Type.BANSHEE: Color("b94e9c"),
@@ -30,13 +32,13 @@ const COLORS := {
 	GhostBehavior.Type.MARIONETTE: Color("d98fb8"),
 }
 
-## Which ghost this poultice captures.
+## Which ghost this candle captures.
 var ghost_type := GhostBehavior.Type.BANSHEE
 
 
-## "Banshee Poultice", etc.
+## "Banshee Candle", etc.
 static func name_for(type: GhostBehavior.Type) -> String:
-	return "%s Poultice" % GhostBehavior.type_name(type)
+	return "%s Candle" % GhostBehavior.type_name(type)
 
 
 static func color_for(type: GhostBehavior.Type) -> Color:

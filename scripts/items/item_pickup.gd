@@ -33,7 +33,7 @@ var tile_lift := 0.0
 ## scene needs an `elevation` property to be placed on tables.
 ## `lift` centres it on its tile (see tile_lift): the node goes that much
 ## higher, if its scene has a `tile_lift` property (ItemPickup, Doll and
-## Poultice do).
+## GhostJar do).
 static func drop(item: ItemInstance, world: Node2D, at: Vector2, raise := 0.0, lift := 0.0) -> Node2D:
 	var scene: PackedScene = item.data.world_scene if item.data.world_scene else load(DEFAULT_SCENE_PATH)
 	var node: Node2D = scene.instantiate()

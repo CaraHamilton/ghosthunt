@@ -58,7 +58,7 @@ from its **Footprint**, the size of its base in px (width, depth).
 
 | What | How it's centred |
 |---|---|
-| **Placed tools** (including poultices) | Always. The base is centred on the tile. On a table it rests further back on the top instead |
+| **Placed tools** (including ghost jars) | Always. The base is centred on the tile. On a table it rests further back on the top instead |
 | **Toys** (doll, teddy) | Always, the same as tools, including every tile they walk to |
 | **Snapped decor** (decor, switchables with Snap To Tile) | Always. It still takes the whole tile, but the art is drawn so its base is centred. On tables too |
 | **Furniture**, unsnapped switchables | Only with **Center On Tile** ticked. Then the footprint and art move to the middle of the tile(s) it covers. Off by default, so hand-placed pieces don't move |

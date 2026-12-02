@@ -1,22 +1,23 @@
 class_name RitualCutscene
 extends Node2D
 ## The ritual cutscene (scenes/ritual_cutscene.tscn). Game puts one on the
-## poultice when the player lights it with the lighter (see
+## jar when the player lights it with the lighter (see
 ## Game.start_ritual), and plays its animations:
-##   build   - always first: the poultice burns, and the ghost is pulled in
+##   build   - always first: the candle burns, and the ghost is pulled in
 ##             by the summon_ghost key and appears on it (until then it
 ##             carries on as normal - even hunting). Its length is how long
 ##             that takes.
-##   success - the right poultice: the ghost is calmed, and the poultice
-##             burns out (burn_poultice). The win screen shows when it ends.
-##   fail    - the wrong poultice: the ghost attacks (game over when it
-##             reaches the player), and the poultice burns out.
+##   success - the right candle: the ghost is calmed (calm_ghost), then
+##             sucked into the jar and sealed in (capture_ghost, 2s in).
+##             The win screen shows when it ends.
+##   fail    - the wrong candle: the ghost attacks (game over when it
+##             reaches the player), and the candle burns out (burn_candle).
 ##   fizzle  - not in the ghost's favourite room: plays instead of build.
-##             The poultice burns, then burns out (burn_poultice) and
+##             The candle burns, then burns out (burn_candle) and
 ##             nothing comes; the player can move again when it ends.
 ##
 ## Edit them in the Animation panel: select the AnimationPlayer node. The
-## node's origin is the poultice (where the ghost appears).
+## node's origin is the jar (where the ghost appears).
 ##
 ## The animations can also call the functions below with a Call Method
 ## track on this node (summon the ghost, calm it, play sounds...), and key
@@ -28,9 +29,12 @@ extends Node2D
 @export var camera_zoom := 1.0
 ## How far (px) the camera shakes: 0 = still.
 @export var camera_shake := 0.0
+## How far (px) above the ghost jar the summoned ghost floats (its shadow
+## stays on the floor, under the jar).
+@export var ghost_height := 12.0
 
-## The poultice that was lit (set before it's added to the scene).
-var poultice: Poultice
+## The jar that was lit (set before it's added to the scene).
+var jar: GhostJar
 
 var _camera: Camera2D
 var _camera_zoom := Vector2.ONE
@@ -74,14 +78,14 @@ func play_sound(sound: String) -> void:
 
 
 ## The ghost is pulled into the ritual: whatever it was doing stops (a hunt
-## too), and it fades in here (on the poultice), facing the
-## player. Until this key, it carries on as normal.
+## too), and it fades in here (on the jar, floating `ghost_height` px above
+## it), facing the player. Until this key, it carries on as normal.
 func summon_ghost() -> void:
 	var game := Game.current
 	if game.is_game_over:
 		return
 	game.ghost.begin_ritual()
-	game.ghost.appear_for_ritual(global_position, game.player.global_position)
+	game.ghost.appear_for_ritual(global_position, game.player.global_position, ghost_height)
 
 
 ## The ghost flares white and turns into its calmed form over `time` seconds.
@@ -94,7 +98,20 @@ func ghost_attack() -> void:
 	Game.current.ghost.ritual_attack(Game.current.player.global_position)
 
 
-## The poultice burns out (shows burned, then fades away - see Poultice).
-func burn_poultice() -> void:
-	if is_instance_valid(poultice):
-		poultice.burn_out()
+## The calmed ghost is sucked into the ghost jar over `time` seconds (see
+## Ghost.suck_into), then the lid goes on with it inside (GhostJar.capture).
+func capture_ghost(time: float) -> void:
+	var game := Game.current
+	if game.is_game_over or not is_instance_valid(jar):
+		return
+	game.ghost.suck_into(jar.mouth_point(), time)
+	await get_tree().create_timer(time).timeout
+	if is_instance_valid(jar):
+		jar.capture()
+
+
+## The candle burns out: the jar shows burned (open and empty), then fades
+## away - see GhostJar.
+func burn_candle() -> void:
+	if is_instance_valid(jar):
+		jar.burn_out()

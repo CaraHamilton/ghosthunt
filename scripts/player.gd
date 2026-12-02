@@ -69,11 +69,11 @@ const LIGHT_LAYER := 3
 ## light_down / light_up / light_side rows of art/player_light.png).
 @export var light_frame_time := 0.22
 ## The frame of the lighting motion where the flame touches and the fire,
-## candle or poultice catches (counting from 0: 1 is the second frame).
+## candle or jar catches (counting from 0: 1 is the second frame).
 @export var light_catch_frame := 1
 
 @export_group("Ritual")
-## How far (px) she backs away from the poultice once it's lit, so she
+## How far (px) she backs away from the jar once it's lit, so she
 ## doesn't stand in the way of the ghost appearing (16 = one tile). If
 ## something's in the way she goes as far as she can; with no room at all
 ## she stays where she is.
@@ -362,7 +362,7 @@ func place_spot() -> Dictionary:
 
 
 ## House.get_place_spot for `cell`, but not ok if the selected item refuses
-## that spot (ItemInstance.can_place_at - e.g. a poultice outside the house).
+## that spot (ItemInstance.can_place_at - e.g. a jar outside the house).
 func _place_spot_at(cell: Vector2i, on_surfaces: bool) -> Dictionary:
 	var spot := Game.current.house.get_place_spot(cell, on_surfaces)
 	if spot.ok and selected_item and not selected_item.can_place_at(spot):
@@ -793,7 +793,7 @@ var _step_back_left := Vector2.ZERO
 var _step_back_look := Vector2.ZERO
 
 
-## Backs her away from `point` (the lit poultice), facing it all the way, by
+## Backs her away from `point` (the lit jar), facing it all the way, by
 ## up to ritual_step_back_distance. Await it: it returns once she's there.
 ## She tries straight away from it first, then the two diagonals away, then
 ## the two sides, and takes the first way with full room - or, if none has,

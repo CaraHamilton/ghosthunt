@@ -9,10 +9,12 @@ which ghost type shows which evidence, see the table in
 1. Find the ghost's **favourite room** (the coldest room).
 2. Collect evidence and mark it in the **journal** until one ghost type is
    left.
-3. Take that ghost's **poultice** from the craft table in the trailer.
-4. **Put it down** on a floor tile in the favourite room (not on a table,
-   not outside), then **light it with the lighter**. A pop-up asks
-   "Burn <type> Poultice?" (the player can't move while it's open). No
+3. Take that ghost's **candle** from the craft table in the trailer. It
+   comes in a **ghost jar**.
+4. **Put the jar down** on a floor tile in the favourite room (not on a
+   table, not outside), then **light its candle with the lighter**. A
+   pop-up asks "Light the <type> Candle?" (the player can't move while
+   it's open). No
    leaves it unlit. Yes starts the ritual, and from then on the player
    can't move:
    - She lights it (her lighting motion - see [Lighter](#lighter)), then
@@ -23,12 +25,20 @@ which ghost type shows which evidence, see the table in
      away, then the sides, and takes the first with full room, or else the
      one that goes furthest. With no room at all she stays put (the ghost
      may appear behind her). The ritual's timer starts once she stops.
-   - It burns, and 3 s in the ghost appears on it.
-   - **Right poultice:** a second later the ghost is calmed, and you win.
-   - **Wrong poultice:** a second later the ghost attacks, and it's game
-     over when it reaches you.
-   - **Wrong room:** it just burns out and nothing comes (no message says
-     why). The poultice is used up and the player can move again.
+   - It burns, and 3 s in the ghost appears on it, floating **12 px** above
+     the jar (`ghost_height` on `scenes/ritual_cutscene.tscn`). Its shadow
+     stays on the floor under the jar.
+   - **Right candle:** a second later the ghost transforms into its calm
+     form. About a second after that it's **sucked into the jar** (it
+     shrinks into it and fades, over 0.6 s), the lid goes on, and the jar
+     shows the ghost sealed inside. Then you win. The jar stays on the
+     floor.
+   - **Wrong candle:** a second later the ghost attacks, and it's game
+     over when it reaches you. The candle burns out and the jar is left
+     open and empty.
+   - **Wrong room:** the candle just burns out and nothing comes (no
+     message says why). The jar is used up and the player can move
+     again.
    - It can be lit during a hunt, but the ghost keeps hunting until it's
      pulled in, so it can still catch you first.
 
@@ -64,13 +74,13 @@ go on tables.
 **Where items can go down:** the house floor, and the **trailer** (any
 tile except under its door; not the yard). An outdoor area allows it with
 **Allow Placing** ticked (`scripts/outside.gd`; on in
-`scenes/outside/trailer.tscn`). Poultices still only go down in the house.
+`scenes/outside/trailer.tscn`). Ghost jars still only go down in the house.
 
 **How set-down items are lit:** like the player, by the **brightest
 light** at the middle of the item's picture, not every light added
 together (two candles light it no more than one). World lights don't light
 the art directly; it's tinted to match instead. This covers every item set
-down: floor pickups, the doll, the fog machine (not its fog) and poultices.
+down: floor pickups, the doll, the fog machine (not its fog) and ghost jars.
 Code: `scripts/items/brightest_light_tint.gd`, added in `ItemPickup.drop`;
 it measures with `PlayerLight.brightest_at`.
 
@@ -116,7 +126,7 @@ The player's only light.
   - Art: `art/player_light.png`, a row each for `light_down`, `light_up`,
     `light_side` (16×32 frames, side faces left). The lighter is drawn
     in her hand there; the held-lighter overlay hides while it plays.
-- F next to a poultice on the floor asks "Burn <type> Poultice?"; Yes
+- F next to a ghost jar on the floor asks "Light the <type> Candle?"; Yes
   starts the ritual, which plays the same lighting motion (see
   [The goal](#the-goal)).
 - Light settings: `scenes/lighter_light.tscn`.
@@ -193,11 +203,26 @@ for 3 s. Invisible ghosts aren't affected.
 F opens the journal. Mark each kind of evidence **found** (✓) or **ruled
 out** (✗). It lists the ghost types that still fit.
 
-### Poultices
-Taken from the **craft table** in the trailer, one per ghost type, and it
-never runs out. Put one down on a floor tile in the house, then light it
-with the lighter to start the ritual (see [The goal](#the-goal)).
+### Candles (ghost jars)
+Taken from the **craft table** in the trailer, one candle per ghost type,
+and it never runs out. Each comes in a **ghost jar**: put the jar down on a
+floor tile in the house, then light its candle with the lighter to start
+the ritual (see [The goal](#the-goal)).
 - Until it's lit, E or right click picks it back up.
-- Once burnt out, it stays for **3 s** (`burned_linger`), then fades over
-  **1 s** and frees its tile. Set on `scenes/poultice.tscn`.
+- While the candle burns, it gives off the same warm light as the house's
+  candles (the **FlameLight** node on `scenes/ghost_jar.tscn`; copied from
+  `scenes/house_decor/candles.tscn`). It's a world light, so it also lights
+  the player and set-down items nearby. It goes out when the candle burns
+  out or the ghost is sealed in.
+- Burnt out (wrong candle or wrong room), the jar stays open and empty for
+  **3 s** (`burned_linger`), then fades over **1 s** and frees its tile.
+- With the ghost sealed inside, it stays on the floor for good.
 - Floor only: not on tables, not outside.
+- **Art:** `art/overworld/ghost_jar.png`, rows of 16×16 frames. Which row
+  is which is under **Sheet rows** on `scenes/ghost_jar.tscn`: unlit 0,
+  lit 1 (the flame, 3 frames), burned 2, and the sealed look per ghost
+  type in **Captured Rows** (type name in lower case → row). Only
+  `jester` (row 4) exists so far, and every ghost type uses it until it
+  has its own (`default_captured`). To add one, draw its row, then add
+  e.g. `banshee` → 5 to Captured Rows.
+- Toolbar icon: the unlit frame of the same sheet (`items/ghost_jar.tres`).
