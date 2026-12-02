@@ -25,7 +25,7 @@ use it. The tag is named after the facing, e.g. `down_on`.
 | `_played` | Rocking chairs | Sets it going (plays `play_time` s, default 5) | Same | Any |
 | `_knocked` | Book stack, table plant | Knocks it over (one way) | Knocks over and sets right | Below 85% |
 | `_broken` | Jar, vanity | Breaks it, then **appears** | Can't use it | Below 70% |
-| `_lit` | Fireplace, candles | Leaves it alone | Lighter (F) only | — |
+| `_lit` | Fireplace, candles | Leaves it alone | Lights it with the lighter (F) only; puts it out with E or a click (holding anything), not the lighter | — |
 
 Current objects:
 
@@ -35,7 +35,7 @@ Current objects:
 | Oak / purple rocking chair | `_played` | ✓ |
 | Book stack, table plant | `_knocked` | ✓ |
 | Empty jar, oak vanity | `_broken` | — |
-| Gray fireplace, candles | `_lit` | ✓ (lighter) |
+| Gray fireplace, candles | `_lit` | ✓ (lights with the lighter; puts out by hand) |
 
 All use the default **Ghost Interaction Chance 0.2** and **Cooldown 15 s**
 (see [ghosts.md](ghosts.md#touching-things-interactions)). The EMF each
@@ -80,6 +80,11 @@ relative to that same base, so the object doesn't jump when it changes.
 
 **Snapped decor and tools always take their whole tile:** nothing else can
 be placed there, whatever their footprint.
+
+**Draw order on a table:** everything on a table is drawn in front of the
+table. Between things on the same table, the one on the nearer row is
+drawn in front (a candle at the front of a counter covers a jar behind
+it). Set in `House.get_place_spot`.
 
 Code: `DecorSnap` (`scripts/decor_snap.gd`) does the centering maths.
 `House.get_place_spot` and `House.push_back_on_surface`

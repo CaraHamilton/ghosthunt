@@ -26,6 +26,11 @@ extends Node2D
 ## player appears at a Marker2D child named "PlayerStart", or in the middle
 ## of the area if there isn't one.
 @export var is_start_area := false
+## Tick to let the player set items down here, on the 16px grid (like the
+## house floor). Tiles under a door, where the player comes out of one, or
+## under anything solid don't count, and a poultice still only goes down in
+## the house.
+@export var allow_placing := false
 
 @export_group("Placeholder")
 ## The placeholder ground (a checker of these two colours), drawn until the
@@ -63,6 +68,20 @@ func _ready() -> void:
 ## The area, in global coordinates.
 func get_bounds() -> Rect2:
 	return Rect2(global_position, size)
+
+
+## True if an item can be set down on the tile `rect` (global coordinates):
+## allow_placing is ticked, the tile is wholly inside the area, and it's not
+## under a door or where the player comes out of one. (Furniture and other items are House.get_place_spot's job.)
+func can_place_on(rect: Rect2) -> bool:
+	if not allow_placing or not get_bounds().encloses(rect):
+		return false
+	for door in find_children("*", "Door", false, false):
+		var d := door as Door
+		if Rect2(d.global_position - d.size / 2.0, d.size).grow(4.0).intersects(rect) \
+				or rect.has_point(d.get_exit_point()):
+			return false
+	return true
 
 
 ## Where the player appears when the game starts here (see is_start_area).

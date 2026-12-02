@@ -432,8 +432,8 @@ func _placed_tools_near() -> Array:
 ## of the held tool: something the player can switch, like a sink, tub or
 ## book stack, whose art (or tile, for decor) is under `point` - near or far
 ## (left_click checks the reach). The front-most one if several overlap. Null
-## if none. Fires (left click with the lighter lights them), breakables (only
-## the ghost touches those) and placed tools (right click picks those up)
+## if none. Unlit fires (left click with the lighter lights them), breakables
+## (only the ghost touches those) and placed tools (right click picks those up)
 ## don't count - see _is_house_object.
 func house_object_at(point: Vector2) -> GhostInteractable:
 	var best: GhostInteractable = null
@@ -697,11 +697,16 @@ func _interact_target() -> Node2D:
 	return best
 
 
-## True for a house object the player can use (click or E): not a fire (the
-## lighter lights those), a breakable (only the ghost touches those) or a
-## placed tool (those get picked up instead).
+## True for a house object the player can use (click or E): not an unlit
+## fire (the lighter lights those), a breakable (only the ghost touches
+## those) or a placed tool (those get picked up instead). A lit fire always
+## counts, even without player_can_use: she can put it out by hand.
 func _is_house_object(thing: GhostInteractable) -> bool:
-	if not thing.player_can_use or thing.is_queued_for_deletion():
+	if thing.is_queued_for_deletion():
+		return false
+	if thing is Switchable and (thing as Switchable).is_lit_type():
+		return (thing as Switchable).player_can_switch()
+	if not thing.player_can_use:
 		return false
 	if "item" in thing and thing.item != null:
 		return false

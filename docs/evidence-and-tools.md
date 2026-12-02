@@ -61,6 +61,19 @@ as they're the selected item, with no button to hold.
 One item per tile. Lighter, thermometer, EMF reader and UV light can also
 go on tables.
 
+**Where items can go down:** the house floor, and the **trailer** (any
+tile except under its door; not the yard). An outdoor area allows it with
+**Allow Placing** ticked (`scripts/outside.gd`; on in
+`scenes/outside/trailer.tscn`). Poultices still only go down in the house.
+
+**How set-down items are lit:** like the player, by the **brightest
+light** at the middle of the item's picture, not every light added
+together (two candles light it no more than one). World lights don't light
+the art directly; it's tinted to match instead. This covers every item set
+down: floor pickups, the doll, the fog machine (not its fog) and poultices.
+Code: `scripts/items/brightest_light_tint.gd`, added in `ItemPickup.drop`;
+it measures with `PlayerLight.brightest_at`.
+
 ## Controls
 
 | Action | Keyboard and mouse | Controller |
@@ -84,11 +97,20 @@ buttons are in **Project Settings → Input Map**; see `scripts/controls.gd`.
 The player's only light.
 - On whenever it's the selected toolbar item, or lying on the floor. Carried
   but not selected, it's off, and the player is in the dark.
+- Set down, its flame flickers: `art/overworld/lighter.png` holds 2
+  frames side by side (16×16), looped every **0.225 s**, the pace of lit
+  candles (their Aseprite frames are 0.2 s and 0.25 s). Set by **Floor
+  Frames** (2) and **Floor Frame Time** (0.225) in `items/lighter.tres`
+  (0.2 by default);
+  any item can use these for animated floor art.
 - F next to an unlit fireplace or candles plays her **lighting motion**
   and they catch on its **second frame**. She can't move until it ends
-  (2 frames × **0.22 s**). F next to a lit one puts it out at once, with
-  no motion. F with nothing in reach plays the motion anyway (the way
-  she's facing), lighting nothing.
+  (2 frames × **0.22 s**). The lighter never puts a fire out:
+  F ignores lit ones (with nothing else in reach it plays the motion,
+  lighting nothing). She puts a lit fire out by hand, like using anything
+  else in the house: E or a click on it, holding any item (the fireplace
+  counts even though its Player Can Use is off; see
+  `Player._is_house_object`).
   - Settings: `light_frame_time` (0.22) and `light_catch_frame` (1,
     counting from 0) under **Lighter** on the Player.
   - Art: `art/player_light.png`, a row each for `light_down`, `light_up`,

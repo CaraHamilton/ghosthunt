@@ -4,7 +4,7 @@ extends ItemInstance
 ## F) whenever it's the selected toolbar item, or lying on the floor. Carried
 ## but not selected, it's off and the player is in the dark. F or left click
 ## (X or the right trigger on a controller) within reach of a fireplace or
-## candle lights it or puts it out. Next to a poultice set down in the house,
+## candle lights it (put a lit one out by hand: E or a click). Next to a poultice set down in the house,
 ## it asks to burn it (Yes starts the ritual - see Poultice).
 ##
 ## The light itself is res://scenes/lighter_light.tscn (tweak its colour and
@@ -36,8 +36,9 @@ func on_dropped(node: Node2D) -> void:
 
 
 ## F (or left click) within reach of a fireplace or candle (a Switchable with
-## a "_lit" tag - see Switchable.in_lighter_reach) lights it (with her
-## lighting motion - see Player.light_motion) or puts it out (at once).
+## a "_lit" tag - see Switchable.in_lighter_reach) lights it, with her
+## lighting motion (see Player.light_motion). Lit ones are skipped: the
+## lighter doesn't put fires out (E or a click does - see Switchable).
 ## Within reach of an unlit poultice, asks to burn it (Yes starts the
 ## ritual - see Poultice). The closest one, if several. With nothing in
 ## reach, she plays the lighting motion anyway.
@@ -48,7 +49,8 @@ func start_use() -> void:
 	var best_dist := INF
 	for thing in holder.get_tree().get_nodes_in_group("ghost_interactables"):
 		var fire := thing as Switchable
-		if fire == null or not fire.is_lit_type() or not fire.in_lighter_reach(holder):
+		if fire == null or not fire.is_lit_type() or fire.changed \
+				or not fire.in_lighter_reach(holder):
 			continue
 		var d := holder.global_position.distance_squared_to(fire.get_footprint().get_center())
 		if d < best_dist:
@@ -62,13 +64,13 @@ func start_use() -> void:
 		if d < best_dist:
 			best_dist = d
 			best = poultice
-	if best is Switchable and not (best as Switchable).changed:
+	if best is Switchable:
 		# Lighting a fire: her lighting motion first; it catches when the
 		# flame touches (Player.light_motion).
 		holder.light_motion((best as Switchable).get_footprint().get_center(), best.light_with_lighter)
 	elif best:
-		# Putting a fire out happens at once; a poultice asks first (its
-		# lighting motion plays in Game.start_ritual).
+		# A poultice asks first (its lighting motion plays in
+		# Game.start_ritual).
 		best.light_with_lighter()
 	else:
 		# Nothing in reach: she flicks it anyway, the way she's facing.

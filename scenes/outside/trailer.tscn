@@ -10,6 +10,7 @@ size = Vector2(160, 96)
 darkness = Color(0.78, 0.72, 0.62, 1)
 temperature = 18.0
 is_start_area = true
+allow_placing = true
 ground_color = Color(0.29, 0.231, 0.18, 1)
 ground_color_dark = Color(0.263, 0.208, 0.165, 1)
 door_paths = false

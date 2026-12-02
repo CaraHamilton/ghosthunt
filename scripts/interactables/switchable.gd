@@ -18,9 +18,10 @@ extends GhostInteractable
 ##       chair rocking. The ghost or the player sets it going and it plays
 ##       for `play_time` seconds, then stops by itself. Same rules as "_on"
 ##       (the ghost does it at any sanity, EMF 1-2).
-##   "<facing>_lit" (e.g. "down_lit"): a fire. Only the player can light it
-##       and put it out, with the lighter (F) standing next to it - not E.
-##       The ghost leaves it alone.
+##   "<facing>_lit" (e.g. "down_lit"): a fire. Only the player can light it,
+##       with the lighter (F) standing next to it. Once lit, she puts it out
+##       like using anything else (E or a click), whatever she holds - the
+##       lighter doesn't put it out. The ghost leaves it alone.
 ##   "<facing>_broken" (e.g. "down_broken"): a breakable, like a jar. Only
 ##       the ghost can break it (once sanity is below 70% - see
 ##       Ghost.break_sanity_threshold), and nobody can fix it. The player can't use it at all.
@@ -274,10 +275,13 @@ func is_breakable() -> bool:
 	return change_tag().ends_with("_broken")
 
 
-## True if the player can switch it with a click or E: not fires (the
-## lighter lights those) or breakables (only the ghost touches those).
+## True if the player can switch it with a click or E: not breakables (only
+## the ghost touches those), and a fire only to put it out (the lighter
+## lights it).
 func player_can_switch() -> bool:
-	return change_tag() != "" and not is_lit_type() and not is_breakable()
+	if is_lit_type():
+		return changed
+	return change_tag() != "" and not is_breakable()
 
 
 ## True for a fire (a "_lit" tag): only the player's lighter lights it.
@@ -309,9 +313,12 @@ func get_reach_area() -> Rect2:
 	return super()
 
 
-## Called by the lighter (F): lights it, or puts it out.
+## Called by the lighter (F): lights it. (It never puts one out - that's E
+## or a click, see _on_player_interact.)
 func light_with_lighter() -> void:
-	changed = not changed
+	if changed:
+		return
+	changed = true
 	_play_change_sound()
 
 
@@ -375,7 +382,7 @@ func is_clicked_at(point: Vector2) -> bool:
 
 func _on_player_interact(_player: Player) -> void:
 	if not player_can_switch():
-		return  # fires are lit with the lighter; breakables stay broken
+		return  # unlit fires are lit with the lighter; breakables stay broken
 	if is_played_type():
 		_start_playing()
 		return

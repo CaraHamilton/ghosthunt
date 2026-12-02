@@ -16,4 +16,6 @@ held_sheet = ExtResource("1_held")
 floor_sprite = ExtResource("3_floor")
 can_place_on_surfaces = true
 footprint = Vector2(8, 6)
+floor_frames = 2
+floor_frame_time = 0.225
 instance_script = ExtResource("2_script")
