@@ -84,3 +84,16 @@ be placed there, whatever their footprint.
 Code: `DecorSnap` (`scripts/decor_snap.gd`) does the centering maths.
 `House.get_place_spot` and `House.push_back_on_surface`
 (`scripts/house.gd`) work out tile and table spots.
+
+## Window light
+
+Each window with **window_light** ticked on its tile (TileSet > Paint >
+Custom Data) gets a beam of light down onto the floor below it
+(`scenes/window_light.tscn`, script `scripts/window_light.gd`).
+
+- **Art:** `art/lights/window_beam.png`, the beam's frames side by side,
+  all the same width. Its top lines up with the top of the window.
+- **Shimmer:** it loops the frames for ever, **0.4 s** each
+  (`frame_time`; `frame_count` is **2**), set on the WindowLight scene.
+  Every window shows the same frame at the same time.
+- **Colour and brightness:** the scene's Color and Energy.

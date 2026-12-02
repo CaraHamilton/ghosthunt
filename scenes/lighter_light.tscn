@@ -16,4 +16,4 @@ fill_to = Vector2(0.5, 0)
 color = Color(1, 0.85, 0.6, 1)
 energy = 1.25
 texture = SubResource("GradientTexture2D_light")
-texture_scale = 0.5
+texture_scale = 0.3
