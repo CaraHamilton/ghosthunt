@@ -207,7 +207,8 @@ No use in hand; put it down. Possessing types may possess it (see
 touched it, even if you pick it up.
 
 ### Holy water
-A stack of **10** flasks. F throws one at the mouse pointer (on a
+A stack of **10** flasks. It can't be put down, only thrown (`can_place`
+is off in `items/holy_water.tres`). F throws one at the mouse pointer (on a
 controller, X or the right trigger throws where the right stick aims), up
 to **8 tiles** (128 px) away. It splashes a 32×32 px area. A box shows where it
 will land and turns red where it can't (a wall, furniture, behind a wall,
@@ -218,7 +219,8 @@ If the splash hits the ghost **while it's visible**, holy-water types freeze
 for 3 s. Invisible ghosts aren't affected.
 
 Art: `art/overworld/holy_water_overworld.png` with its Aseprite JSON. The
-`stand` frame is a flask set down on the floor. The `thrown` frames loop
+`stand` frame (a flask set down on the floor) isn't shown any more, since
+holy water can't be put down. The `thrown` frames loop
 (0.08 s each, `flask_frame_time` in `scripts/tools/holy_water_flask.gd`)
 while a flask flies.
 

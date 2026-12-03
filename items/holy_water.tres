@@ -14,6 +14,7 @@ description = "Click to throw a flask (up to 8 tiles). Some ghosts freeze for a 
 icon = ExtResource("3_icon")
 held_sheet = ExtResource("5_held")
 floor_sprite = ExtResource("4_floor")
+can_place = false
 footprint = Vector2(8, 8)
 max_stack = 10
 instance_script = ExtResource("2_script")
