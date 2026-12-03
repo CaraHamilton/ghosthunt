@@ -313,11 +313,13 @@ func _sheet() -> Dictionary:
 		return _sheet_cache
 	_sheet_path = json_path
 	_sheet_time = time
-	_sheet_cache = _read_sheet(json_path)
+	_sheet_cache = read_sheet(json_path)
 	return _sheet_cache
 
 
-func _read_sheet(json_path: String) -> Dictionary:
+## Reads an Aseprite JSON sheet (see _sheet). Also used for items' floor art
+## (ItemPickup).
+static func read_sheet(json_path: String) -> Dictionary:
 	if not ResourceLoader.exists(json_path):
 		return {}
 	var mode := ResourceLoader.CACHE_MODE_REPLACE if Engine.is_editor_hint() else ResourceLoader.CACHE_MODE_REUSE
@@ -347,5 +349,5 @@ func _read_sheet(json_path: String) -> Dictionary:
 	return {frames = frames, tags = tags}
 
 
-func _rect(r: Dictionary) -> Rect2:
+static func _rect(r: Dictionary) -> Rect2:
 	return Rect2(r.x, r.y, r.w, r.h)

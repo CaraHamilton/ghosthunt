@@ -187,7 +187,7 @@ func get_place_spot(cell: Vector2i, on_surfaces := true, obstacles: Variant = nu
 	var rect := tile_rect(cell)
 	var spot := {ok = false, cell = cell, position = Vector2(rect.get_center().x, rect.end.y),
 		elevation = 0.0, rect = rect, surface = null}
-	if not _can_hold_items(cell) or is_tile_taken(cell):
+	if not can_hold_items(cell) or is_tile_taken(cell):
 		return spot
 	# A table here takes the item (even with a chair tucked under it);
 	# otherwise any furniture overlapping the tile is in the way.
@@ -226,7 +226,7 @@ func get_place_spot(cell: Vector2i, on_surfaces := true, obstacles: Variant = nu
 ## True if `cell` is somewhere items can go: house floor that isn't a solid
 ## wall, or ground in an outdoor area that allows placing (Outside.allow_placing
 ## - the trailer).
-func _can_hold_items(cell: Vector2i) -> bool:
+func can_hold_items(cell: Vector2i) -> bool:
 	if floor_layer.get_cell_source_id(cell) != -1:
 		return not _is_solid_wall(cell)
 	var rect := tile_rect(cell)
@@ -257,10 +257,11 @@ func push_back_on_surface(spot: Dictionary, back: float) -> void:
 
 
 ## True if fog (or anything else drifting over the floor) can fill `cell`:
-## it's floor, not a solid wall, and no solid furniture covers it. Other
-## placed items don't count.
+## it's ground items can go on (house floor or the trailer - see
+## can_hold_items) and no solid furniture covers it. Other placed items
+## don't count.
 func is_tile_open(cell: Vector2i) -> bool:
-	if floor_layer.get_cell_source_id(cell) == -1 or _is_solid_wall(cell):
+	if not can_hold_items(cell):
 		return false
 	var inner := tile_rect(cell).grow(-3.0)
 	for obstacle: Node2D in get_tree().get_nodes_in_group("nav_obstacles"):

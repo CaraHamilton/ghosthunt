@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://pfuqxolbbngk"]
 
 [ext_resource type="Script" uid="uid://c4j4b68an6bdi" path="res://scripts/ui/journal_panel.gd" id="1_journal"]
-[ext_resource type="Texture2D" uid="uid://dsn8c1pbh08a4" path="res://art/journal_page.png" id="2_page"]
+[ext_resource type="Texture2D" uid="uid://dsn8c1pbh08a4" path="res://art/overlay/journal_page.png" id="2_page"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_page"]
 content_margin_left = 24.0

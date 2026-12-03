@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5j5qkl0t5w8d"
-path="res://.godot/imported/journal_checkbox_x.png-5fc72bc892e5d41c6f7132e9699a49fb.ctex"
+uid="uid://bp3j07du11dq8"
+path="res://.godot/imported/emf_overlay5.png-337de34d9cd3c2095c511ac9dca016ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/journal_checkbox_x.png"
-dest_files=["res://.godot/imported/journal_checkbox_x.png-5fc72bc892e5d41c6f7132e9699a49fb.ctex"]
+source_file="res://art/overlay/emf_overlay5.png"
+dest_files=["res://.godot/imported/emf_overlay5.png-337de34d9cd3c2095c511ac9dca016ef.ctex"]
 
 [params]
 

@@ -396,6 +396,7 @@ func place_selected() -> void:
 func _place_at(spot: Dictionary) -> void:
 	_set_using_item(false)
 	var item := inventory.remove_from_slot(selected_slot, 1)
+	item.placed_facing = facing
 	var node := ItemPickup.place(item, Game.current.world, spot)
 	Sfx.play("tools/set_down", node.global_position)
 

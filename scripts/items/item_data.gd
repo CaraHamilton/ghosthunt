@@ -44,6 +44,11 @@ extends Resource
 ## Keep it at least 5 wide and 11 deep if a row of these should stop the
 ## player; anything smaller leaves gaps they can squeeze through.
 @export var footprint := Vector2(16, 16)
+## The footprint when it's set down facing left or right, for floor art with
+## direction frames (see ItemPickup.floor_frame_region) - a long tool lying
+## sideways is wider than deep. (0, 0) = the same as `footprint`, which is
+## then used for facing up and down.
+@export var side_footprint := Vector2.ZERO
 ## How many fit in one slot. Tools with their own state should stay at 1.
 @export_range(1, 999) var max_stack := 1
 ## Script (extending ItemInstance) that gives this item its behaviour.

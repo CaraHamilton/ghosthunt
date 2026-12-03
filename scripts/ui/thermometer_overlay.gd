@@ -4,11 +4,11 @@ extends ToolOverlay
 ## that thermometer's reading - there's no number, so the player has to read
 ## it off the scale.
 ##
-## The glass, scale and bulb are res://art/thermometer_overlay.png, exported
+## The glass, scale and bulb are res://art/overlay/thermometer_overlay.png, exported
 ## at 3x. The constants below say where the tube and scale are in that art,
 ## in its 1x pixels, so if you redraw it, update them to match.
 
-const ART := preload("res://art/thermometer_overlay.png")
+const ART := preload("res://art/overlay/thermometer_overlay.png")
 ## How much bigger the art is drawn than its Aseprite pixels.
 const ART_SCALE := 3.0
 const LIQUID_COLOR := Color("910c0c")

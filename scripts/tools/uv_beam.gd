@@ -3,7 +3,8 @@ extends Node2D
 ## The UV light's beam: real lights shaped by a cone texture
 ## (res://art/uv_beam.png - white, pointing right, tip at the middle of the
 ## left edge). The UV tool moves it to the flashlight's lens and turns it to
-## match facing.
+## match facing. Set down, the light stays on: the beam moves to the floor
+## art's lens (see UVLight.on_dropped).
 ##
 ## Two lights share the cone:
 ##   - a purple one that lights the room (floor, walls, furniture, ghost)
@@ -19,6 +20,7 @@ const RESIDUE_LIGHT_LAYER := 2
 
 var _room_light: PointLight2D
 var _residue_light: PointLight2D
+var _player_glow: PointLight2D
 var _t := 0.0
 
 
@@ -69,3 +71,11 @@ func _add_player_glow() -> void:
 	light.energy = 1.2
 	light.range_item_cull_mask = 1 << (Player.LIGHT_LAYER - 1)
 	add_child(light)
+	_player_glow = light
+
+
+## Turns the purple glow on the player on or off (off while the light lies
+## on the floor: it isn't in her hand).
+func set_player_glow(on: bool) -> void:
+	if _player_glow:
+		_player_glow.visible = on

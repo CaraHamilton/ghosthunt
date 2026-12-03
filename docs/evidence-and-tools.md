@@ -84,6 +84,12 @@ down: floor pickups, the doll, the fog machine (not its fog) and ghost jars.
 Code: `scripts/items/brightest_light_tint.gd`, added in `ItemPickup.drop`;
 it measures with `PlayerLight.brightest_at`.
 
+**Floor art with directions:** if an item's floor art is an Aseprite sheet
+with `down`, `right`, `up` and `left` tags (PNG plus JSON, like furniture),
+the item shows the frame for the way the player was facing when she set it
+down. A missing direction falls back like furniture (`left` for `right`).
+Code: `ItemPickup.floor_frame_region`. The UV light uses this.
+
 ## Controls
 
 | Action | Keyboard and mouse | Controller |
@@ -170,6 +176,14 @@ During a hunt it goes haywire: random 1–4 everywhere, never 5.
 ### UV light
 Shines a purple beam about 4 tiles ahead whenever it's in hand. **UV residue** glows
 green where the beam falls.
+- **Set down, it stays on**, pointing the way the player was facing when
+  she set it down (rounded to down, right, up or left). The floor art shows
+  that direction's frame (`art/overworld/uv_light_overworld.png`, tagged
+  `down`, `right`, `up`, `left` in Aseprite) and the beam starts at that
+  frame's lens (its brightest pixels; with none, the middle of that edge). It
+  shows residue there just like in hand, so it can watch a spot. Picking
+  it up puts the beam back in her hand. Code: `UVLight.on_dropped`
+  (`scripts/tools/uv_light.gd`).
 - Residue-leaving types leave it on **50%** of the things they touch.
 - It fades after **90–120 s**. A fresh touch restarts that.
 - Never on the doll.
@@ -178,7 +192,9 @@ green where the beam falls.
 
 ### Fog machine
 Put it down, and it fills the 4 tiles beside it (left, right, up, down) with
-fog. Walls and solid furniture block a side.
+fog. Walls and solid furniture block a side. It works in the trailer too:
+fog fills any tile items could be set down on (`House.is_tile_open`), so not
+under the trailer's door or craft table.
 - Fog-figure types show as a figure that fades in while their feet are in
   the fog.
 - Only while the ghost is wandering. Not while it's hunting, heading home
@@ -194,10 +210,17 @@ touched it, even if you pick it up.
 A stack of **10** flasks. F throws one at the mouse pointer (on a
 controller, X or the right trigger throws where the right stick aims), up
 to **8 tiles** (128 px) away. It splashes a 32×32 px area. A box shows where it
-will land and turns red where it can't (a wall, furniture, behind a wall).
+will land and turns red where it can't (a wall, furniture, behind a wall,
+off the floor). It can land on the house floor or in the trailer (the same
+ground items can be set down on: `House.can_hold_items`).
 
 If the splash hits the ghost **while it's visible**, holy-water types freeze
 for 3 s. Invisible ghosts aren't affected.
+
+Art: `art/overworld/holy_water_overworld.png` with its Aseprite JSON. The
+`stand` frame is a flask set down on the floor. The `thrown` frames loop
+(0.08 s each, `flask_frame_time` in `scripts/tools/holy_water_flask.gd`)
+while a flask flies.
 
 ### Journal
 F opens the journal. Mark each kind of evidence **found** (✓) or **ruled

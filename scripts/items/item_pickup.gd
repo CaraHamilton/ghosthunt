@@ -56,11 +56,11 @@ static func drop(item: ItemInstance, world: Node2D, at: Vector2, raise := 0.0, l
 ## Places `item` on a tile: `spot` is from House.get_place_spot (and must be
 ## ok). The tile then counts as taken until the item is picked up.
 static func place(item: ItemInstance, world: Node2D, spot: Dictionary) -> Node2D:
-	# Centre its base on the tile (see ItemData.footprint): on the floor the
+	# Centre its base on the tile (see ItemData.footprint and side_footprint): on the floor the
 	# node moves up (tile_lift); on a table it rests further back on the top
 	# instead (the node stays at the table's front edge, so it still sorts in
 	# front of the table).
-	var back := DecorSnap.center_lift(item.data.footprint.y)
+	var back := DecorSnap.center_lift(item.placed_footprint().y)
 	var lift := 0.0
 	if spot.surface == null:
 		lift = back
@@ -75,7 +75,7 @@ static func place(item: ItemInstance, world: Node2D, spot: Dictionary) -> Node2D
 	node.add_to_group(House.PLACED_GROUP)
 	if spot.surface == null:
 		var lifted: float = node.get("tile_lift") if "tile_lift" in node else 0.0
-		_add_blocker(node, item.data.footprint, lifted)
+		_add_blocker(node, item.placed_footprint(), lifted)
 	return node
 
 
@@ -120,7 +120,7 @@ func get_art_rect() -> Rect2:
 	var up := global_position + Vector2(0, -elevation)
 	var art := item.data.floor_sprite
 	if art:
-		var frame := _floor_frame_size()
+		var frame := floor_frame_region().size
 		return Rect2(up + Vector2(-frame.x / 2.0, -frame.y), frame)
 	return Rect2(up + Vector2(-FLOOR_ICON_SIZE / 2.0, -FLOOR_ICON_SIZE), Vector2.ONE * FLOOR_ICON_SIZE)
 
@@ -130,12 +130,9 @@ func _draw() -> void:
 	var up := Vector2(0, -elevation)  # raised onto a table
 	var art := item.data.floor_sprite
 	if art:
-		var frame := _floor_frame_size()
-		var shown := 0
-		if item.data.floor_frames > 1 and item.data.floor_frame_time > 0.0:
-			shown = int(Time.get_ticks_msec() / 1000.0 / item.data.floor_frame_time) % item.data.floor_frames
-		draw_texture_rect_region(art, Rect2(up + Vector2(-frame.x / 2.0, -frame.y), frame),
-			Rect2(Vector2(frame.x * shown, 0), frame))
+		var region := floor_frame_region()
+		var frame := region.size
+		draw_texture_rect_region(art, Rect2(up + Vector2(-frame.x / 2.0, -frame.y), frame), region)
 	else:
 		# The item's own icon, shrunk down. Icons are drawn for a 44px toolbar
 		# slot, so scale that down to floor size.
@@ -154,8 +151,48 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
-## The size (px) of one frame of the item's floor_sprite (see
-## ItemData.floor_frames).
-func _floor_frame_size() -> Vector2:
+## The part of the item's floor_sprite showing right now, in the sheet's
+## pixels:
+##   - floor art exported from Aseprite with "down", "right", "up" and "left"
+##     tags (a JSON next to the PNG): the frame for the way the player was
+##     facing when she set it down (ItemInstance.placed_facing). A missing
+##     way falls back like furniture (see Prop.FALLBACK_TAGS).
+##   - an Aseprite sheet with a "stand" tag instead (like the holy water,
+##     whose other frames are for throwing it): that frame. With neither,
+##     the sheet's first frame.
+##   - no JSON: frames side by side, looping (ItemData.floor_frames).
+func floor_frame_region() -> Rect2:
 	var art := item.data.floor_sprite
-	return Vector2(floor(art.get_width() / float(maxi(item.data.floor_frames, 1))), art.get_height())
+	var sheet := sheet_for(art)
+	if not sheet.is_empty():
+		for tag: String in Prop.FALLBACK_TAGS[facing_of(item.placed_facing)]:
+			if sheet.tags.has(tag):
+				return sheet.frames[sheet.tags[tag].x].region
+		if sheet.tags.has("stand"):
+			return sheet.frames[sheet.tags["stand"].x].region
+		return sheet.frames[0].region
+	var frames := maxi(item.data.floor_frames, 1)
+	var size := Vector2(floor(art.get_width() / float(frames)), art.get_height())
+	var shown := 0
+	if frames > 1 and item.data.floor_frame_time > 0.0:
+		shown = int(Time.get_ticks_msec() / 1000.0 / item.data.floor_frame_time) % frames
+	return Rect2(Vector2(size.x * shown, 0), size)
+
+
+## Which of the four ways (Prop.Facing) a facing direction is closest to -
+## the same choice as the player's walk art (sideways wins only when it's
+## more sideways than up or down).
+static func facing_of(dir: Vector2) -> int:
+	if absf(dir.x) > absf(dir.y):
+		return Prop.Facing.RIGHT if dir.x > 0.0 else Prop.Facing.LEFT
+	return Prop.Facing.UP if dir.y < 0.0 else Prop.Facing.DOWN
+
+
+## Floor art's Aseprite sheet (see Prop.read_sheet), read once per picture;
+## empty if there's no JSON next to it.
+static var _floor_sheets := {}
+
+static func sheet_for(art: Texture2D) -> Dictionary:
+	if not _floor_sheets.has(art):
+		_floor_sheets[art] = Prop.read_sheet(art.resource_path.get_basename() + ".json")
+	return _floor_sheets[art]

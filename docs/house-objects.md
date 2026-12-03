@@ -63,6 +63,13 @@ from its **Footprint**, the size of its base in px (width, depth).
 | **Snapped decor** (decor, switchables with Snap To Tile) | Always. It still takes the whole tile, but the art is drawn so its base is centred. On tables too |
 | **Furniture**, unsnapped switchables | Only with **Center On Tile** ticked. Then the footprint and art move to the middle of the tile(s) it covers. Off by default, so hand-placed pieces don't move |
 
+**Tools with floor art for each direction** (the UV light): set
+**Footprint** for the up and down frames and **Side Footprint** for left and
+right, in the item's `.tres` (`scripts/items/item_data.gd`). The one for the
+way it was set down is used to centre it and for its bump box. Side
+Footprint (0, 0) means Footprint is used every way. The UV light: Footprint
+(8, 12), Side Footprint (12, 8).
+
 How far an item moves: `(16 − footprint depth) ÷ 2` px, rounded. A
 16 px-deep footprint doesn't move.
 
