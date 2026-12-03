@@ -43,8 +43,8 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 ## Ghost
 | File | When |
 |---|---|
-| `ghost/appear` | The ghost appears (after breaking something) |
-| `ghost/ghost_cry` | The ghost cries: as it switches to its chase animation during an appearance, the first time it chases you in each hunt, and as it charges you when the ritual fails (in the world, at the ghost) |
+| `ghost/appear` | The ghost appears (after breaking something, and over the jar in the ritual) |
+| `ghost/ghost_cry` | The ghost cries: as it switches to its chase animation during an appearance, the first time it chases you in each hunt, and as it turns into its chase form when the ritual fails (in the world, at the ghost) |
 | `ghost/hunt_start` | A hunt starts (heard everywhere) |
 
 ## Ritual
@@ -53,5 +53,5 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 | `ritual/start` | Starting the ritual: Yes to "Light the X Candle?" |
 | `ritual/success` | The right candle: the ghost turns into its calmed form (in the world, at the ghost) |
 | `ritual/capture` | The calmed ghost is sealed in the ghost jar: the lid goes on (in the world, at the jar) |
-| `ritual/fail` | The wrong candle: the ghost attacks (in the world, at the ghost) |
+| `ritual/fail` | The wrong candle: the ghost turns on you (in the world, at the ghost) |
 | `ritual/fizzle` | The ritual sputters out (not in the ghost's favourite room, or outside - e.g. the trailer) |

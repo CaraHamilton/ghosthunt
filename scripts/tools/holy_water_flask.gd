@@ -87,8 +87,8 @@ func _splash_length() -> float:
 
 
 ## The frames of flask_art it loops while flying: the "thrown" tag if the
-## art has an Aseprite JSON with one (the "stand" frame is the flask set
-## down - see ItemPickup), else every 16x16 frame along the top row.
+## art has an Aseprite JSON with one (the "stand" frame, a flask set down,
+## goes unused: holy water can't be put down), else every 16x16 frame along the top row.
 func _flight_regions() -> Array:
 	var sheet := ItemPickup.sheet_for(flask_art)
 	if not sheet.is_empty() and sheet.tags.has("thrown"):

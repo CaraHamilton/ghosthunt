@@ -17,30 +17,44 @@ which ghost type shows which evidence, see the table in
    it's open). No
    leaves it unlit. Yes starts the ritual, and from then on the player
    can't move:
-   - She lights it (her lighting motion - see [Lighter](#lighter)), then
-     **backs away** from it, facing it, so she isn't
-     in the ghost's way: up to **24 px** (1.5 tiles) at **40 px/s**
-     (`ritual_step_back_distance`, `ritual_step_back_speed` under Ritual
-     on the Player). She tries straight away from it, then the diagonals
-     away, then the sides, and takes the first with full room, or else the
-     one that goes furthest. With no room at all she stays put (the ghost
-     may appear behind her). The ritual's timer starts once she stops.
-   - It burns, and 3 s in the ghost appears on it, floating **12 px** above
-     the jar (`ghost_height` on `scenes/ritual_cutscene.tscn`). Its shadow
-     stays on the floor under the jar.
-   - **Right candle:** a second later the ghost transforms into its calm
-     form. About a second after that it's **sucked into the jar** (it
-     shrinks into it and fades, over 0.6 s), the lid goes on, and the jar
-     shows the ghost sealed inside. Then you win. The jar stays on the
-     floor.
-   - **Wrong candle:** a second later the ghost attacks, and it's game
-     over when it reaches you. The candle burns out and the jar is left
-     open and empty.
-   - **Wrong room:** the candle just burns out and nothing comes (no
-     message says why). The jar is used up and the player can move
-     again.
-   - It can be lit during a hunt, but the ghost keeps hunting until it's
-     pulled in, so it can still catch you first.
+   - The moment you say Yes, the ghost **stops where it is** and, if it's
+     showing (in a hunt, say), **fades out over 1 s**
+     (`ritual_ghost_fade_out` on the Game node). **Lighting the candle
+     ends a hunt** (in the favourite room; see Wrong room below).
+   - After **0.5 s** (`ritual_light_delay` on the Game node), she lights
+     it (her lighting motion - see [Lighter](#lighter)) and **stays where
+     she is**.
+   - The camera **slowly zooms in** very slightly, just enough to show
+     it's a cutscene: from normal to 1.1× over 5 s, right up until the
+     ghost transforms. At the same pace it glides in a straight line to
+     centre on the jar, arriving as the zoom ends (`camera_zoom` and
+     `camera_focus` keys in the `build` animation of
+     `scenes/ritual_cutscene.tscn`; the centre point is `focus_height`,
+     16 px above the jar's base). It never shows past the edges of the
+     house: with the jar near a wall, it centres as close as it can.
+   - 1 s into the zoom the ghost **fades in** (over 2 s, `ghost_fade_time`, so it's fully
+     visible at 3 s) in its floating animation, **facing the camera**,
+     **12 px** above the jar (`ghost_height`). Its shadow stays on the floor under the jar.
+   - At 4 s the ghost **stops bobbing** (its floating animation pauses
+     where it is: `still_ghost`) while the camera keeps closing in. It
+     holds still for **1 s**, then at 5 s the zoom stops, `build` ends and
+     it transforms.
+   - **Right candle** (`success`): the ghost flares white and turns into
+     its calm form (1.5 s). 2 s in it's **sucked into the jar** (it shrinks
+     into it and fades, over 0.6 s), the lid goes on, and the jar shows
+     the ghost sealed inside. Then you win, with the camera still zoomed
+     in. The jar stays on the floor.
+   - **Wrong candle** (`fail`): the ghost flares white and turns into its
+     **chase animation** (0.8 s, `enrage_ghost`), the camera shakes, and
+     the candle burns out (the jar is left open and empty). 1.6 s in it's
+     **game over** (`catch_player`). The ghost doesn't move.
+   - **Wrong room** (`fizzle`): shorter. The camera zooms in at the same
+     pace, so it looks the same at first, but only for 3 s (reaching 1.06×,
+     60% of the way to the jar). The ghost isn't taken. At 3 s the candle
+     burns out and nothing comes (no message says why), the camera eases
+     back over 1 s, and then the player can move again. The jar is used up.
+   - In the wrong room the ghost isn't taken: a hunt already going
+     carries on, and it can catch you while you can't move.
 
 Being **caught during a hunt** is the other way to lose. Running out of
 sanity isn't.
@@ -207,7 +221,8 @@ No use in hand; put it down. Possessing types may possess it (see
 touched it, even if you pick it up.
 
 ### Holy water
-A stack of **10** flasks. F throws one at the mouse pointer (on a
+A stack of **10** flasks. It can't be put down, only thrown (`can_place`
+is off in `items/holy_water.tres`). F throws one at the mouse pointer (on a
 controller, X or the right trigger throws where the right stick aims), up
 to **8 tiles** (128 px) away. It splashes a 32×32 px area. A box shows where it
 will land and turns red where it can't (a wall, furniture, behind a wall,
@@ -218,7 +233,8 @@ If the splash hits the ghost **while it's visible**, holy-water types freeze
 for 3 s. Invisible ghosts aren't affected.
 
 Art: `art/overworld/holy_water_overworld.png` with its Aseprite JSON. The
-`stand` frame is a flask set down on the floor. The `thrown` frames loop
+`stand` frame (a flask set down on the floor) isn't shown any more, since
+holy water can't be put down. The `thrown` frames loop
 (0.08 s each, `flask_frame_time` in `scripts/tools/holy_water_flask.gd`)
 while a flask flies.
 

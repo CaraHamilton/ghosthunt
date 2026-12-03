@@ -7,12 +7,12 @@ extends Node2D
 ## asks "Light the <type> Candle?"; Yes lights it and starts the ritual (see
 ## Game.ask_to_burn and Game.start_ritual). What it shows:
 ##   down      - the candle, unlit.
-##   down_lit  - burning. The player can't move from now on: she backs away
-##               from it, then in the ghost's favourite room the ghost
-##               appears on it 3s later and transforms or attacks a second
-##               later; elsewhere nothing comes.
+##   down_lit  - burning. The player can't move from now on and stays
+##               where she is. In the ghost's favourite room the ghost
+##               appears floating over it, then is calmed and sucked in or
+##               turns on her; elsewhere nothing comes.
 ##   burned    - burnt out, open and empty: the wrong candle (as the ghost
-##               attacks), or the wrong room (3s in). It stays
+##               turns on her), or the wrong room (3s in). It stays
 ##               `burned_linger` seconds, then fades away and frees its tile.
 ##   <captured> - the right candle: the calmed ghost is sucked in (see
 ##               capture) and the lid goes on, showing the ghost inside. It
