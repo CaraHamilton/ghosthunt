@@ -7,7 +7,7 @@ commit.
 | Page | Covers |
 |---|---|
 | [ghosts.md](ghosts.md) | Ghost types and their evidence, wandering, interactions, appearances, doll possession, hunts, sanity |
-| [evidence-and-tools.md](evidence-and-tools.md) | The goal and the ritual (poultices), controls, the 6 kinds of evidence, every tool, room temperatures, EMF levels |
+| [evidence-and-tools.md](evidence-and-tools.md) | The goal and the ritual (candles and ghost jars), controls, the 6 kinds of evidence, every tool, room temperatures, EMF levels |
 | [house-objects.md](house-objects.md) | Furniture, decor and switchables, what the ghost and player can do with each, placement and centering |
 | [../audio/sfx/README.md](../audio/sfx/README.md) | Every sound effect name and when it plays |
 

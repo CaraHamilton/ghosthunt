@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgo4rq1p8qykt"
-path="res://.godot/imported/purple_couch_chair.png-ebd9dbddae84c8c320e20e831bafc4b4.ctex"
+uid="uid://bdn05ds7ml4fe"
+path="res://.godot/imported/ghost_jar.png-be4d925a9202dd6afe941f3c432f8495.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/furniture/purple/purple_couch_chair.png"
-dest_files=["res://.godot/imported/purple_couch_chair.png-ebd9dbddae84c8c320e20e831bafc4b4.ctex"]
+source_file="res://art/overworld/ghost_jar.png"
+dest_files=["res://.godot/imported/ghost_jar.png-be4d925a9202dd6afe941f3c432f8495.ctex"]
 
 [params]
 

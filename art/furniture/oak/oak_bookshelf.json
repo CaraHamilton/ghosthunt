@@ -1,5 +1,5 @@
 { "frames": {
-   "oak_bookshelf 0.aseprite": {
+   "oak_bookshelf #down.aseprite": {
     "frame": { "x": 0, "y": 0, "w": 32, "h": 64 },
     "rotated": false,
     "trimmed": false,
@@ -7,16 +7,16 @@
     "sourceSize": { "w": 32, "h": 64 },
     "duration": 100
    },
-   "oak_bookshelf 1.aseprite": {
-    "frame": { "x": 32, "y": 0, "w": 32, "h": 64 },
+   "oak_bookshelf #up.aseprite": {
+    "frame": { "x": 0, "y": 64, "w": 32, "h": 64 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 64 },
     "sourceSize": { "w": 32, "h": 64 },
     "duration": 100
    },
-   "oak_bookshelf 2.aseprite": {
-    "frame": { "x": 64, "y": 0, "w": 32, "h": 64 },
+   "oak_bookshelf #left.aseprite": {
+    "frame": { "x": 0, "y": 128, "w": 32, "h": 64 },
     "rotated": false,
     "trimmed": false,
     "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 64 },
@@ -26,10 +26,10 @@
  },
  "meta": {
   "app": "https://www.aseprite.org/",
-  "version": "1.3.18.6-x64",
+  "version": "1.3.18.6-arm64",
   "image": "oak_bookshelf.png",
   "format": "RGBA8888",
-  "size": { "w": 96, "h": 64 },
+  "size": { "w": 32, "h": 192 },
   "scale": "1",
   "frameTags": [
    { "name": "down", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },

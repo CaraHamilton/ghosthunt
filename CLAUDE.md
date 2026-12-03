@@ -2,8 +2,8 @@
 
 A top-down, 2D pixel-art ghost-hunting game in **Godot 4.7** (GDScript). The
 player explores a house, gathers evidence with tools, works out which of 14
-ghost types is haunting it, and lights the matching poultice in the ghost's
-favourite room, while surviving the ghost's hunts. It plays with mouse and
+ghost types is haunting it, and lights the matching candle (in its ghost
+jar) in the ghost's favourite room to seal the ghost in, while surviving the ghost's hunts. It plays with mouse and
 keyboard or a controller.
 
 ## Gameplay docs: keep them current

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/ghost_jar.gd" id="1_script"]
+
+[sub_resource type="Gradient" id="Gradient_fire"]
+offsets = PackedFloat32Array(0, 0.8601036, 1)
+colors = PackedColorArray(1, 0.9019608, 0.69803923, 0.7058824, 1, 0.9019608, 0.69803923, 0.43137255, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fire"]
+gradient = SubResource("Gradient_fire")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="GhostJar" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -8)
+
+[node name="FlameLight" type="PointLight2D" parent="." groups=["world_lights"]]
+visible = false
+position = Vector2(0, -7)
+color = Color(1, 0.85, 0.6, 1)
+energy = 0.8
+texture = SubResource("GradientTexture2D_fire")
+texture_scale = 0.4

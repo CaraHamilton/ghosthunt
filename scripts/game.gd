@@ -74,16 +74,16 @@ const DOOR_START_GRACE := 0.5
 ## The ritual's cutscene: its animations decide what happens when (see
 ## RitualCutscene).
 const RITUAL_CUTSCENE := preload("res://scenes/ritual_cutscene.tscn")
-## The craft table's poultice window (see CraftTable), built in _ready.
+## The craft table's candle window (see CraftTable), built in _ready.
 var craft_menu: CraftMenu
-## The yes/no question window ("Burn ... Poultice?" - see ask_to_burn), built
+## The yes/no question window ("Light the ... Candle?" - see ask_to_burn), built
 ## in _ready.
 var confirm_menu: ConfirmMenu
 ## True from starting the ritual on (it can only happen once).
 var ritual_started := false
 ## True while a ritual outside the ghost's favourite room is fizzling out.
 var ritual_fizzling := false
-## The ghost type the ritual's poultice was for.
+## The ghost type the ritual's candle was for.
 var _ritual_guess := GhostBehavior.Type.BANSHEE
 var _cutscene: RitualCutscene
 
@@ -301,85 +301,85 @@ func _update_restart_hint() -> void:
 
 # --- The ritual -----------------------------------------------------------------
 
-## Called when the player uses the lighter on `poultice` (see Poultice): asks
-## "Burn <type> Poultice?" (the player can't move while it's open). Yes
-## starts the ritual (start_ritual); No leaves the poultice unlit.
-func ask_to_burn(poultice: Poultice) -> void:
-	if is_game_over or ritual_started or ritual_fizzling or poultice.state != Poultice.State.UNLIT:
+## Called when the player uses the lighter on `jar` (see GhostJar): asks
+## "Light the <type> Candle?" (the player can't move while it's open). Yes
+## starts the ritual (start_ritual); No leaves the jar unlit.
+func ask_to_burn(jar: GhostJar) -> void:
+	if is_game_over or ritual_started or ritual_fizzling or jar.state != GhostJar.State.UNLIT:
 		return
-	confirm_menu.open("Burn %s?" % PoulticeItem.name_for(poultice.ghost_type), player,
+	confirm_menu.open("Light the %s?" % CandleItem.name_for(jar.ghost_type), player,
 		func() -> void:
-			if is_instance_valid(poultice):
-				start_ritual(poultice),
-		PoulticeItem.color_for(poultice.ghost_type))
+			if is_instance_valid(jar):
+				start_ritual(jar),
+		CandleItem.color_for(jar.ghost_type))
 
 
-## Starts the ritual on `poultice` (after the player said Yes - see
+## Starts the ritual on `jar` (after the player said Yes - see
 ## ask_to_burn). The player can't move from now on. She lights it (her
 ## lighting motion - see Player.light_motion), then backs away from it a
 ## little, facing it (Player.step_back_from - only as far as there's room),
 ## so she isn't in the ghost's way. Then the cutscene
-## (scenes/ritual_cutscene.tscn) plays on the poultice: it burns, and the
+## (scenes/ritual_cutscene.tscn) plays on the jar: it burns, and the
 ## ghost is pulled in and appears on it (the "build" animation's
-## summon_ghost key, 3s in). A second later, if the poultice matches the
-## ghost, it turns into its calmed form and the player wins; if not, it
-## attacks - game over. Either way the poultice burns out at that moment
-## (the burn_poultice key).
+## summon_ghost key, 3s in). A second later, if the candle matches the
+## ghost, it turns into its calmed form, is sucked into the jar and sealed
+## in (the "success" animation's capture_ghost key), and the player wins.
+## If not, it attacks - game over - and the candle burns out (burn_candle).
 ## It can be lit during a hunt: the ghost keeps hunting until it's pulled
 ## in, so it can still catch the player first.
-## It only works in the ghost's favourite room. Anywhere else the poultice
+## It only works in the ghost's favourite room. Anywhere else the candle
 ## just burns out (see _fizzle_ritual) and nothing comes - with no text
 ## saying why.
-func start_ritual(poultice: Poultice) -> void:
-	if is_game_over or ritual_started or ritual_fizzling or poultice.state != Poultice.State.UNLIT:
+func start_ritual(jar: GhostJar) -> void:
+	if is_game_over or ritual_started or ritual_fizzling or jar.state != GhostJar.State.UNLIT:
 		return
 	journal_panel.close()
 	craft_menu.close()
 	confirm_menu.close()
 	player.set_in_menu(true)  # the player can't move or use things now
-	var room := house.room_at(poultice.room_point())
+	var room := house.room_at(jar.room_point())
 	var right_room := room == ghost.favorite_room
 	# Set now, so nothing else can start (or a door take her) mid-motion.
 	if right_room:
 		ritual_started = true
-		_ritual_guess = poultice.ghost_type
+		_ritual_guess = jar.ghost_type
 	else:
 		ritual_fizzling = true
-	# Her lighting motion: the poultice catches when the flame touches.
-	await player.light_motion(poultice.room_point(), poultice.light)
+	# Her lighting motion: the candle catches when the flame touches.
+	await player.light_motion(jar.room_point(), jar.light)
 	if is_game_over:
 		return
-	await player.step_back_from(poultice.global_position)
+	await player.step_back_from(jar.global_position)
 	if is_game_over:
 		return
 	if not right_room:
-		_fizzle_ritual(poultice, room)
+		_fizzle_ritual(jar, room)
 		return
 	if OS.is_debug_build():
 		print("[debug] Ritual started with the %s (the ghost is a %s)" % [
-			PoulticeItem.name_for(_ritual_guess), GhostBehavior.type_name(ghost_type)])
-	_run_ritual(poultice)
+			CandleItem.name_for(_ritual_guess), GhostBehavior.type_name(ghost_type)])
+	_run_ritual(jar)
 
 
-## Puts a ritual cutscene on `poultice`: the ghost appears there. (A pixel
+## Puts a ritual cutscene on `jar`: the ghost appears there. (A pixel
 ## behind it, so the flames draw in front of the ghost's feet.)
-func _start_cutscene(poultice: Poultice) -> RitualCutscene:
+func _start_cutscene(jar: GhostJar) -> RitualCutscene:
 	var cutscene: RitualCutscene = RITUAL_CUTSCENE.instantiate()
-	cutscene.poultice = poultice
+	cutscene.jar = jar
 	world.add_child(cutscene)
-	cutscene.global_position = poultice.global_position - Vector2(0, 1)
+	cutscene.global_position = jar.global_position - Vector2(0, 1)
 	return cutscene
 
 
-## The poultice lit outside the ghost's favourite room (`room`): the
-## cutscene's "fizzle" animation plays (the poultice burns out), then the
+## The jar lit outside the ghost's favourite room (`room`): the
+## cutscene's "fizzle" animation plays (the candle burns out), then the
 ## player can move again. The ghost isn't pulled in: a hunt already going
 ## carries on, but no new one starts meanwhile.
-func _fizzle_ritual(poultice: Poultice, room: String) -> void:
+func _fizzle_ritual(jar: GhostJar, room: String) -> void:
 	if OS.is_debug_build():
 		print("[debug] The %s burned out: lit in \"%s\", not the ghost's favourite room (%s)" % [
-			PoulticeItem.name_for(poultice.ghost_type), room, ghost.favorite_room])
-	var cutscene := _start_cutscene(poultice)
+			CandleItem.name_for(jar.ghost_type), room, ghost.favorite_room])
+	var cutscene := _start_cutscene(jar)
 	await cutscene.play(&"fizzle")
 	cutscene.queue_free()
 	ritual_fizzling = false
@@ -390,8 +390,8 @@ func _fizzle_ritual(poultice: Poultice, room: String) -> void:
 ## The ritual's cutscene: "build", then "success" (and the win screen) or
 ## "fail" (its ghost_attack sends the ghost at the player: caught_player ->
 ## game over).
-func _run_ritual(poultice: Poultice) -> void:
-	_cutscene = _start_cutscene(poultice)
+func _run_ritual(jar: GhostJar) -> void:
+	_cutscene = _start_cutscene(jar)
 	await _cutscene.play(&"build")
 	if is_game_over:
 		return
@@ -426,7 +426,7 @@ func _flash_hurt() -> void:
 	tween.tween_property(hurt_flash, "color:a", 0.0, 0.8)
 
 
-## True if the player's guess (the ritual's poultice) matches this game's ghost
+## True if the player's guess (the ritual's candle) matches this game's ghost
 ## type.
 func is_correct_guess(guess: GhostBehavior.Type) -> bool:
 	return guess == ghost_type

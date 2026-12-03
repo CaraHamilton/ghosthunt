@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" uid="uid://cr08oxhik4axq" path="res://scripts/items/item_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/tools/candle_item.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://bdn05ds7ml4fe" path="res://art/overworld/ghost_jar.png" id="3_art"]
+[ext_resource type="PackedScene" path="res://scenes/ghost_jar.tscn" id="4_world"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_icon"]
+atlas = ExtResource("3_art")
+region = Rect2(0, 0, 16, 16)
+
+[resource]
+script = ExtResource("1_data")
+id = &"ghost_jar"
+display_name = "Candle"
+description = "Captures one type of ghost. Set the jar down in the ghost's favourite room and light its candle with the lighter - if it's the wrong candle, the ghost attacks."
+icon = SubResource("AtlasTexture_icon")
+footprint = Vector2(8, 8)
+instance_script = ExtResource("2_script")
+world_scene = ExtResource("4_world")

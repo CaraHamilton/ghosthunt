@@ -28,7 +28,7 @@ extends Node2D
 @export var is_start_area := false
 ## Tick to let the player set items down here, on the 16px grid (like the
 ## house floor). Tiles under a door, where the player comes out of one, or
-## under anything solid don't count, and a poultice still only goes down in
+## under anything solid don't count, and a jar still only goes down in
 ## the house.
 @export var allow_placing := false
 

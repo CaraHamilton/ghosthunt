@@ -11,7 +11,7 @@ extends Node
 ## like that candle, and under two candles it's no brighter than one.
 ##
 ## What it tints: the item's own drawing (the floor pickup, the fog machine)
-## and a child named "Sprite" (the doll, a poultice). Anything else on the
+## and a child named "Sprite" (the doll, a jar). Anything else on the
 ## item, like the fog machine's fog, is left alone.
 
 ## Light mask for the tinted art: a layer no light uses, so no light adds

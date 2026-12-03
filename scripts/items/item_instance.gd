@@ -78,7 +78,7 @@ func get_readout() -> String:
 
 
 ## False if the item can't be put down at `spot` (from House.get_place_spot,
-## already ok) - e.g. a poultice outside the house.
+## already ok) - e.g. a jar outside the house.
 func can_place_at(_spot: Dictionary) -> bool:
 	return true
 
