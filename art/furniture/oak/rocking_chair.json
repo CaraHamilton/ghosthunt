@@ -50,7 +50,7 @@
  },
  "meta": {
   "app": "https://www.aseprite.org/",
-  "version": "1.3.18.6-x64",
+  "version": "1.3.18.6-arm64",
   "image": "rocking_chair.png",
   "format": "RGBA8888",
   "size": { "w": 32, "h": 128 },
