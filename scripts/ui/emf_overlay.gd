@@ -7,12 +7,12 @@ extends ToolOverlay
 ## with all five lit (level 5).
 
 const FRAMES: Array[Texture2D] = [
-	preload("res://art/emf_overlay1.png"),
-	preload("res://art/emf_overlay2.png"),
-	preload("res://art/emf_overlay3.png"),
-	preload("res://art/emf_overlay4.png"),
-	preload("res://art/emf_overlay5.png"),
-	preload("res://art/emf_overlay6.png"),
+	preload("res://art/overlay/emf_overlay1.png"),
+	preload("res://art/overlay/emf_overlay2.png"),
+	preload("res://art/overlay/emf_overlay3.png"),
+	preload("res://art/overlay/emf_overlay4.png"),
+	preload("res://art/overlay/emf_overlay5.png"),
+	preload("res://art/overlay/emf_overlay6.png"),
 ]
 
 var _level := 0

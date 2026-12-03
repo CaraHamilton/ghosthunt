@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xuw1snj74bk7"
-path="res://.godot/imported/emf_overlay3.png-1cc0bbf2016cae5f3d50b3ad2c11916a.ctex"
+uid="uid://bwx7jf1r5lnqb"
+path="res://.godot/imported/emf_overlay4.png-31f8eee89cae39ad4ffcb731ed24aba1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/emf_overlay3.png"
-dest_files=["res://.godot/imported/emf_overlay3.png-1cc0bbf2016cae5f3d50b3ad2c11916a.ctex"]
+source_file="res://art/overlay/emf_overlay4.png"
+dest_files=["res://.godot/imported/emf_overlay4.png-31f8eee89cae39ad4ffcb731ed24aba1.ctex"]
 
 [params]
 

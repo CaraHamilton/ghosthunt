@@ -4,12 +4,23 @@ extends Control
 ## the active item's text readout, if it has one, above it
 ## while in use. Stacks show their count in the corner.
 ##
-## The bar (slot numbers included) is res://art/toolbar.png and the selection
-## res://art/toolbar_select.png, both exported at 3x. The constants below say
+## The bar (slot numbers included) is res://art/overlay/toolbar.png and the selection
+## res://art/overlay/toolbar_select.png, both exported at 3x. The constants below say
 ## where the slots are in the bar art, in its 1x pixels.
-
-const BAR := preload("res://art/toolbar_icons/toolbar.png")
-const SELECT := preload("res://art/toolbar_icons/toolbar_select.png")
+##
+## Stack counts are drawn with res://art/overlay/numbers.png: the ten digits
+## stacked top to bottom (or side by side), all the same size, in the order
+## of DIGIT_ORDER, exported at 3x like the bar.
+const BAR := preload("res://art/overlay/toolbar.png")
+const SELECT := preload("res://art/overlay/toolbar_select.png")
+const DIGITS := preload("res://art/overlay/numbers.png")
+## Which digit each cell of DIGITS shows, first to last (0 is drawn last).
+const DIGIT_ORDER := "1234567890"
+## How far (1x px) each digit of a count is from the next. Digits are 5 wide
+## with an outline, so 4 lets neighbours share their outline.
+const DIGIT_STEP := 4.0
+## How far in (1x px) a count sits from its slot's bottom-right corner.
+const COUNT_INSET := Vector2(1, 1)
 ## How much bigger the art is drawn than its Aseprite pixels.
 const ART_SCALE := 3.0
 ## Top-left of the first slot's box.
@@ -55,16 +66,28 @@ func _draw() -> void:
 	if player == null:
 		return
 	draw_texture(BAR, Vector2.ZERO, Color(1, 1, 1, background_opacity))
-	var font := get_theme_default_font()
 	for i in Player.TOOLBAR_SLOTS:
 		var rect := slot_rect(i)
 		var item := player.inventory.get_item(i)
 		if item:
 			item.draw_icon(self, rect.grow(-(SLOT_SIZE - ICON_SIZE) / 2.0 * ART_SCALE))
 			if item.count > 1:
-				# Right-aligned to the corner, wide enough for two digits.
-				draw_string(font, rect.end - Vector2(32, 6), str(item.count),
-					HORIZONTAL_ALIGNMENT_RIGHT, 28, 13, Color("2a1a10"))
+				_draw_count(item.count, rect.end - COUNT_INSET * ART_SCALE)
 	# The highlight is centred on the selected slot (it can be bigger than it).
 	var selected := slot_rect(player.selected_slot)
 	draw_texture(SELECT, selected.get_center() - SELECT.get_size() / 2.0)
+
+
+## Draws `count` in pixel digits (DIGITS), its bottom-right corner at
+## `corner` (screen pixels relative to the toolbar).
+func _draw_count(count: int, corner: Vector2) -> void:
+	var vertical := DIGITS.get_height() > DIGITS.get_width()
+	var cell := Vector2(DIGITS.get_width(), DIGITS.get_height() / 10.0) if vertical \
+		else Vector2(DIGITS.get_width() / 10.0, DIGITS.get_height())
+	var text := str(count)
+	var right := corner.x
+	for i in range(text.length() - 1, -1, -1):
+		var index := DIGIT_ORDER.find(text[i])
+		var source := Rect2(Vector2(0, cell.y * index) if vertical else Vector2(cell.x * index, 0), cell)
+		draw_texture_rect_region(DIGITS, Rect2(Vector2(right - cell.x, corner.y - cell.y), cell), source)
+		right -= DIGIT_STEP * ART_SCALE

@@ -6,7 +6,8 @@ extends Node2D
 ## visible, Ghost.hit_with_holy_water() decides whether it reacts.
 ##
 ## Art (optional - simple shapes are drawn until it's set):
-##   flask_art  - 16x16 frames, looped while it flies (centred on the flask).
+##   flask_art  - 16x16 frames, looped while it flies (centred on the flask):
+##                its "thrown" tag if it has an Aseprite JSON, else the top row.
 ##                A single frame is spun in quarter turns instead.
 ##   splash_art - 32x32 frames, played once where it lands (centred on it)
 
@@ -85,19 +86,36 @@ func _splash_length() -> float:
 	return frames * splash_frame_time
 
 
+## The frames of flask_art it loops while flying: the "thrown" tag if the
+## art has an Aseprite JSON with one (the "stand" frame is the flask set
+## down - see ItemPickup), else every 16x16 frame along the top row.
+func _flight_regions() -> Array:
+	var sheet := ItemPickup.sheet_for(flask_art)
+	if not sheet.is_empty() and sheet.tags.has("thrown"):
+		var span: Vector2i = sheet.tags["thrown"]
+		var regions := []
+		for i in range(span.x, span.y + 1):
+			regions.append(sheet.frames[i].region)
+		return regions
+	var regions := []
+	for i in maxi(int(flask_art.get_width() / FLASK_FRAME.x), 1):
+		regions.append(Rect2(Vector2(i * FLASK_FRAME.x, 0), FLASK_FRAME))
+	return regions
+
+
 func _draw() -> void:
 	if not _landed:
 		var at := Vector2(0, -_height).round()
 		if flask_art:
-			var frames := maxi(int(flask_art.get_width() / FLASK_FRAME.x), 1)
-			var f := int(_time / flask_frame_time) % frames
+			var regions := _flight_regions()
+			var frames := regions.size()
+			var region: Rect2 = regions[int(_time / flask_frame_time) % frames]
 			if frames == 1 and flask_spin > 0.0:
 				# Quarter turns keep the pixels crisp.
 				var quarter := int(_time * flask_spin * 4.0) % 4
 				draw_set_transform(at, quarter * PI / 2.0)
 				at = Vector2.ZERO
-			draw_texture_rect_region(flask_art, Rect2(at - FLASK_FRAME / 2.0, FLASK_FRAME),
-				Rect2(Vector2(f * FLASK_FRAME.x, 0), FLASK_FRAME))
+			draw_texture_rect_region(flask_art, Rect2(at - region.size / 2.0, region.size), region)
 			draw_set_transform(Vector2.ZERO)
 		else:
 			# Placeholder: a little spinning bottle.

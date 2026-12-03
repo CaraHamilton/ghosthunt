@@ -6,7 +6,7 @@ extends PanelContainer
 ## are saved on the JournalItem that opened it, so each journal keeps its
 ## own notes.
 ##
-## The page is res://art/journal_page.png drawn at 3x (468x504). Spacing is
+## The page is res://art/overlay/journal_page.png drawn at 3x (468x504). Spacing is
 ## set in journal_panel.tscn: the page style's content margins, the VBoxes'
 ## separation, and the Gap node between the two lists.
 ##
@@ -19,9 +19,9 @@ const INK := Color("000000")
 const GRAYED_INK := Color("adab8c")
 ## The box shown for each JournalItem.Mark.
 const BOX_ICONS := {
-	JournalItem.Mark.NONE: preload("res://art/journal_checkbox_empty.png"),
-	JournalItem.Mark.FOUND: preload("res://art/journal_checkbox_check.png"),
-	JournalItem.Mark.RULED_OUT: preload("res://art/journal_checkbox_x.png"),
+	JournalItem.Mark.NONE: preload("res://art/overlay/journal_checkbox_empty.png"),
+	JournalItem.Mark.FOUND: preload("res://art/overlay/journal_checkbox_check.png"),
+	JournalItem.Mark.RULED_OUT: preload("res://art/overlay/journal_checkbox_x.png"),
 }
 
 ## Look of an evidence row, and of one under the mouse.

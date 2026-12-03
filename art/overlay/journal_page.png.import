@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jafbkb31fcl1"
-path="res://.godot/imported/emf_overlay6.png-6399178430b11c11f54f6ab6ebad9a3a.ctex"
+uid="uid://dsn8c1pbh08a4"
+path="res://.godot/imported/journal_page.png-342daf6b4e0f6db1f182443a7866142a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/emf_overlay6.png"
-dest_files=["res://.godot/imported/emf_overlay6.png-6399178430b11c11f54f6ab6ebad9a3a.ctex"]
+source_file="res://art/overlay/journal_page.png"
+dest_files=["res://.godot/imported/journal_page.png-342daf6b4e0f6db1f182443a7866142a.ctex"]
 
 [params]
 

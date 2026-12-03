@@ -21,6 +21,21 @@ var blocks_movement := false
 ## button to hold (the thermometer, EMF reader and UV light). Set in the
 ## item's _init.
 var always_on := false
+## The way the player was facing when she set it down (her `facing`). An
+## item whose floor art has "down", "right", "up" and "left" frames shows
+## that one (see ItemPickup); the UV light shines that way.
+var placed_facing := Vector2.DOWN
+
+
+## The footprint it was set down with: ItemData.side_footprint if she was
+## facing left or right (and it has one), else ItemData.footprint.
+func placed_footprint() -> Vector2:
+	var facing := ItemPickup.facing_of(placed_facing)
+	var sideways := facing == Prop.Facing.LEFT or facing == Prop.Facing.RIGHT
+	if sideways and data.side_footprint != Vector2.ZERO:
+		return data.side_footprint
+	return data.footprint
+
 
 var display_name: String:
 	get:

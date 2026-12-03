@@ -57,7 +57,8 @@ func start_use() -> void:
 ## Where a flask thrown at `point` (world space) would land, and whether it
 ## can:
 ##   position - `point`, pulled in to THROW_RANGE if it's further away
-##   ok       - false over a wall, solid furniture, off the floor, or with a
+##   ok       - false over a wall, solid furniture, off the floor (house
+##              floor or the trailer - see House.can_hold_items), or with a
 ##              wall between the player and it
 func aim_toward(point: Vector2) -> Dictionary:
 	var from := holder.global_position
@@ -71,7 +72,7 @@ func aim_toward(point: Vector2) -> Dictionary:
 func _can_land_at(point: Vector2) -> bool:
 	var house := Game.current.house
 	var cell := house.tile_at(point)
-	if house.floor_layer.get_cell_source_id(cell) == -1 or house.is_wall_at(point):
+	if not house.can_hold_items(cell) or house.is_wall_at(point):
 		return false
 	for obstacle: Node2D in holder.get_tree().get_nodes_in_group("nav_obstacles"):
 		if obstacle.get_footprint().has_point(point):
