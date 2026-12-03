@@ -69,8 +69,6 @@ enum Appearance {
 	LUNGING,     ## fully visible, in its chase animation
 	FADING_OUT,  ## fading out, still in its chase animation
 }
-## How fast (px/s) the ghost flies at the player when a ritual fails.
-const RITUAL_ATTACK_SPEED := 90.0
 const WORLD_LAYER := 1
 const VISIBLE_ALPHA := 0.85
 ## Seconds the ghost stops, facing an object, after using it.
@@ -287,9 +285,13 @@ var _facing := "down"
 ## seconds of possession are left once the ghost is standing on it.
 var _doll: Doll = null
 var _possess_time_left := 0.0
-## Where it's flying to attack the player after a failed ritual (INF when
-## it isn't).
-var _ritual_attack_target := Vector2.INF
+## True once a failed ritual has turned it into its chase form (see
+## enrage).
+var _ritual_enraged := false
+## How long (seconds) it takes to fade in or out in the ritual (see
+## begin_ritual and appear_for_ritual); fade_time is used the rest of the
+## time.
+var _ritual_fade_time := 1.0
 ## The hunt flicker (see the Hunt flicker settings): which part it's in,
 ## seconds left of it, and during a flicker, whether it's showing and
 ## seconds left of this blink.
@@ -437,12 +439,6 @@ func _run_state(delta: float) -> void:
 
 		State.RITUAL:
 			velocity = Vector2.ZERO
-			if _ritual_attack_target != Vector2.INF:
-				# Flying straight at the player, through anything in the way.
-				global_position = global_position.move_toward(_ritual_attack_target, RITUAL_ATTACK_SPEED * delta)
-				if global_position.distance_to(_ritual_attack_target) < 1.0:
-					_ritual_attack_target = Vector2.INF
-					caught_player.emit()
 
 
 
@@ -454,9 +450,8 @@ func _run_state(delta: float) -> void:
 func _update_animation() -> void:
 	var sprite := $Sprite as AnimatedSprite2D
 	var move := get_real_velocity()
-	# (In the ritual the ritual turns it - see appear_for_ritual and
-	# ritual_attack. It doesn't walk then, so the last walking velocity is
-	# stale.)
+	# (In the ritual the ritual turns it - see appear_for_ritual. It doesn't
+	# walk then, so the last walking velocity is stale.)
 	if move.length() >= 2.0 and state != State.RITUAL:
 		if absf(move.x) > absf(move.y):
 			_facing = "side"
@@ -465,7 +460,7 @@ func _update_animation() -> void:
 			_facing = "down" if move.y > 0.0 else "up"
 			sprite.flip_h = false
 	var lunging := appearance == Appearance.LUNGING or appearance == Appearance.FADING_OUT \
-		or (state == State.RITUAL and _ritual_attack_target != Vector2.INF)
+		or (state == State.RITUAL and _ritual_enraged)
 	var chasing := state in [State.CHASING, State.INVESTIGATING] or lunging
 	var anim := StringName(("chase_" if chasing else "float_") + _facing)
 	if sprite.animation != anim and sprite.sprite_frames.has_animation(anim):
@@ -616,14 +611,16 @@ func end_possession() -> void:
 
 # --- The ritual (see Game.start_ritual) ----------------------------------------
 
-## The ritual pulls the ghost in (3s into it): whatever it was doing stops,
-## a hunt included (it vanishes if it was showing), and from now on only the
-## ritual moves it
-## (appear_for_ritual, ritual_attack, calm).
-func begin_ritual() -> void:
+## The ritual pulls the ghost in (the moment the player says Yes - see
+## Game.start_ritual): whatever it was doing stops, a hunt included. It
+## stops where it is and, if it was showing, fades out there over
+## `fade_out` seconds. From now on only the ritual moves it
+## (appear_for_ritual, calm, enrage).
+func begin_ritual(fade_out := 1.0) -> void:
 	end_possession()
 	appearance = Appearance.NONE
-	is_manifested = false
+	is_manifested = false  # fades out (see _update_fade)
+	_ritual_fade_time = fade_out
 	_hold_time_left = 0.0
 	_frozen_time_left = 0.0
 	$Sprite.modulate = Color.WHITE
@@ -632,27 +629,44 @@ func begin_ritual() -> void:
 	set_state(State.RITUAL)
 
 
-## The ritual pulls it to `spot`, where it fades in facing `look_at`,
-## floating `height` px up off the floor (over the ghost jar). Only the
-## picture and its glow go up: its feet - its shadow, and what it's drawn
-## in front of or behind - stay at `spot`. Its calmed form floats there too.
-func appear_for_ritual(spot: Vector2, look_at: Vector2, height := 0.0) -> void:
+## The ritual pulls it to `spot`, where it fades in (over `fade` seconds)
+## in its floating animation, facing the camera (down), floating `height` px up
+## off the floor (over the ghost jar). Only the picture and its glow go up:
+## its feet - its shadow, and what it's drawn in front of or behind - stay
+## at `spot`. Its calmed form floats there too.
+func appear_for_ritual(spot: Vector2, height := 0.0, fade := 1.0) -> void:
 	modulate.a = 0.0
+	_ritual_fade_time = fade
 	global_position = spot
 	_float_height = height
 	$Sprite.position.y = SPRITE_Y - height
 	$Glow.position.y = SPRITE_Y - height
 	is_manifested = true  # fades in (see _update_fade)
-	face_toward(Rect2(look_at, Vector2.ZERO))
+	_facing = "down"
+	$Sprite.flip_h = false
+	_update_animation()
 	Sfx.play("ghost/appear", global_position)
 
 
-## The ritual failed: it flies straight at `target` (the player) in its
-## chase animation, and emits caught_player when it gets there.
-func ritual_attack(target: Vector2) -> void:
-	face_toward(Rect2(target, Vector2.ZERO))
-	_ritual_attack_target = target
+## The ritual holds it still: its floating animation stops where it is (no
+## more bobbing) until it transforms (calm or enrage).
+func stop_floating() -> void:
+	$Sprite.pause()
+
+
+## The ritual failed: it flares white and, at the brightest moment, turns
+## into its chase animation (still facing the camera, where it floats), then
+## fades back to its own colours. Takes `time` seconds. The cutscene then
+## ends the game (RitualCutscene.catch_player).
+func enrage(time: float) -> void:
 	Sfx.play("ghost/ghost_cry", global_position)
+	var white := Color(3.0, 3.0, 3.0)
+	var tween := create_tween()
+	tween.tween_property($Sprite, "modulate", white, time * 0.4)
+	tween.tween_callback(func() -> void:
+		_ritual_enraged = true
+		_update_animation())
+	tween.tween_property($Sprite, "modulate", Color.WHITE, time * 0.6)
 
 
 ## The ritual worked: it flares white and, at the brightest moment, turns
@@ -755,8 +769,9 @@ func _try_start_hunt(delta: float) -> void:
 	if not player.is_in_house():
 		return  # 0. outside, the player is safe
 	if Game.current and (Game.current.ritual_fizzling or Game.current.ritual_started):
-		# The player is stuck in a ritual (a hunt already going carries on
-		# until the ritual pulls the ghost in - see RitualCutscene.summon_ghost).
+		# The player is stuck in a ritual (in the right room the ghost was
+		# taken when she said Yes - see Game.start_ritual; in the wrong
+		# room a hunt already going carries on).
 		return
 	var threshold := behavior.get_hunt_sanity_threshold(hunt_sanity_threshold)
 	if player.sanity_ratio >= threshold:
@@ -1023,7 +1038,8 @@ func _update_fade(delta: float) -> void:
 	else:
 		_flicker = Flicker.VISIBLE
 		_flicker_left = randf_range(min_visible_time, max_visible_time)
-	modulate.a = move_toward(modulate.a, target, VISIBLE_ALPHA / fade_time * delta)
+	var time := _ritual_fade_time if state == State.RITUAL else fade_time
+	modulate.a = move_toward(modulate.a, target, VISIBLE_ALPHA / maxf(time, 0.01) * delta)
 
 
 ## Steps the hunt flicker on: visible -> flickering out -> hidden ->

@@ -25,6 +25,13 @@ static var current: Game
 
 ## How long (s) EMF from something the ghost did lasts (see EMFSource).
 @export var emf_duration := 60.0
+## The ritual: how long (seconds) the player waits, standing still, after
+## Yes to "Light the ... Candle?" before she lights it. Everything after
+## (the lighting motion, the cutscene) starts this much later.
+@export var ritual_light_delay := 0.5
+## The ritual: how long (seconds) the ghost takes to fade out, where it
+## stops, after the player says Yes (if it was showing - in a hunt, say).
+@export var ritual_ghost_fade_out := 1.0
 
 @export_group("Sound")
 ## Untick to turn the background song/ambience off.
@@ -315,18 +322,20 @@ func ask_to_burn(jar: GhostJar) -> void:
 
 
 ## Starts the ritual on `jar` (after the player said Yes - see
-## ask_to_burn). The player can't move from now on. She lights it (her
-## lighting motion - see Player.light_motion), then backs away from it a
-## little, facing it (Player.step_back_from - only as far as there's room),
-## so she isn't in the ghost's way. Then the cutscene
-## (scenes/ritual_cutscene.tscn) plays on the jar: it burns, and the
-## ghost is pulled in and appears on it (the "build" animation's
-## summon_ghost key, 3s in). A second later, if the candle matches the
-## ghost, it turns into its calmed form, is sucked into the jar and sealed
-## in (the "success" animation's capture_ghost key), and the player wins.
-## If not, it attacks - game over - and the candle burns out (burn_candle).
-## It can be lit during a hunt: the ghost keeps hunting until it's pulled
-## in, so it can still catch the player first.
+## ask_to_burn). The player can't move from now on. After
+## ritual_light_delay she lights it (her lighting motion - see
+## Player.light_motion) and stays where she is. Then
+## the cutscene (scenes/ritual_cutscene.tscn) plays on the jar: the camera
+## slowly zooms in on the candle, the ghost vanishes from wherever it was
+## and fades in floating over the jar, facing the camera (the "build"
+## animation). If the candle matches the ghost, it turns into its calmed
+## form, is sucked into the jar and sealed in (the "success" animation),
+## and the player wins. If not, it turns into its chase form, the candle
+## burns out, and it's game over ("fail").
+## In the right room the ghost is taken the moment she says Yes: it stops
+## where it is and fades out (ritual_ghost_fade_out), so lighting the
+## candle ends a hunt. (In
+## the wrong room a hunt carries on.)
 ## It only works in the ghost's favourite room. Anywhere else the candle
 ## just burns out (see _fizzle_ritual) and nothing comes - with no text
 ## saying why.
@@ -343,13 +352,17 @@ func start_ritual(jar: GhostJar) -> void:
 	if right_room:
 		ritual_started = true
 		_ritual_guess = jar.ghost_type
+		# The ghost is taken straight away: it stops (a hunt ends) and, if
+		# it was showing, fades out where it is.
+		ghost.begin_ritual(ritual_ghost_fade_out)
 	else:
 		ritual_fizzling = true
-	# Her lighting motion: the candle catches when the flame touches.
-	await player.light_motion(jar.room_point(), jar.light)
+	# A moment's pause after Yes, then her lighting motion: the candle
+	# catches when the flame touches.
+	await get_tree().create_timer(ritual_light_delay).timeout
 	if is_game_over:
 		return
-	await player.step_back_from(jar.global_position)
+	await player.light_motion(jar.room_point(), jar.light)
 	if is_game_over:
 		return
 	if not right_room:
@@ -372,8 +385,8 @@ func _start_cutscene(jar: GhostJar) -> RitualCutscene:
 
 
 ## The jar lit outside the ghost's favourite room (`room`): the
-## cutscene's "fizzle" animation plays (the candle burns out), then the
-## player can move again. The ghost isn't pulled in: a hunt already going
+## cutscene's "fizzle" animation plays (the camera zooms in, the candle
+## burns out, the camera zooms back out), then the player can move again. The ghost isn't pulled in: a hunt already going
 ## carries on, but no new one starts meanwhile.
 func _fizzle_ritual(jar: GhostJar, room: String) -> void:
 	if OS.is_debug_build():
@@ -388,8 +401,7 @@ func _fizzle_ritual(jar: GhostJar, room: String) -> void:
 
 
 ## The ritual's cutscene: "build", then "success" (and the win screen) or
-## "fail" (its ghost_attack sends the ghost at the player: caught_player ->
-## game over).
+## "fail" (its catch_player key ends the game: caught_player -> game over).
 func _run_ritual(jar: GhostJar) -> void:
 	_cutscene = _start_cutscene(jar)
 	await _cutscene.play(&"build")
