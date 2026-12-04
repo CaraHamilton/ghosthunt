@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://cgp68palhqmm2"]
+
+[ext_resource type="Script" uid="uid://cd1tei14g3hwn" path="res://scripts/prop.gd" id="1_3iov5"]
+[ext_resource type="Texture2D" uid="uid://cmayhmxooigtx" path="res://art/furniture/car_seat.png" id="2_16xux"]
+
+[node name="CarSeat" type="StaticBody2D" unique_id=839130499]
+script = ExtResource("1_3iov5")
+art = ExtResource("2_16xux")
+footprint = Vector2(16, 16)
+side_footprint = Vector2(16, 16)
