@@ -11,6 +11,13 @@ extends Node2D
 ## Invisible walls around the edge keep the player in. Until there's real
 ## art (paint tiles on a TileMapLayer child named "Ground"), it draws a
 ## placeholder: grass, and a path down from the door.
+##
+## Set the layers up like the house map (see House): the area node has
+## Z Index -10 and Y Sort on, so Ground draws under everything; a "Walls"
+## TileMapLayer and any furniture get Z Index 10 (back to 0, level with the
+## player) and Y Sort, so the player passes in front of and behind them.
+## Wall tiles block the player through the tileset's Physics Layer 0, and
+## items can't be set down on them (see can_place_on).
 
 ## The area (width, height) in px, from the node's origin.
 @export var size := Vector2(400, 288):
@@ -72,9 +79,13 @@ func get_bounds() -> Rect2:
 
 ## True if an item can be set down on the tile `rect` (global coordinates):
 ## allow_placing is ticked, the tile is wholly inside the area, and it's not
-## under a door or where the player comes out of one. (Furniture and other items are House.get_place_spot's job.)
+## under a door or where the player comes out of one, or a solid wall tile
+## (see _is_solid_wall). (Furniture and other items are
+## House.get_place_spot's job.)
 func can_place_on(rect: Rect2) -> bool:
 	if not allow_placing or not get_bounds().encloses(rect):
+		return false
+	if _is_solid_wall(rect.get_center()):
 		return false
 	for door in find_children("*", "Door", false, false):
 		var d := door as Door
@@ -82,6 +93,25 @@ func can_place_on(rect: Rect2) -> bool:
 				or rect.has_point(d.get_exit_point()):
 			return false
 	return true
+
+
+## True if a tile on the "Walls" layer has a collision shape covering
+## `point` (global) - like House._is_solid_wall, so a wall's edge pieces
+## with no collision (the bottom of a wall) still take items.
+func _is_solid_wall(point: Vector2) -> bool:
+	var walls := get_node_or_null("Walls") as TileMapLayer
+	if walls == null or walls.tile_set == null or walls.tile_set.get_physics_layers_count() == 0:
+		return false
+	var local := walls.to_local(point)
+	var cell := walls.local_to_map(local)
+	var data := walls.get_cell_tile_data(cell)
+	if data == null:
+		return false
+	var in_tile := local - walls.map_to_local(cell)
+	for i: int in data.get_collision_polygons_count(0):
+		if Geometry2D.is_point_in_polygon(in_tile, data.get_collision_polygon_points(0, i)):
+			return true
+	return false
 
 
 ## Where the player appears when the game starts here (see is_start_area).

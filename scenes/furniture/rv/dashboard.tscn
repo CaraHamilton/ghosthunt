@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://ce4q0ssre4f0a"]
+
+[ext_resource type="Script" uid="uid://cd1tei14g3hwn" path="res://scripts/prop.gd" id="1_y0bw6"]
+[ext_resource type="Texture2D" uid="uid://dcwyncl4gj5vh" path="res://art/furniture/rv/dashboard.png" id="2_y0bw6"]
+
+[node name="Dashboard" type="StaticBody2D" unique_id=839130499]
+script = ExtResource("1_y0bw6")
+art = ExtResource("2_y0bw6")
+footprint = Vector2(16, 48)
+side_footprint = Vector2(16, 16)

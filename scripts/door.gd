@@ -2,23 +2,36 @@
 class_name Door
 extends Area2D
 ## A way between two areas: the house's front door and the yard's, say.
-## Walking onto it fades the screen out, moves the player to the other door
-## with the same `door_id`, and fades back in (see Game.go_through). The
-## house keeps running the whole time, so the ghost carries on while the
-## player is outside.
+## Walking onto it (or, with click_to_open, clicking it) fades the screen
+## out, moves the player to the other door with the same `door_id`, and
+## fades back in (see Game.go_through). The house keeps running the whole
+## time, so the ghost carries on while the player is outside.
 ##
 ## Place one in each area and give them the same `door_id`. In the editor the
 ## yellow box is the trigger (the player's feet walking into it) and the dot
 ## is where the player arrives when coming through from the other door - keep
 ## the dot outside the box, on open floor.
+##
+## With click_to_open ticked, walking onto it does nothing: the player
+## left-clicks the door (or presses E / Space, A on a controller, next to it)
+## within reach, like the craft table (Player.left_click, USE_REACH). The
+## yellow box is then the part you click: put it over the door's picture.
 
 ## Doors with the same id lead to each other.
 @export var door_id := &"front"
 ## The trigger area (width, height), centred on the node.
+## With click_to_open, the clickable box over the door's picture instead.
 @export var size := Vector2(16, 8):
 	set(value):
 		size = value
 		_update_shape()
+		queue_redraw()
+## Tick to make the player click the door (or press E next to it) to go
+## through, instead of walking onto it. Its box (size) is then the part you
+## click - cover the door's picture with it.
+@export var click_to_open := false:
+	set(value):
+		click_to_open = value
 		queue_redraw()
 ## Where the player arrives, relative to the door, when coming through the
 ## other door.
@@ -44,10 +57,13 @@ func _ready() -> void:
 	_update_shape()
 	if Engine.is_editor_hint():
 		return
-	_build_blocker()
 	add_to_group("doors")
 	collision_layer = 0
-	collision_mask = 2  # the player
+	collision_mask = 0 if click_to_open else 2  # the player
+	if click_to_open:
+		add_to_group("player_clickables")
+		return
+	_build_blocker()
 	body_entered.connect(func(body: Node2D) -> void:
 		if body is Player and Game.current:
 			Game.current.go_through(self))
@@ -59,6 +75,29 @@ func get_partner() -> Door:
 		if door != self and door.door_id == door_id:
 			return door
 	return null
+
+
+## The door's box (size) in global coordinates: what's clicked with
+## click_to_open.
+func get_box() -> Rect2:
+	return Rect2(global_position - size / 2.0, size)
+
+
+## For the player (click_to_open): true if a click at `point` is on the door.
+func is_clicked_at(point: Vector2) -> bool:
+	return get_box().has_point(point)
+
+
+## For the player (click_to_open): she can use it when her feet are within
+## Player.USE_REACH of the box.
+func get_reach_area() -> Rect2:
+	return get_box()
+
+
+## Clicked (or E pressed next to it): goes through, if it isn't locked.
+func player_interact(_player: Player) -> void:
+	if Game.current:
+		Game.current.go_through(self)
 
 
 ## Where the player arrives when coming through to this door.

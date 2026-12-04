@@ -84,5 +84,7 @@ size = Vector2(16, 2)
 exit_offset = Vector2(0, -12)
 
 [node name="FrontDoor" parent="." unique_id=2053193664 instance=ExtResource("2_door")]
-position = Vector2(88, 8)
-exit_offset = Vector2(0, 22)
+position = Vector2(88, -8)
+size = Vector2(16, 48)
+click_to_open = true
+exit_offset = Vector2(0, 38)

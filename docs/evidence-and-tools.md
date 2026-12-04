@@ -86,7 +86,7 @@ One item per tile. Lighter, thermometer, EMF reader and UV light can also
 go on tables.
 
 **Where items can go down:** the house floor, and the **trailer** (any
-tile except under its door; not the yard). An outdoor area allows it with
+tile except under its door or on a solid wall tile; not the yard). An outdoor area allows it with
 **Allow Placing** ticked (`scripts/outside.gd`; on in
 `scenes/outside/trailer.tscn`). Ghost jars still only go down in the house.
 
@@ -120,6 +120,20 @@ Code: `ItemPickup.floor_frame_region`. The UV light uses this.
 The game switches between the two automatically: it hides the mouse
 pointer on a controller, and hints show the right buttons. Controller
 buttons are in **Project Settings → Input Map**; see `scripts/controls.gd`.
+
+**Doors:** the trailer's door, both sides of the house's front door, and
+the yard's door into the house have to be used: left-click it, or press E /
+Space (A on a controller) while standing next to it, within the same 8 px
+reach as house objects (`Player.USE_REACH`). That's **Click To Open** on
+the door (`scripts/door.gd`; ticked on `TrailerDoor` in
+`scenes/outside/trailer.tscn`, `HouseFrontDoor` in `scenes/main.tscn` and
+`FrontDoor` in `scenes/outside/yard.tscn`). With it ticked, the door's
+**Size** box is the part you click, so it should cover the door's picture
+(in the yard it covers the door and its steps). The inside of the front
+door has no picture yet, so its box covers the doorway tile in the bottom
+wall. The yard's door to the trailer still works by walking onto it (there's
+no trailer building yet). During a hunt the front door is locked: using it
+from inside shows "The door won't open!".
 
 ## Tools
 
@@ -208,7 +222,7 @@ green where the beam falls.
 Put it down, and it fills the 4 tiles beside it (left, right, up, down) with
 fog. Walls and solid furniture block a side. It works in the trailer too:
 fog fills any tile items could be set down on (`House.is_tile_open`), so not
-under the trailer's door or craft table.
+under the trailer's door, craft table or walls.
 - Fog-figure types show as a figure that fades in while their feet are in
   the fog.
 - Only while the ghost is wandering. Not while it's hunting, heading home
