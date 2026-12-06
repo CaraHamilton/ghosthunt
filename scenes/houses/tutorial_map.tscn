@@ -291,7 +291,7 @@ position = Vector2(24, 272)
 position = Vector2(216, 376)
 
 [node name="Candles2" parent="Furniture" unique_id=458403302 instance=ExtResource("26_o6uuj")]
-position = Vector2(472, 376)
+position = Vector2(472, 368)
 
 [node name="Candles3" parent="Furniture" unique_id=1654937340 instance=ExtResource("26_o6uuj")]
 position = Vector2(264, 136)
@@ -316,7 +316,7 @@ position = Vector2(472, 352)
 residue_position = Vector2(4, -28)
 
 [node name="OakTub" parent="Furniture" unique_id=353646779 instance=ExtResource("9_1epbi")]
-position = Vector2(384, 304)
+position = Vector2(384, 288)
 residue_position = Vector2(-12, -18)
 
 [node name="EmptyJar" parent="Furniture" unique_id=1594905741 instance=ExtResource("28_ii8ak")]
@@ -332,13 +332,13 @@ position = Vector2(264, 176)
 position = Vector2(328, 64)
 
 [node name="TablePlant" parent="Furniture" unique_id=1331012795 instance=ExtResource("29_14v83")]
-position = Vector2(24, 160)
+position = Vector2(296, 272)
 
 [node name="TablePlant2" parent="Furniture" unique_id=1986128147 instance=ExtResource("29_14v83")]
 position = Vector2(40, 56)
 
 [node name="Monstera" parent="Furniture" unique_id=620239789 instance=ExtResource("31_k8jrs")]
-position = Vector2(424, 384)
+position = Vector2(400, 384)
 surface_height = 0.0
 
 [node name="Monstera3" parent="Furniture" unique_id=1168162146 instance=ExtResource("31_k8jrs")]
@@ -361,7 +361,7 @@ surface = false
 position = Vector2(176, 80)
 
 [node name="YellowMat2" parent="Furniture" unique_id=1699662812 instance=ExtResource("34_1epbi")]
-position = Vector2(408, 312)
+position = Vector2(408, 296)
 facing = 1
 side_footprint = Vector2(16, 32)
 

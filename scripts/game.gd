@@ -565,7 +565,7 @@ func _enter_current_area() -> void:
 	var outside := outside_area_at(player.global_position)
 	if outside:
 		_fit_camera_to(outside.get_bounds())
-		darkness.color = outside.darkness
+		darkness.color = _inside_darkness if outside.same_darkness_as_house else outside.darkness
 	else:
 		_fit_camera_to(house.get_bounds())
 		darkness.color = _inside_darkness

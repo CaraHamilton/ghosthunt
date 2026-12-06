@@ -189,12 +189,22 @@ func get_place_spot(cell: Vector2i, on_surfaces := true, obstacles: Variant = nu
 		elevation = 0.0, rect = rect, surface = null}
 	if not can_hold_items(cell) or is_tile_taken(cell):
 		return spot
+	if obstacles == null:
+		obstacles = get_tree().get_nodes_in_group("nav_obstacles")
+	return place_on_tile(spot, obstacles, on_surfaces)
+
+
+## The furniture half of get_place_spot, for a tile items can go on: fills
+## in `spot` (a get_place_spot dictionary, not ok yet, with its tile's
+## `rect`) - ok unless furniture in `obstacles` is in the way, and up on a
+## table's top if one covers the tile. Also used outdoors (see
+## Outside.decor_spot).
+static func place_on_tile(spot: Dictionary, obstacles: Array, on_surfaces := true) -> Dictionary:
+	var rect: Rect2 = spot.rect
 	# A table here takes the item (even with a chair tucked under it);
 	# otherwise any furniture overlapping the tile is in the way.
 	var surface: Prop = null
 	var blocked := false
-	if obstacles == null:
-		obstacles = get_tree().get_nodes_in_group("nav_obstacles")
 	for obstacle: Node2D in obstacles:
 		var fp: Rect2 = obstacle.get_footprint()
 		if obstacle is Prop and obstacle.surface and fp.has_point(rect.get_center()):
@@ -238,7 +248,7 @@ func can_hold_items(cell: Vector2i) -> bool:
 
 ## Where on a table's top an item can rest (kept a little in from the sides
 ## and back), in world space.
-func _surface_top(surface: Prop) -> Rect2:
+static func _surface_top(surface: Prop) -> Rect2:
 	return surface.get_footprint().grow_individual(-5.0, -2.0, -5.0, 0.0)
 
 
@@ -247,7 +257,7 @@ func _surface_top(surface: Prop) -> Rect2:
 ## base sits in the middle of its tile instead of at the front - but never
 ## off the back of the table. The node stays at the table's front edge (to
 ## Y-sort in front of it); only how high it's drawn changes.
-func push_back_on_surface(spot: Dictionary, back: float) -> void:
+static func push_back_on_surface(spot: Dictionary, back: float) -> void:
 	var surface: Prop = spot.get("surface")
 	if surface == null or back <= 0.0:
 		return

@@ -35,7 +35,8 @@ extends GhostInteractable
 ## `show_while_changed` (e.g. a fire's light) is only shown in the other look.
 ##
 ## Placing it: with `snap_to_tile` on (small decor), just drop it on a tile,
-## on the floor or on a table. When the game starts it snaps to that tile
+## on the floor or on a table, in the house, the yard or the trailer. When
+## the game starts it snaps to that tile
 ## the same way a placed tool does: standing on the floor (bottom-centre of
 ## the tile, solid), or up on the table's top if a table covers the tile.
 ## The editor shows where it will be: a white box on the floor, blue on a
@@ -231,13 +232,10 @@ func _notification(what: int) -> void:
 
 
 ## Where it snaps to (see DecorSnap.spot_for): on a table if one covers its
-## tile, else standing on the floor. Empty if it isn't in a house.
+## tile, else standing on the floor. Empty if it isn't in the house or an
+## outdoor area (the yard, the trailer).
 func snap_spot() -> Dictionary:
 	return DecorSnap.spot_for(self)
-
-
-func _house() -> House:
-	return DecorSnap.house_of(self)
 
 
 ## The footprint for the way it's facing. Snapped decor (snap_to_tile) always
@@ -307,9 +305,8 @@ func in_lighter_reach(player: Player) -> bool:
 ## nearest open side of the table), not the table's front edge where its
 ## origin is.
 func get_reach_area() -> Rect2:
-	var house := _house()
-	if _lift > 0.0 and has_meta("place_tile") and house:
-		return house.tile_rect(get_meta("place_tile"))
+	if _lift > 0.0 and has_meta("place_tile"):
+		return DecorSnap.tile_rect_for(self, get_meta("place_tile"))
 	return super()
 
 

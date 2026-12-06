@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://duc1c52xh0c4" path="res://scenes/furniture/oak_cabinent.tscn" id="5_6xclq"]
 [ext_resource type="PackedScene" uid="uid://cgp68palhqmm2" path="res://scenes/furniture/rv/car_seat.tscn" id="6_bpsbo"]
 [ext_resource type="PackedScene" uid="uid://ce4q0ssre4f0a" path="res://scenes/furniture/rv/dashboard.tscn" id="7_2u6u6"]
+[ext_resource type="PackedScene" uid="uid://4f38glxvdqks" path="res://scenes/house_decor/candles.tscn" id="8_il0s1"]
 
 [node name="Trailer" type="Node2D" unique_id=421399813]
 z_index = -10
@@ -14,6 +15,7 @@ y_sort_enabled = true
 script = ExtResource("1_outside")
 size = Vector2(160, 96)
 darkness = Color(0.78, 0.72, 0.62, 1)
+same_darkness_as_house = true
 temperature = 18.0
 is_start_area = true
 allow_placing = true
@@ -30,7 +32,7 @@ tile_set = ExtResource("4_6xclq")
 [node name="WallDecor" type="TileMapLayer" parent="." unique_id=1739204656]
 z_index = 10
 y_sort_enabled = true
-tile_map_data = PackedByteArray("AAADAAAAAgAAAAAAAAADAAEAAgAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAADAAAAAgAAAAAAAAADAAEAAgAAAAEAAAAIAAAAAwAAAAAAAAAJAAAAAwABAAAAAAAJAAEAAwABAAEAAAAIAAEAAwAAAAEAAAA=")
 tile_set = ExtResource("4_6xclq")
 collision_enabled = false
 navigation_enabled = false
@@ -74,3 +76,8 @@ position = Vector2(136, 80)
 
 [node name="Dashboard" parent="Furniture" unique_id=946293383 instance=ExtResource("7_2u6u6")]
 position = Vector2(152, 80)
+
+[node name="Candles" parent="Furniture" unique_id=113220838 instance=ExtResource("8_il0s1")]
+visible = false
+position = Vector2(72, 40)
+changed = true
