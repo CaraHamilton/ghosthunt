@@ -14,6 +14,30 @@ tiles**.
 | **Toy** | `doll.gd` | Teddy bear, placed doll | Possessed and walks (see [ghosts.md](ghosts.md#doll-possession)) |
 | **Placed tool** | `item_pickup.gd` | Anything from the toolbar | See [evidence-and-tools.md](evidence-and-tools.md) |
 
+## Layers (house, yard and trailer)
+
+Each map draws its floor under everything, and its walls and furniture
+level with the player, so the player passes in front of and behind them:
+
+- The map's root node has **Z Index −10** and **Y Sort** on, so its
+  floor layer (Floor in a house, Ground outside) draws under everything.
+- Its **Walls** and **WallDecor** layers, and a **Furniture** node holding
+  every piece of furniture and decor, have **Z Index 10** (back to 0, level
+  with the player) and **Y Sort** on.
+
+**Night:** the house's darkness is the Darkness node's colour in
+`scenes/main.tscn`. Each outdoor area has its own `darkness` (lighter
+moonlight in the yard), or uses the house's with **Same Darkness As
+House** ticked (on in the trailer).
+
+Put new furniture in the map's Furniture node. Snapped decor (candles, a
+plate) snaps the same way outdoors as in the house, onto a table's top if
+one covers its tile (`DecorSnap.spot_for`, `Outside.decor_spot`). Outdoors
+it doesn't need Allow Placing, which is only for tools. The yard
+(`scenes/outside/yard.tscn`) holds the trailer building
+(`scenes/furniture/rv/trailer.tscn`); the trailer's inside is
+`scenes/outside/trailer.tscn` (see `scripts/outside.gd`).
+
 ## Switchables
 
 A switchable's **art tags** (from Aseprite) decide what it is and who can

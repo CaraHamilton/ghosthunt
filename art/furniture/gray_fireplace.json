@@ -1,26 +1,26 @@
 { "frames": {
    "gray_fireplace #down.aseprite": {
-    "frame": { "x": 0, "y": 0, "w": 32, "h": 64 },
+    "frame": { "x": 0, "y": 0, "w": 48, "h": 64 },
     "rotated": false,
     "trimmed": false,
-    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 64 },
-    "sourceSize": { "w": 32, "h": 64 },
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 64 },
+    "sourceSize": { "w": 48, "h": 64 },
     "duration": 100
    },
    "gray_fireplace #down_lit 0.aseprite": {
-    "frame": { "x": 0, "y": 64, "w": 32, "h": 64 },
+    "frame": { "x": 0, "y": 64, "w": 48, "h": 64 },
     "rotated": false,
     "trimmed": false,
-    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 64 },
-    "sourceSize": { "w": 32, "h": 64 },
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 64 },
+    "sourceSize": { "w": 48, "h": 64 },
     "duration": 250
    },
    "gray_fireplace #down_lit 1.aseprite": {
-    "frame": { "x": 32, "y": 64, "w": 32, "h": 64 },
+    "frame": { "x": 48, "y": 64, "w": 48, "h": 64 },
     "rotated": false,
     "trimmed": false,
-    "spriteSourceSize": { "x": 0, "y": 0, "w": 32, "h": 64 },
-    "sourceSize": { "w": 32, "h": 64 },
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 48, "h": 64 },
+    "sourceSize": { "w": 48, "h": 64 },
     "duration": 250
    }
  },
@@ -29,7 +29,7 @@
   "version": "1.3.18.6-arm64",
   "image": "gray_fireplace.png",
   "format": "RGBA8888",
-  "size": { "w": 64, "h": 128 },
+  "size": { "w": 96, "h": 128 },
   "scale": "1",
   "frameTags": [
    { "name": "down", "from": 0, "to": 0, "direction": "forward", "color": "#000000ff" },

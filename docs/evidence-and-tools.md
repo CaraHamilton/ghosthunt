@@ -131,8 +131,7 @@ the door (`scripts/door.gd`; ticked on `TrailerDoor` in
 **Size** box is the part you click, so it should cover the door's picture
 (in the yard it covers the door and its steps). The inside of the front
 door has no picture yet, so its box covers the doorway tile in the bottom
-wall. The yard's door to the trailer still works by walking onto it (there's
-no trailer building yet). During a hunt the front door is locked: using it
+wall. The yard's door to the trailer still works by walking onto it. During a hunt the front door is locked: using it
 from inside shows "The door won't open!".
 
 ## Tools

@@ -27,6 +27,10 @@ extends Node2D
 ## How dark the night is out here (Game swaps the Darkness to this while the
 ## player is outside). Lighter than indoors: moonlight.
 @export var darkness := Color(0.22, 0.24, 0.36)
+## Tick to use the house's night darkness here instead of `darkness` (the
+## Darkness node's colour in the main scene) - for an indoor area like the
+## trailer, so it's as dark as the house.
+@export var same_darkness_as_house := false
 ## The temperature (°C) a thermometer reads out here.
 @export var temperature := 9.0
 ## Tick on one area to start the game in it (instead of the house). The
@@ -93,6 +97,23 @@ func can_place_on(rect: Rect2) -> bool:
 				or rect.has_point(d.get_exit_point()):
 			return false
 	return true
+
+
+## Where snapped decor (a Decor or Switchable with snap_to_tile - candles,
+## a plate) dropped at `point` (global) goes out here: a House.get_place_spot
+## dictionary for the 16px tile under it - standing on the ground, or up on
+## a table's top if one in `obstacles` covers the tile (House.place_on_tile).
+## Not ok outside the area, on a solid wall tile, or under other furniture.
+## Unlike tools, decor doesn't need allow_placing. Tiles line up with the
+## house's (the area sits on the 16px grid). Works in the editor too.
+func decor_spot(point: Vector2, obstacles: Array) -> Dictionary:
+	var cell := Vector2i((point / DecorSnap.TILE_FOOTPRINT).floor())
+	var rect := Rect2(Vector2(cell) * DecorSnap.TILE_FOOTPRINT, DecorSnap.TILE_FOOTPRINT)
+	var spot := {ok = false, cell = cell, position = Vector2(rect.get_center().x, rect.end.y),
+		elevation = 0.0, rect = rect, surface = null}
+	if not get_bounds().encloses(rect) or _is_solid_wall(rect.get_center()):
+		return spot
+	return House.place_on_tile(spot, obstacles)
 
 
 ## True if a tile on the "Walls" layer has a collision shape covering
