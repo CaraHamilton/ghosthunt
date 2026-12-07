@@ -38,6 +38,7 @@
 [ext_resource type="PackedScene" uid="uid://jhd5h3p0e2o1" path="res://scenes/house_decor/plate_and_fork.tscn" id="37_ak3kv"]
 [ext_resource type="PackedScene" uid="uid://b24sk7chj4873" path="res://scenes/house_decor/teddy_bear.tscn" id="37_r64ms"]
 [ext_resource type="PackedScene" uid="uid://de2egd10un0cs" path="res://scenes/furniture/standing_lamp.tscn" id="38_r64ms"]
+[ext_resource type="PackedScene" uid="uid://cikbkx4fhjsd2" path="res://scenes/house_decor/cig.tscn" id="39_11kvn"]
 
 [node name="House" type="Node2D" unique_id=845306811]
 z_index = -10
@@ -267,7 +268,7 @@ position = Vector2(376, 272)
 position = Vector2(288, 192)
 
 [node name="PurpleFancyChair" parent="Furniture" unique_id=1346033172 instance=ExtResource("25_a8bwx")]
-position = Vector2(216, 336)
+position = Vector2(224, 304)
 facing = 1
 
 [node name="PurpleFancyChair3" parent="Furniture" unique_id=350467574 instance=ExtResource("25_a8bwx")]
@@ -278,7 +279,7 @@ facing = 1
 position = Vector2(40, 360)
 facing = 3
 
-[node name="BookStack" parent="Furniture" unique_id=113220838 instance=ExtResource("17_i0qh6")]
+[node name="BookStack" parent="Furniture" unique_id=95510269 instance=ExtResource("17_i0qh6")]
 position = Vector2(8, 320)
 
 [node name="BookStack2" parent="Furniture" unique_id=533618341 instance=ExtResource("17_i0qh6")]
@@ -396,7 +397,7 @@ position = Vector2(280, 336)
 facing = 3
 
 [node name="OakRockingChair" parent="Furniture" unique_id=649157236 instance=ExtResource("36_yy0c0")]
-position = Vector2(224, 304)
+position = Vector2(216, 336)
 
 [node name="PlateAndFork" parent="Furniture" unique_id=2082546513 instance=ExtResource("37_ak3kv")]
 position = Vector2(136, 160)
@@ -420,3 +421,9 @@ position = Vector2(120, 320)
 
 [node name="StandingLamp" parent="Furniture" unique_id=564972465 instance=ExtResource("38_r64ms")]
 position = Vector2(312, 384)
+
+[node name="OakSideTable" parent="Furniture" unique_id=628299050 instance=ExtResource("33_1epbi")]
+position = Vector2(232, 320)
+
+[node name="Cig" parent="Furniture" unique_id=113220838 instance=ExtResource("39_11kvn")]
+position = Vector2(232, 320)

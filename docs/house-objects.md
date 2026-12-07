@@ -9,10 +9,17 @@ tiles**.
 | Kind | Script | Examples | Notes |
 |---|---|---|---|
 | **Furniture** | `prop.gd` | Bed, wardrobe, couch, monstera, standing lamp | Placed by hand. Solid unless `flat` (rugs). Tables are `surface` |
-| **Still-life decor** | `decor.gd` | Plate and fork | Snaps to a tile; nobody can use it |
+| **Still-life decor** | `decor.gd` | Plate and fork, ashtray with a cigarette | Snaps to a tile; nobody can use it |
 | **Switchable** | `switchable.gd` | Sinks, tub, books, candles, jar, rocking chairs | Has a second look the ghost and/or player switches to |
 | **Toy** | `doll.gd` | Teddy bear, placed doll | Possessed and walks (see [ghosts.md](ghosts.md#doll-possession)) |
 | **Placed tool** | `item_pickup.gd` | Anything from the toolbar | See [evidence-and-tools.md](evidence-and-tools.md) |
+
+**Animated and glowing art** (furniture and decor): set **Animation** to a
+tag in the Aseprite sheet to loop those frames, each for its Aseprite
+duration (the cigarette loops `smoke`, frames 1–5 at 0.2 s). **Glow Art** is
+a copy of the sheet with only the pixels that glow (the cigarette's lit tip,
+`art/house_decor/cig_glow.png`): they show at full colour however dark it
+is, but light nothing up around them. Not for switchables.
 
 ## Layers (house, yard and trailer)
 

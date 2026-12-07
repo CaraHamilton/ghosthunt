@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cikbkx4fhjsd2"]
+
+[ext_resource type="Script" uid="uid://da02esggvwy6f" path="res://scripts/decor.gd" id="1_decor"]
+[ext_resource type="Texture2D" uid="uid://2ntbpcyrod2n" path="res://art/house_decor/cig.png" id="2_xfoun"]
+[ext_resource type="Texture2D" path="res://art/house_decor/cig_glow.png" id="3_glow"]
+
+[node name="Cig" type="StaticBody2D" unique_id=113220838]
+script = ExtResource("1_decor")
+art = ExtResource("2_xfoun")
+glow_art = ExtResource("3_glow")
+animation = "smoke"
+footprint = Vector2(12, 10)
