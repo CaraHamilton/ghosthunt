@@ -10,8 +10,15 @@ extends PanelContainer
 ## set in journal_panel.tscn: the page style's content margins, the VBoxes'
 ## separation, and the Gap node between the two lists.
 ##
+## The text is the pixel font res://art/fonts/journal_font.png (9 px tall),
+## set by the Theme on this node (res://art/fonts/pixel_text_theme.tres,
+## shared with the other pop-ups) at size 27 - 3x, like the page, so its
+## pixels match the art's. The lists use list_font_size instead. The font
+## only scales in whole steps, so sizes must be multiples of 9. The space
+## between list rows is the lists' separation in journal_panel.tscn.
+##
 ## While it's open the player can't move or use items (the game keeps
-## running, so the ghost can still hunt). Close with F, Esc or the button. On
+## running, so the ghost can still hunt). Close with F or Esc. On
 ## a controller: the D-pad moves between the rows, A ticks one, B or X closes.
 
 const INK := Color("000000")
@@ -24,6 +31,9 @@ const BOX_ICONS := {
 	JournalItem.Mark.RULED_OUT: preload("res://art/overlay/journal_checkbox_x.png"),
 }
 
+## Text size of the evidence and ghost lists (the headers use the Theme's
+## 27). A multiple of 9, the pixel font's height: 18 = 2x, 27 = 3x.
+@export var list_font_size := 18
 ## Look of an evidence row, and of one under the mouse.
 @export var row_style: StyleBox
 @export var row_hover_style: StyleBox
@@ -35,7 +45,6 @@ var _ghost_rows := {}   # GhostBehavior.Type -> Label
 
 @onready var evidence_list: VBoxContainer = %EvidenceList
 @onready var ghost_list: VBoxContainer = %GhostList
-@onready var close_button: Button = %CloseButton
 
 
 func _ready() -> void:
@@ -45,8 +54,8 @@ func _ready() -> void:
 		row.text = Evidence.name_of(evidence)
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.focus_mode = Control.FOCUS_NONE
-		row.add_theme_font_size_override("font_size", 20)
-		row.add_theme_constant_override("h_separation", 8)
+		row.add_theme_font_size_override("font_size", list_font_size)
+		row.add_theme_constant_override("h_separation", 9)
 		for state in ["normal", "pressed"]:
 			row.add_theme_stylebox_override(state, row_style)
 		# (Focus only happens on a controller - it shows like the mouse hovering.)
@@ -58,7 +67,7 @@ func _ready() -> void:
 	# The ghost types go in two columns, so the page fits on screen.
 	var columns := GridContainer.new()
 	columns.columns = 2
-	columns.add_theme_constant_override("h_separation", 16)
+	columns.add_theme_constant_override("h_separation", 15)
 	columns.add_theme_constant_override("v_separation", ghost_list.get_theme_constant("separation"))
 	ghost_list.add_child(columns)
 	for type: GhostBehavior.Type in GhostBehavior.Type.values():
@@ -66,11 +75,10 @@ func _ready() -> void:
 		row.text = GhostBehavior.type_name(type)
 		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_theme_font_size_override("font_size", 18)
+		row.add_theme_font_size_override("font_size", list_font_size)
 		row.add_theme_color_override("font_color", INK)
 		columns.add_child(row)
 		_ghost_rows[type] = row
-	close_button.pressed.connect(close)
 
 
 func open(journal: JournalItem, player: Player) -> void:
@@ -116,11 +124,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## The evidence rows and the Close button, for controller focus (Controls).
+## The evidence rows, for controller focus (Controls).
 func _focus_buttons() -> Array:
-	var buttons: Array = _evidence_rows.values()
-	buttons.append(close_button)
-	return buttons
+	return _evidence_rows.values()
 
 
 ## Clicking a row moves it on to the next mark: empty -> found -> ruled out.

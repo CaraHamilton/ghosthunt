@@ -9,6 +9,7 @@ commit.
 | [ghosts.md](ghosts.md) | Ghost types and their evidence, wandering, interactions, appearances, doll possession, hunts, sanity |
 | [evidence-and-tools.md](evidence-and-tools.md) | The goal and the ritual (candles and ghost jars), controls, the 6 kinds of evidence, every tool, room temperatures, EMF levels |
 | [house-objects.md](house-objects.md) | Furniture, decor and switchables, what the ghost and player can do with each, placement and centering |
+| [roadmap.md](roadmap.md) | The plan: the full game idea and the order to build it in, including when to add saving |
 | [../audio/sfx/README.md](../audio/sfx/README.md) | Every sound effect name and when it plays |
 
 ## Conventions for these pages

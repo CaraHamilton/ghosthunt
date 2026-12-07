@@ -538,10 +538,13 @@ func _show_locked_message() -> void:
 		_locked_label = Label.new()
 		_locked_label.text = "The door won't open!"
 		_locked_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_locked_label.add_theme_font_size_override("font_size", 24)
+		# The pixel font (see MenuWindow.PIXEL_THEME), with a 1-pixel drop
+		# shadow so it reads over the house.
+		_locked_label.theme = MenuWindow.PIXEL_THEME
 		_locked_label.add_theme_color_override("font_color", Color(0.9, 0.3, 0.35))
-		_locked_label.add_theme_color_override("font_outline_color", Color.BLACK)
-		_locked_label.add_theme_constant_override("outline_size", 6)
+		_locked_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+		_locked_label.add_theme_constant_override("shadow_offset_x", 3)
+		_locked_label.add_theme_constant_override("shadow_offset_y", 3)
 		_locked_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_locked_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 		_locked_label.offset_top = -140.0

@@ -2,8 +2,8 @@ class_name CraftMenu
 extends MenuWindow
 ## The craft table's window: one button per ghost type's candle.
 ## Each click puts that candle in the player's toolbar; the window stays open so
-## they can take several (as many as the toolbar holds). Close with Esc or
-## Close. (The window itself - and freezing the player - is MenuWindow.)
+## they can take several (as many as the toolbar holds). Close with Esc (B
+## on a controller). (The window itself - and freezing the player - is MenuWindow.)
 
 var _table: CraftTable
 var _note: Label
@@ -11,8 +11,10 @@ var _note: Label
 
 func _build() -> void:
 	content.add_theme_constant_override("separation", 10)
-	content.add_child(_make_label("Craft Table", 28))
-	_note = _make_label("", 16)
+	content.add_child(_make_label("Craft Table", 27))
+	_note = _make_label("", 18)
+	# Long notes wrap to the width of the candle buttons.
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_note)
 
 	var grid := GridContainer.new()
@@ -25,10 +27,6 @@ func _build() -> void:
 			_on_candle_pressed.bind(type))
 		button.add_theme_color_override("font_color", CandleItem.color_for(type).lightened(0.35))
 		grid.add_child(button)
-
-	var cancel := _make_button("Close", Vector2(140, 36), 16, close)
-	cancel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	content.add_child(cancel)
 
 
 func open(table: CraftTable, player: Player) -> void:
