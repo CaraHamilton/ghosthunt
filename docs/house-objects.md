@@ -129,7 +129,8 @@ Custom Data) gets a beam of light down onto the floor below it
 
 - **Art:** `art/lights/window_beam.png`, the beam's frames side by side,
   all the same width. Its top lines up with the top of the window.
-- **Shimmer:** it loops the frames for ever, **0.4 s** each
-  (`frame_time`; `frame_count` is **2**), set on the WindowLight scene.
+- **Shimmer:** it loops the frames for ever, **0.3 s** each
+  (`frame_time`; `frame_count` is **4**), set on the WindowLight scene. The
+  4th frame repeats the 2nd, so the beam goes back and forth.
   Every window shows the same frame at the same time.
 - **Colour and brightness:** the scene's Color and Energy.
