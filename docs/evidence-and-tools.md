@@ -253,11 +253,13 @@ while a flask flies.
 
 ### Journal
 F opens the journal. Mark each kind of evidence **found** (✓) or **ruled
-out** (✗). It lists the ghost types that still fit.
+out** (✗). It lists the ghost types that still fit. F or Esc (X or B on a
+controller) closes it; there's no Close button.
 
 ### Candles (ghost jars)
 Taken from the **craft table** in the trailer, one candle per ghost type,
-and it never runs out. Each comes in a **ghost jar**: put the jar down on a
+and it never runs out. Esc (B on a controller) closes the craft table's
+window; there's no Close button. Each comes in a **ghost jar**: put the jar down on a
 floor tile in the house, then light its candle with the lighter to start
 the ritual (see [The goal](#the-goal)).
 - Until it's lit, E or right click picks it back up.

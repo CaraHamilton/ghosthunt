@@ -12,9 +12,9 @@ extends PointLight2D
 ## The beam's frames, side by side, all the same width.
 @export var sheet: Texture2D
 ## How many frames are in `sheet`.
-@export var frame_count := 2
+@export var frame_count := 4
 ## How long (seconds) each frame shows before the next.
-@export var frame_time := 0.4
+@export var frame_time := 0.3
 
 ## Each sheet's frames, made once and shared by every window, so the
 ## player's light (PlayerLight) only has to measure each frame once.

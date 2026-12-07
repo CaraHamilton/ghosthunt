@@ -11,7 +11,7 @@ var _question: Label
 
 func _build() -> void:
 	content.add_theme_constant_override("separation", 14)
-	_question = _make_label("", 24)
+	_question = _make_label("", 27)
 	content.add_child(_question)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER

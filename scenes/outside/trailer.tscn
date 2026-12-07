@@ -78,6 +78,5 @@ position = Vector2(136, 80)
 position = Vector2(152, 80)
 
 [node name="Candles" parent="Furniture" unique_id=113220838 instance=ExtResource("8_il0s1")]
-visible = false
 position = Vector2(72, 40)
 changed = true

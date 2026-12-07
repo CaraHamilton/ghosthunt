@@ -27,6 +27,8 @@ extends StaticBody2D
 ## A sheet can also hold animations: tag a run of frames (e.g. "lit") and set
 ## `animation` to that tag's name to loop it, with each frame shown for as
 ## long as its duration in Aseprite. The animation replaces the facing frame.
+##
+## Pixels that glow (a cigarette's lit tip, a screen) go in `glow_art`.
 
 enum Facing { DOWN, RIGHT, UP, LEFT }
 
@@ -43,6 +45,15 @@ const FALLBACK_TAGS := [
 @export var art: Texture2D:
 	set(value):
 		art = value
+		queue_redraw()
+## Pixels that glow, drawn over `art` at their full colour whatever the
+## darkness, but without lighting anything up around them (e.g. a
+## cigarette's lit tip). A copy of `art` - the same size and frames - with
+## only the glowing pixels drawn and everything else transparent. Its frame
+## changes with the art's. (Not for Switchables.)
+@export var glow_art: Texture2D:
+	set(value):
+		glow_art = value
 		queue_redraw()
 ## Which way the furniture faces (which frame of the sheet is shown, and
 ## which footprint is used).
@@ -113,6 +124,10 @@ var _art_image_of: Texture2D
 var _sheet_cache := {}
 var _sheet_path := ""
 var _sheet_time := 0
+## Where glow_art is drawn: a canvas item over the prop's own, unaffected by
+## the darkness and lights (made the first time it's needed).
+var _glow_item := RID()
+static var _unshaded: CanvasItemMaterial
 
 
 func _ready() -> void:
@@ -161,17 +176,19 @@ func tile_center_shift() -> Vector2:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED and center_on_tile:
 		queue_redraw()
+	elif what == NOTIFICATION_PREDELETE and _glow_item.is_valid():
+		RenderingServer.free_rid(_glow_item)
 
 
 func _draw() -> void:
 	# In the editor, draw it where center_on_tile will put it (in the game
 	# it has already moved there).
-	if Engine.is_editor_hint():
-		draw_set_transform(tile_center_shift())
+	var at := tile_center_shift() if Engine.is_editor_hint() else Vector2.ZERO
+	draw_set_transform(at)
 	var size := current_footprint()
 	var r := Rect2(-size.x / 2.0, -size.y, size.x, size.y)
 	if art:
-		_draw_art()
+		_draw_art(at)
 		# Show the footprint in the editor, to help line it up with the art.
 		if Engine.is_editor_hint():
 			draw_rect(r, Color(1, 1, 1, 0.4), false, 1.0)
@@ -241,11 +258,15 @@ func is_art_at(point: Vector2) -> bool:
 	return _art_image.get_pixelv(p).a > 0.1
 
 
-func _draw_art() -> void:
+## Draws the art's current frame. `at` is where the caller's
+## draw_set_transform has moved it to (glow_art is drawn there too).
+func _draw_art(at := Vector2.ZERO) -> void:
 	var frames := _frames_to_show()
 	if frames.is_empty():
 		# A single picture.
-		draw_texture(art, Vector2(-floorf(art.get_width() / 2.0), -art.get_height()))
+		var corner := Vector2(-floorf(art.get_width() / 2.0), -art.get_height())
+		draw_texture(art, corner)
+		_draw_glow(Rect2(corner + at, art.get_size()), Rect2(Vector2.ZERO, art.get_size()))
 		return
 
 	var f: Dictionary = frames[0]
@@ -266,6 +287,25 @@ func _draw_art() -> void:
 	# the frame sits on its canvas, if Aseprite trimmed it).
 	var pos: Vector2 = Vector2(-floorf(canvas.x / 2.0), -canvas.y) + f.offset
 	draw_texture_rect_region(art, Rect2(pos, region.size), region)
+	_draw_glow(Rect2(pos + at, region.size), region)
+
+
+## Draws glow_art's `region` at `rect` (relative to the prop), unshaded so the
+## darkness doesn't dim it. Clears it when there's no glow_art.
+func _draw_glow(rect: Rect2, region: Rect2) -> void:
+	if glow_art == null:
+		if _glow_item.is_valid():
+			RenderingServer.canvas_item_clear(_glow_item)
+		return
+	if not _glow_item.is_valid():
+		if _unshaded == null:
+			_unshaded = CanvasItemMaterial.new()
+			_unshaded.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_glow_item = RenderingServer.canvas_item_create()
+		RenderingServer.canvas_item_set_parent(_glow_item, get_canvas_item())
+		RenderingServer.canvas_item_set_material(_glow_item, _unshaded.get_rid())
+	RenderingServer.canvas_item_clear(_glow_item)
+	RenderingServer.canvas_item_add_texture_rect_region(_glow_item, rect, glow_art.get_rid(), region)
 
 
 ## The frames to draw: the `animation` tag's frames if it has one, else the

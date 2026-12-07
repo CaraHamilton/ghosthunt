@@ -9,6 +9,13 @@ extends CenterContainer
 ## keeps running (the ghost carries on - even hunting). Esc (B on a
 ## controller) closes it, and so
 ## does the player dying.
+##
+## Text is the pixel font, through PIXEL_THEME. It only scales in whole
+## steps, so font sizes must be multiples of 9 (its height): 18 = 2x, 27 = 3x
+## (the art's scale).
+
+## The theme every window's text uses: the pixel font at 27.
+const PIXEL_THEME := preload("res://art/fonts/pixel_text_theme.tres")
 
 ## The panel's column: subclasses add their labels and buttons here.
 var content: VBoxContainer
@@ -23,6 +30,7 @@ func _ready() -> void:
 	# the middle.
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = PIXEL_THEME
 	var panel := PanelContainer.new()
 	add_child(panel)
 	var style := StyleBoxFlat.new()

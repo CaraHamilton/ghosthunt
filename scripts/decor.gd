@@ -137,7 +137,7 @@ func _draw() -> void:
 	var art_at := _shift - Vector2(0, _lift + _center_lift)
 	if art:
 		draw_set_transform(art_at)
-		_draw_art()
+		_draw_art(art_at)
 		draw_set_transform(Vector2.ZERO)
 	else:
 		draw_rect(Rect2(art_at + Vector2(-size.x / 2.0, -size.y - 8), size + Vector2(0, 8)), color)
