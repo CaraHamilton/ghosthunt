@@ -1,5 +1,5 @@
 { "frames": {
-   "cig #smoke 0.aseprite": {
+   "cig 0.aseprite": {
     "frame": { "x": 0, "y": 0, "w": 16, "h": 16 },
     "rotated": false,
     "trimmed": false,
@@ -7,7 +7,7 @@
     "sourceSize": { "w": 16, "h": 16 },
     "duration": 200
    },
-   "cig #smoke 1.aseprite": {
+   "cig 1.aseprite": {
     "frame": { "x": 16, "y": 0, "w": 16, "h": 16 },
     "rotated": false,
     "trimmed": false,
@@ -15,7 +15,7 @@
     "sourceSize": { "w": 16, "h": 16 },
     "duration": 200
    },
-   "cig #smoke 2.aseprite": {
+   "cig 2.aseprite": {
     "frame": { "x": 32, "y": 0, "w": 16, "h": 16 },
     "rotated": false,
     "trimmed": false,
@@ -23,7 +23,7 @@
     "sourceSize": { "w": 16, "h": 16 },
     "duration": 200
    },
-   "cig #smoke 3.aseprite": {
+   "cig 3.aseprite": {
     "frame": { "x": 48, "y": 0, "w": 16, "h": 16 },
     "rotated": false,
     "trimmed": false,
@@ -31,7 +31,7 @@
     "sourceSize": { "w": 16, "h": 16 },
     "duration": 200
    },
-   "cig #smoke 4.aseprite": {
+   "cig 4.aseprite": {
     "frame": { "x": 64, "y": 0, "w": 16, "h": 16 },
     "rotated": false,
     "trimmed": false,
@@ -39,7 +39,7 @@
     "sourceSize": { "w": 16, "h": 16 },
     "duration": 200
    },
-   "cig #smoke 5.aseprite": {
+   "cig 5.aseprite": {
     "frame": { "x": 80, "y": 0, "w": 16, "h": 16 },
     "rotated": false,
     "trimmed": false,
@@ -50,7 +50,7 @@
  },
  "meta": {
   "app": "https://www.aseprite.org/",
-  "version": "1.3.18.6-arm64",
+  "version": "1.3.18.6-x64",
   "image": "cig.png",
   "format": "RGBA8888",
   "size": { "w": 96, "h": 16 },
