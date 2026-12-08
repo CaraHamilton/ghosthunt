@@ -268,7 +268,7 @@ position = Vector2(376, 272)
 position = Vector2(288, 192)
 
 [node name="PurpleFancyChair" parent="Furniture" unique_id=1346033172 instance=ExtResource("25_a8bwx")]
-position = Vector2(224, 304)
+position = Vector2(216, 336)
 facing = 1
 
 [node name="PurpleFancyChair3" parent="Furniture" unique_id=350467574 instance=ExtResource("25_a8bwx")]
@@ -397,7 +397,7 @@ position = Vector2(280, 336)
 facing = 3
 
 [node name="OakRockingChair" parent="Furniture" unique_id=649157236 instance=ExtResource("36_yy0c0")]
-position = Vector2(216, 336)
+position = Vector2(224, 304)
 
 [node name="PlateAndFork" parent="Furniture" unique_id=2082546513 instance=ExtResource("37_ak3kv")]
 position = Vector2(136, 160)
@@ -423,7 +423,7 @@ position = Vector2(120, 320)
 position = Vector2(312, 384)
 
 [node name="OakSideTable" parent="Furniture" unique_id=628299050 instance=ExtResource("33_1epbi")]
-position = Vector2(232, 320)
+position = Vector2(264, 336)
 
 [node name="Cig" parent="Furniture" unique_id=113220838 instance=ExtResource("39_11kvn")]
-position = Vector2(232, 320)
+position = Vector2(264, 328)

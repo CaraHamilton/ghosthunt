@@ -121,6 +121,7 @@ The game switches between the two automatically: it hides the mouse
 pointer on a controller, and hints show the right buttons. Controller
 buttons are in **Project Settings → Input Map**; see `scripts/controls.gd`.
 
+<<<<<<< Updated upstream
 **Doors:** the trailer's door, both sides of the house's front door, and
 the yard's door into the house have to be used: left-click it, or press E /
 Space (A on a controller) while standing next to it, within the same 8 px
@@ -133,6 +134,24 @@ the door (`scripts/door.gd`; ticked on `TrailerDoor` in
 door has no picture yet, so its box covers the doorway tile in the bottom
 wall. The yard's door to the trailer still works by walking onto it. During a hunt the front door is locked: using it
 from inside shows "The door won't open!".
+=======
+**Doors:** going *into* a building, the player uses the door: the
+trailer's door (to leave the trailer) and the yard's door into the house
+have to be left-clicked, or E / Space (A on a controller) pressed while
+standing next to it, within the same 8 px reach as house objects
+(`Player.USE_REACH`). That's **Click To Open** on the door
+(`scripts/door.gd`; ticked on `TrailerDoor` in
+`scenes/outside/trailer.tscn` and `FrontDoor` in
+`scenes/outside/yard.tscn`). With it ticked, the door's **Size** box is the
+part you click, so it should cover the door's picture (in the yard it
+covers the door and its steps).
+
+Leaving the house is a walk-on trigger: walking into the front doorway
+takes the player to the yard (`HouseFrontDoor` in `scenes/main.tscn`).
+The yard's door to the trailer is also walk-on for now (there's no trailer
+building yet). During a hunt the house's front door is locked: an invisible
+wall stops the player at the doorway.
+>>>>>>> Stashed changes
 
 ## Tools
 

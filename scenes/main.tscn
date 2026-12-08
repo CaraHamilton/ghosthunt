@@ -44,10 +44,9 @@ play_background_ambience = false
 [node name="House" parent="." unique_id=845306811 instance=ExtResource("2_tefeu")]
 
 [node name="HouseFrontDoor" parent="." unique_id=685979573 instance=ExtResource("12_door")]
-position = Vector2(248, 392)
-size = Vector2(16, 16)
-click_to_open = true
-exit_offset = Vector2(0, -14)
+position = Vector2(248, 390)
+size = Vector2(16, 2)
+exit_offset = Vector2(0, -12)
 
 [node name="Yard" parent="." unique_id=1039390062 instance=ExtResource("11_yard")]
 position = Vector2(1200, 0)
