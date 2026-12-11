@@ -75,9 +75,11 @@ leaves is in [evidence-and-tools.md](evidence-and-tools.md#emf-reader).
 ### Sounds
 - **Change sounds:** each tag has a default change sound, e.g.
   `objects/switch_on`.
-- **Loop sound:** plays while it's in its other look. Sinks and tubs loop
-  `objects/running_water` by default.
-- **Overrides:** set per object under **Sound** in the Inspector. Sinks and
+- **Loop sound:** plays while it's in its other look. Sinks loop
+  `objects/running_water` by default; the tub (`scenes/furniture/oak_tub.tscn`)
+  has its own, `objects/tub_water.wav` (a gentle 5 s creek loop).
+- **Overrides:** set per object under **Sound** in the Inspector. The book
+  stack knocks over with `objects/book_stack_knock.wav` (a cardboard thud). Sinks and
   the tub play the loop at −6 dB and the clicks at −6 dB.
 - Every sound name is listed in [`audio/sfx/README.md`](../audio/sfx/README.md).
 
@@ -141,3 +143,12 @@ Custom Data) gets a beam of light down onto the floor below it
   4th frame repeats the 2nd, so the beam goes back and forth.
   Every window shows the same frame at the same time.
 - **Colour and brightness:** the scene's Color and Energy.
+
+**Side-wall windows** aren't lit automatically. Place a beam by hand: drag
+`scenes/window_light_side.tscn` onto the map's WallDecor node and move it
+until its floor shape is where you want it (it shimmers in the editor). Its
+art, `art/lights/window_beam_side.png`, has 2 frames side by side (Frame Count
+**2** on that scene), looped like the window beam's (0.3 s each, inherited):
+a beam with no window at the top, leaning as if from a window on the **right** wall. Set its **Scale** x
+to **−1** for a window on the left wall. It inherits `window_light.tscn`, so
+it shares its colour, brightness and frame time.

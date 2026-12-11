@@ -3,11 +3,11 @@
 [ext_resource type="Script" uid="uid://blrguj7j8engo" path="res://scripts/outside.gd" id="1_outside"]
 [ext_resource type="PackedScene" path="res://scenes/door.tscn" id="2_door"]
 [ext_resource type="TileSet" uid="uid://dr5xiro5gjg8w" path="res://trailer_tileset.tres" id="4_6xclq"]
+[ext_resource type="PackedScene" uid="uid://djx8fonxti18k" path="res://scenes/house_decor/candle.tscn" id="4_il0s1"]
 [ext_resource type="PackedScene" uid="uid://kyfdy07yab5p" path="res://scenes/furniture/craft_table.tscn" id="4_k8nvu"]
 [ext_resource type="PackedScene" uid="uid://duc1c52xh0c4" path="res://scenes/furniture/oak_cabinent.tscn" id="5_6xclq"]
 [ext_resource type="PackedScene" uid="uid://cgp68palhqmm2" path="res://scenes/furniture/rv/car_seat.tscn" id="6_bpsbo"]
 [ext_resource type="PackedScene" uid="uid://ce4q0ssre4f0a" path="res://scenes/furniture/rv/dashboard.tscn" id="7_2u6u6"]
-[ext_resource type="PackedScene" uid="uid://4f38glxvdqks" path="res://scenes/house_decor/candles.tscn" id="8_il0s1"]
 
 [node name="Trailer" type="Node2D" unique_id=421399813]
 z_index = -10
@@ -52,6 +52,10 @@ exit_offset = Vector2(0, 26)
 z_index = 10
 y_sort_enabled = true
 
+[node name="Candle" parent="Furniture" unique_id=113220838 instance=ExtResource("4_il0s1")]
+position = Vector2(72, 40)
+changed = true
+
 [node name="CraftTable" parent="Furniture" unique_id=1572617577 instance=ExtResource("4_k8nvu")]
 position = Vector2(24, 48)
 surface = false
@@ -76,7 +80,3 @@ position = Vector2(136, 80)
 
 [node name="Dashboard" parent="Furniture" unique_id=946293383 instance=ExtResource("7_2u6u6")]
 position = Vector2(152, 80)
-
-[node name="Candles" parent="Furniture" unique_id=113220838 instance=ExtResource("8_il0s1")]
-position = Vector2(72, 40)
-changed = true

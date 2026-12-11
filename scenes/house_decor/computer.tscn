@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://cvn6kjfa2sg7k"]
+
+[ext_resource type="Script" uid="uid://da02esggvwy6f" path="res://scripts/decor.gd" id="1_7p1j0"]
+[ext_resource type="Texture2D" uid="uid://d027v8a73ciek" path="res://art/house_decor/computer.png" id="2_7p1j0"]
+
+[node name="Computer" type="StaticBody2D" unique_id=1441249990]
+script = ExtResource("1_7p1j0")
+art = ExtResource("2_7p1j0")
+footprint = Vector2(16, 16)

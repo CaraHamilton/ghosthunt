@@ -34,9 +34,11 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 | File | When |
 |---|---|
 | `objects/switch_on` / `objects/switch_off` | `_on` things: sinks, tubs |
-| `objects/knock_over` / `objects/set_right` | `_knocked` things: book stacks |
+| `objects/knock_over` / `objects/set_right` | `_knocked` things: the table plant |
+| `objects/book_stack_knock.wav` | The book stack being knocked over - set as Change Sound on `book_stack.tscn`, not found by name |
 | `objects/break` | `_broken` things: jars, the vanity |
-| `objects/running_water` | Loops while a sink or tub is on (`_on` things) |
+| `objects/running_water` | Loops while a sink is on (`_on` things) |
+| `objects/tub_water.wav` | Loops while the tub is on - set as Loop Sound on `oak_tub.tscn`, not found by name (Loop Mode is Forward in its Import tab) |
 | `objects/start_playing` | `_played` things: the rocking chair |
 | `objects/light_fire` / `objects/put_out_fire` | `_lit` things: fireplaces, candles |
 
@@ -55,3 +57,13 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 | `ritual/capture` | The calmed ghost is sealed in the ghost jar: the lid goes on (in the world, at the jar) |
 | `ritual/fail` | The wrong candle: the ghost turns on you (in the world, at the ghost) |
 | `ritual/fizzle` | The ritual sputters out (not in the ghost's favourite room, or outside - e.g. the trailer) |
+
+## Where the sounds came from
+Keep track of downloaded sounds here, for their licences.
+
+| File | Source |
+|---|---|
+| `objects/break` | Mechanical Wave – Glass, `GLASBrk_Glass Break Hit_04_MWSFX_GL.wav` (Sonniss GDC 2024 Game Audio Bundle, part 2; see its licence PDF). Lead-in trimmed (starts 0.09 s in), 48 kHz 16-bit, levelled |
+| `objects/tub_water` | Bolt – Immersive Creek, `WATRFlow_Babbling Brook, Snow Melt, Calm, Constant, Bubbling_BOLT_Immersive Creek_RODE NTSF1 XY.wav` (Sonniss GDC 2024 bundle). 0:03–0:08, crossfaded into a seamless loop, 48 kHz 16-bit, levelled |
+| `objects/knock_over` | Eiravaein Works – Flask, `OBJCont_Flask,gourd,oblong,medium,plasticsiliconecork,liquid,replace,alt6_EWKR.wav` (Sonniss GDC 2024 bundle). Trimmed to 0.13–0.70 s (the silence before and after cut, short fade out), 48 kHz 16-bit, levelled |
+| `objects/book_stack_knock` | Mechanical Wave – Cardboard and Paper, `OBJPack_Big Cardboard Box Impact_ 02_MWSFX_CDAP.wav` (Sonniss GDC 2024 bundle, part 2). 48 kHz 16-bit, levelled |
