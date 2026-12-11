@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://co3xg3lcscgbo" path="res://scenes/window_light.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://art/lights/window_beam_side.png" id="2_side"]
+
+[node name="WindowLightSide" instance=ExtResource("1_base")]
+sheet = ExtResource("2_side")
+frame_count = 2

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b4p8p4wouf44r" path="res://scripts/interactables/switchable.gd" id="1_switchable"]
 [ext_resource type="Texture2D" uid="uid://bofa5y0rjdwlh" path="res://art/house_decor/book_stack.png" id="2_books"]
 [ext_resource type="Texture2D" uid="uid://53cxalegjciv" path="res://art/uv_residue/handprint_default.png" id="3_eoocg"]
+[ext_resource type="AudioStream" path="res://audio/sfx/objects/book_stack_knock.wav" id="4_knock"]
 
 [node name="BookStack" type="StaticBody2D" unique_id=113220838]
 script = ExtResource("1_switchable")
@@ -11,3 +12,4 @@ residue_position = Vector2(0, -10)
 residue_art = ExtResource("3_eoocg")
 footprint = Vector2(16, 14)
 player_can_use = true
+change_sound = ExtResource("4_knock")
