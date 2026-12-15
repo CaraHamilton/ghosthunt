@@ -40,7 +40,8 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 | `objects/running_water` | Loops while a sink is on (`_on` things) |
 | `objects/tub_water.wav` | Loops while the tub is on - set as Loop Sound on `oak_tub.tscn`, not found by name (Loop Mode is Forward in its Import tab) |
 | `objects/start_playing` | `_played` things: the rocking chair |
-| `objects/light_fire` / `objects/put_out_fire` | `_lit` things: fireplaces, candles |
+| `objects/rocking_creak` | Loops while a rocking chair rocks (`_played` things) - the loop player starts it over when it ends, so no Loop Mode needed |
+| `objects/light_fire` / `objects/put_out_fire` | `_lit` things: fireplaces, candles (lighting also plays for the ghost jar's candle in the ritual) |
 
 ## Ghost
 | File | When |
@@ -66,4 +67,6 @@ Keep track of downloaded sounds here, for their licences.
 | `objects/break` | Mechanical Wave – Glass, `GLASBrk_Glass Break Hit_04_MWSFX_GL.wav` (Sonniss GDC 2024 Game Audio Bundle, part 2; see its licence PDF). Lead-in trimmed (starts 0.09 s in), 48 kHz 16-bit, levelled |
 | `objects/tub_water` | Bolt – Immersive Creek, `WATRFlow_Babbling Brook, Snow Melt, Calm, Constant, Bubbling_BOLT_Immersive Creek_RODE NTSF1 XY.wav` (Sonniss GDC 2024 bundle). 0:03–0:08, crossfaded into a seamless loop, 48 kHz 16-bit, levelled |
 | `objects/knock_over` | Eiravaein Works – Flask, `OBJCont_Flask,gourd,oblong,medium,plasticsiliconecork,liquid,replace,alt6_EWKR.wav` (Sonniss GDC 2024 bundle). Trimmed to 0.13–0.70 s (the silence before and after cut, short fade out), 48 kHz 16-bit, levelled |
-| `objects/book_stack_knock` | Mechanical Wave – Cardboard and Paper, `OBJPack_Big Cardboard Box Impact_ 02_MWSFX_CDAP.wav` (Sonniss GDC 2024 bundle, part 2). 48 kHz 16-bit, levelled |
+| `objects/book_stack_knock` | Freesound #641759, "Book drop carpet.wav" by eZZin (CC0, no credit needed): https://freesound.org/people/ezzin/sounds/641759/. The fourth drop only, 7.905–8.35 s, mono 16-bit 44.1 kHz, levelled to -2 dB peak, short fade out |
+| `objects/rocking_creak` | Freesound #119097, "Rocking chair; creaky_1-2.aif" by domrodrig (CC0, no credit needed): https://freesound.org/people/domrodrig/sounds/119097/. Stereo 24-bit AIFF mixed to mono 16-bit 48 kHz, quiet hiss between creaks gated down, levelled to -3 dB peak, 5 ms fades at the ends |
+| `objects/light_fire` | Freesound #417766, "Light and Heavy Woosh" by JonasTisell (CC0, no credit needed): https://freesound.org/people/jonastisell/sounds/417766/. The second (heavy) woosh only, 1.745–2.09 s, mixed to mono 16-bit 48 kHz, levelled to -6 dB peak, short fades |

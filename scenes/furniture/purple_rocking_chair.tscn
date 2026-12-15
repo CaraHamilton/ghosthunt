@@ -6,6 +6,7 @@
 
 [node name="PurpleRockingChair" type="StaticBody2D" unique_id=880106828]
 script = ExtResource("1_switchable")
+kind = 1
 art = ExtResource("2_art")
 facing = 1
 residue_position = Vector2(0, -14)

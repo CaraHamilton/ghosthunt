@@ -36,7 +36,7 @@ func on_dropped(node: Node2D) -> void:
 
 
 ## F (or left click) within reach of a fireplace or candle (a Switchable with
-## a "_lit" tag - see Switchable.in_lighter_reach) lights it, with her
+## Kind Lit - see Switchable.in_lighter_reach) lights it, with her
 ## lighting motion (see Player.light_motion). Lit ones are skipped: the
 ## lighter doesn't put fires out (E or a click does - see Switchable).
 ## Within reach of an unlit jar, asks to light its candle (Yes starts the

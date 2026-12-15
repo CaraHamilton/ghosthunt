@@ -6,6 +6,7 @@
 
 [node name="EmptyJar" type="StaticBody2D" unique_id=113220838]
 script = ExtResource("1_yvecf")
+kind = 3
 art = ExtResource("2_yvecf")
 residue_position = Vector2(0, -10)
 residue_art = ExtResource("3_lwf77")
