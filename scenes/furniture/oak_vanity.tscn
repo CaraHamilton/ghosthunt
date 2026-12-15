@@ -6,6 +6,7 @@
 
 [node name="OakVanity" type="StaticBody2D" unique_id=721037489]
 script = ExtResource("1_switchable")
+kind = 3
 art = ExtResource("2_art")
 residue_position = Vector2(0, -26)
 residue_art = ExtResource("3_residue")

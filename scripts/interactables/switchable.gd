@@ -3,35 +3,36 @@ class_name Switchable
 extends GhostInteractable
 ## Furniture or decor with two looks the ghost and the player can switch
 ## between: a sink turned on, a stack of books knocked over... Every
-## interactable like this uses this script; its art's tags decide the rules.
+## interactable like this uses this script. Its `kind` decides the rules:
+##   On/Off: the ghost and the player can both switch it either way (a sink,
+##       a lamp).
+##   Played: an animation, like a rocking chair rocking. The ghost or the
+##       player sets it going and it plays for `play_time` seconds, then
+##       stops by itself. Same rules as On/Off (the ghost does it at any
+##       sanity, EMF 1-2).
+##   Knocked: the ghost can only knock it over. The player can knock it over
+##       and set it right again (E).
+##   Broken: a breakable, like a jar. Only the ghost can break it (once
+##       sanity is below 70% - see Ghost.break_sanity_threshold), and nobody
+##       can fix it. The player can't use it at all. Breaking it always makes
+##       the ghost appear for 2-3 seconds, and gives off EMF 4 (or 5 for
+##       ghost types that show EMF 5).
+##   Lit: a fire. Only the player can light it, with the lighter (F)
+##       standing next to it. Once lit, she puts it out like using anything
+##       else (E or a click), whatever she holds - the lighter doesn't put it
+##       out. The ghost leaves it alone.
 ## It can stand on the floor (solid: it blocks the player like furniture) or,
-## for small things, up on a table, counter or shelf.
+## for small things, up on a table, counter or shelf. For still-life decor
+## nobody uses (a plate), use Decor instead.
 ##
 ## Give it `art` like furniture (see Prop): a sheet with "down", "right"...
-## frames for its normal look, plus a tag for its other look that also says
-## what the ghost can do:
-##   "<facing>_knocked" (e.g. "down_knocked"): the ghost can only knock it
-##       over. The player can knock it over and set it right again (E).
-##   "<facing>_on" (e.g. "down_on"): the ghost and the player can both
-##       switch it either way.
-##   "<facing>_played" (e.g. "right_played"): an animation, like a rocking
-##       chair rocking. The ghost or the player sets it going and it plays
-##       for `play_time` seconds, then stops by itself. Same rules as "_on"
-##       (the ghost does it at any sanity, EMF 1-2).
-##   "<facing>_lit" (e.g. "down_lit"): a fire. Only the player can light it,
-##       with the lighter (F) standing next to it. Once lit, she puts it out
-##       like using anything else (E or a click), whatever she holds - the
-##       lighter doesn't put it out. The ghost leaves it alone.
-##   "<facing>_broken" (e.g. "down_broken"): a breakable, like a jar. Only
-##       the ghost can break it (once sanity is below 70% - see
-##       Ghost.break_sanity_threshold), and nobody can fix it. The player can't use it at all.
-##       Breaking it always makes the ghost appear for 2-3 seconds, and
-##       gives off EMF 4 (or 5 for ghost types that show EMF 5).
-## A tag with several frames loops as an animation. A facing with no tag of
-## its own uses the one for the frame it shows (a "left" one showing "right"
-## uses "right_knocked").
-## With none of these tags (or just a plain picture) nobody can use it - for
-## still-life decor like a plate, use Decor instead.
+## frames for its normal look, and - optionally - its other look tagged
+## "<facing>" + the kind's ending: "_on", "_played", "_knocked", "_broken" or
+## "_lit" (e.g. "down_on", "right_played"). The art only decides how it
+## looks: with no such tag it shows its normal look either way (a lamp whose
+## light and glow do the showing). A tag with several frames loops as an
+## animation. A facing with no tag of its own uses the one for the frame it
+## shows (a "left" one showing "right" uses "right_knocked").
 ## `show_while_changed` (e.g. a fire's light) is only shown in the other look.
 ##
 ## Placing it: with `snap_to_tile` on (small decor), just drop it on a tile,
@@ -49,6 +50,25 @@ extends GhostInteractable
 ## footprint, and `raise` lifts the art if it needs to sit on something.
 ## Raised, it doesn't block anything (what's under it does).
 
+## What sort of thing it is, which decides who can use it and how (see the
+## top of this script).
+enum Kind { ON_OFF, PLAYED, KNOCKED, BROKEN, LIT }
+## The end of the art tag for each kind's other look (e.g. "down" + "_on").
+const KIND_TAG := {
+	Kind.ON_OFF: "_on",
+	Kind.PLAYED: "_played",
+	Kind.KNOCKED: "_knocked",
+	Kind.BROKEN: "_broken",
+	Kind.LIT: "_lit",
+}
+
+## What it is: On Off (sinks, tub, lamp), Played (rocking chairs), Knocked
+## (book stack, table plant), Broken (jar, vanity) or Lit (fireplace,
+## candles). Decides who can use it and how - see the top of this script.
+@export var kind := Kind.ON_OFF:
+	set(value):
+		kind = value
+		_update_art()
 ## True while it shows its other look (knocked over, switched on...).
 @export var changed := false:
 	set(value):
@@ -83,15 +103,38 @@ extends GhostInteractable
 	set(value):
 		show_while_changed = value
 		_update_art()
-## For a "_played" animation: how long (seconds) it plays each time.
+## Pixels that glow only while `changed` (a lamp's bulb when it's on): a copy
+## of `art` laid out the same way, with only the glowing pixels. They show
+## at full colour however dark it is, like a Prop's Glow Art, but light
+## nothing up around them (use show_while_changed for a light).
+@export var glow_art: Texture2D:
+	set(value):
+		glow_art = value
+		_update_art()
+## For an On Off thing: tick to let the ghost only switch it off, never on
+## (a lamp - the ghost likes the dark). While it's off the ghost leaves it
+## alone and doesn't head over to it.
+@export var ghost_only_switches_off := false
+## While it's on, a hunting ghost within flicker_range makes
+## show_while_changed (its light) and glow_art flicker on and off, then it
+## goes out (switches off) after flicker_time.
+@export var flicker_in_hunts := false
+## How long (s) it flickers, with the hunting ghost staying close, before it
+## goes out. If the ghost moves away first, it goes steady again (and
+## starts from the full time next time).
+@export var flicker_time := 1.5
+## How close (px) a hunting ghost has to be to set off the flicker: 80 = 5
+## tiles, measured to the light (or the object, if it has none).
+@export var flicker_range := 80.0
+## Played kind: how long (seconds) it plays each time.
 @export var play_time := 5.0
 @export_group("Sound")
 ## Plays when it changes to its other look: switched on, knocked over, broken,
-## set going, lit. Empty uses the default sound for its tag (see
+## set going, lit. Empty uses the default sound for its kind (see
 ## DEFAULT_SOUNDS), so every sink shares one sound unless it has its own.
 @export var change_sound: AudioStream
 ## Plays when it changes back: switched off, set right, put out. Empty uses
-## the default for its tag.
+## the default for its kind.
 @export var change_back_sound: AudioStream
 ## Loops the whole time it shows its other look - water running, a fire
 ## crackling, a chair creaking while it rocks. None if empty.
@@ -100,6 +143,10 @@ extends GhostInteractable
 @export var sound_volume_db := 0.0
 ## How loud the loop is.
 @export var loop_volume_db := -6.0
+## Untick for things that are silent while on (a lamp): with Loop Sound empty
+## it then plays no loop, instead of its kind's default (running water for
+## On Off things).
+@export var use_default_loop := true
 @export_group("UV Residue")
 ## Where the centre of the UV residue goes, relative to the origin (before
 ## `raise`): on the top of the object in the art (a sink's counter, the top
@@ -149,7 +196,8 @@ extends GhostInteractable
 		raise = value
 		_update_art()
 
-## The sounds used when change_sound / change_back_sound are empty, by tag:
+## The sounds used when change_sound / change_back_sound are empty, by kind
+## (its tag ending):
 ## [changing to the other look, changing back]. Names of files in
 ## res://audio/sfx/ (see Sfx). "" = no sound.
 const DEFAULT_SOUNDS := {
@@ -159,10 +207,12 @@ const DEFAULT_SOUNDS := {
 	"_played": ["objects/start_playing", ""],
 	"_lit": ["objects/light_fire", "objects/put_out_fire"],
 }
-## The loop used when loop_sound is empty, by tag: plays the whole time it
-## shows its other look (e.g. water running from a sink or tub that's on).
+## The loop used when loop_sound is empty, by kind (its tag ending): plays
+## the whole time it shows its other look (e.g. water running from a sink or
+## tub that's on, a rocking chair creaking while it rocks).
 const DEFAULT_LOOP_SOUNDS := {
 	"_on": "objects/running_water",
+	"_played": "objects/rocking_creak",
 }
 
 ## Draws `art` (a Prop just for its drawing). Not saved in the scene.
@@ -184,6 +234,17 @@ var _loop_player: AudioStreamPlayer2D
 ## Snapped (on the floor or a table): how much higher the art is drawn,
 ## to put its base in the middle of the tile.
 var _center_lift := 0.0
+## flicker_in_hunts: true while flickering, whether the light is showing
+## right now, and seconds until it next blinks.
+var _flickering := false
+var _flicker_lit := true
+var _flicker_wait := 0.0
+## Seconds of flickering left before it goes out.
+var _flicker_left := 0.0
+## How long (s) the light stays in each blink of the flicker, at random.
+const FLICKER_STEP := Vector2(0.04, 0.18)
+## Chance each blink of the flicker is dark.
+const FLICKER_DARK_CHANCE := 0.5
 ## Snapped decor: the tile it sits on as drawn (up on the table's top if it's
 ## on one). Clicking anywhere on it uses the decor, not just its art.
 var _tile_click_rect := Rect2()
@@ -248,29 +309,28 @@ func current_footprint() -> Vector2:
 	return footprint
 
 
-## The tag for the other look ("down_knocked", "down_on", "down_lit"), or
-## "" if the sheet has none of them.
+## The end of the art tag for its kind's other look ("_on", "_lit"...).
+func kind_tag() -> String:
+	return KIND_TAG[kind]
+
+
+## The art tag for its other look ("down_knocked", "down_on", "down_lit"), or
+## "" if the sheet has none - then it shows its normal look either way.
 func change_tag() -> String:
 	if _art_node == null:
 		return ""
-	var base := _art_node.facing_tag()
-	for kind: String in ["_knocked", "_on", "_lit", "_broken", "_played"]:
-		if _art_node.has_tag(base + kind):
-			return base + kind
-	return ""
+	var tag := _art_node.facing_tag() + kind_tag()
+	return tag if _art_node.has_tag(tag) else ""
 
 
-## True if the ghost can only change it one way (a "_knocked" or "_broken"
-## tag).
+## True if the ghost can only change it one way (Knocked or Broken).
 func is_one_way() -> bool:
-	var tag := change_tag()
-	return tag.ends_with("_knocked") or tag.ends_with("_broken")
+	return kind == Kind.KNOCKED or kind == Kind.BROKEN
 
 
-## True for a breakable (a "_broken" tag): once the ghost breaks it, it stays
-## broken.
+## True for a breakable (Broken): once the ghost breaks it, it stays broken.
 func is_breakable() -> bool:
-	return change_tag().ends_with("_broken")
+	return kind == Kind.BROKEN
 
 
 ## True if the player can switch it with a click or E: not breakables (only
@@ -279,20 +339,21 @@ func is_breakable() -> bool:
 func player_can_switch() -> bool:
 	if is_lit_type():
 		return changed
-	return change_tag() != "" and not is_breakable()
+	return not is_breakable()
 
 
-## True for a fire (a "_lit" tag): only the player's lighter lights it.
+## True for a fire (Lit): only the player's lighter lights it.
 func is_lit_type() -> bool:
-	return change_tag().ends_with("_lit")
+	return kind == Kind.LIT
 
 
-## The ghost never touches fires, or anything with no other look (nothing to
-## switch to - still-life decor should use Decor). (When it
-## may knock things over or break them - sanity, the break cooldown - is the
-## ghost's call: see Ghost.may_use.)
+## The ghost never touches fires. (When it may knock things over or break
+## them - sanity, the break cooldown - is the ghost's call: see
+## Ghost.may_use.) With ghost_only_switches_off, only while it's on.
 func ghost_can_use(_ghost: Ghost) -> bool:
-	return change_tag() != "" and not is_lit_type()
+	if ghost_only_switches_off and not changed:
+		return false
+	return not is_lit_type()
 
 
 ## True if `player` can light it with the lighter: within Player.USE_REACH
@@ -387,9 +448,9 @@ func _on_player_interact(_player: Player) -> void:
 	_play_change_sound()
 
 
-## True for an animation that plays for a while (a "_played" tag).
+## True for an animation that plays for a while (Played).
 func is_played_type() -> bool:
-	return change_tag().ends_with("_played")
+	return kind == Kind.PLAYED
 
 
 ## Plays its "_played" animation for `play_time` seconds (from the start
@@ -406,6 +467,57 @@ func _physics_process(delta: float) -> void:
 	_play_time_left -= delta
 	if _play_time_left <= 0.0:
 		changed = false
+
+
+## flicker_in_hunts: while it's on and a hunting ghost is within
+## flicker_range, blinks its light and glow on and off at random, then
+## after flicker_time switches off (with its switch-off sound). That isn't
+## the ghost touching it (not ghost_interact), so it leaves no EMF and no UV
+## residue. Puts them
+## back steady if the ghost leaves or the hunt ends first.
+func _process(delta: float) -> void:
+	if not flicker_in_hunts or Engine.is_editor_hint():
+		return
+	var should := changed and _hunting_ghost_near()
+	if not should:
+		if _flickering:
+			_flickering = false
+			_show_lit(true)
+		return
+	if not _flickering:
+		_flickering = true
+		_flicker_left = flicker_time
+	_flicker_left -= delta
+	if _flicker_left <= 0.0:
+		_flickering = false
+		changed = false  # goes out (and puts the light and glow away)
+		_play_change_sound()
+		return
+	_flicker_wait -= delta
+	if _flicker_wait > 0.0:
+		return
+	_flicker_wait = randf_range(FLICKER_STEP.x, FLICKER_STEP.y)
+	_flicker_lit = randf() >= FLICKER_DARK_CHANCE
+	_show_lit(_flicker_lit)
+
+
+## True if the ghost is hunting within flicker_range of the light (or of
+## this object, if it has no light).
+func _hunting_ghost_near() -> bool:
+	var ghost: Ghost = Game.current.ghost if Game.current else null
+	if ghost == null or not is_instance_valid(ghost) or not ghost.is_hunting:
+		return false
+	var from := show_while_changed.global_position if is_instance_valid(show_while_changed) \
+			else global_position
+	return ghost.global_position.distance_to(from) <= flicker_range
+
+
+## Shows (or, mid-flicker, hides) its light and glow while it's on.
+func _show_lit(lit: bool) -> void:
+	if is_instance_valid(show_while_changed):
+		show_while_changed.visible = changed and lit
+	if _art_node:
+		_art_node.glow_art = glow_art if changed and lit else null
 
 
 func describe_last_interaction() -> String:
@@ -443,6 +555,7 @@ func _update_art() -> void:
 	_art_node.z_index = 1 if Engine.is_editor_hint() and _lift > 0.0 else 0
 	var tag := change_tag()
 	_art_node.animation = tag if changed and tag != "" else ""
+	_art_node.glow_art = glow_art if changed else null
 	if is_instance_valid(show_while_changed):
 		show_while_changed.visible = changed
 
@@ -514,26 +627,23 @@ func _draw_residue_preview() -> void:
 
 # --- Sound ----------------------------------------------------------------------
 
-## Plays change_sound (or change_back_sound) where it stands - or its tag's
+## Plays change_sound (or change_back_sound) where it stands - or its kind's
 ## default if that's empty. Call right after `changed` flips.
 func _play_change_sound() -> void:
 	var sound: Variant = change_sound if changed else change_back_sound
 	if sound == null:
-		var tag := change_tag()
-		for kind: String in DEFAULT_SOUNDS:
-			if tag.ends_with(kind):
-				sound = DEFAULT_SOUNDS[kind][0 if changed else 1]
+		sound = DEFAULT_SOUNDS[kind_tag()][0 if changed else 1]
 	Sfx.play(sound, global_position, sound_volume_db)
 
 
-## The loop to play while changed: loop_sound, or its tag's default.
+## The loop to play while changed: loop_sound, or its kind's default.
 func _loop_stream() -> AudioStream:
 	if loop_sound:
 		return loop_sound
-	var tag := change_tag()
-	for kind: String in DEFAULT_LOOP_SOUNDS:
-		if tag.ends_with(kind):
-			return Sfx.get_stream(DEFAULT_LOOP_SOUNDS[kind])
+	if not use_default_loop:
+		return null
+	if DEFAULT_LOOP_SOUNDS.has(kind_tag()):
+		return Sfx.get_stream(DEFAULT_LOOP_SOUNDS[kind_tag()])
 	return null
 
 

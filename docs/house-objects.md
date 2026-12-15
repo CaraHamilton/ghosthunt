@@ -19,7 +19,9 @@ tag in the Aseprite sheet to loop those frames, each for its Aseprite
 duration (the cigarette loops `smoke`, frames 1–5 at 0.2 s). **Glow Art** is
 a copy of the sheet with only the pixels that glow (the cigarette's lit tip,
 `art/house_decor/cig_glow.png`): they show at full colour however dark it
-is, but light nothing up around them. Not for switchables.
+is, but light nothing up around them. Switchables have their own **Glow
+Art**, shown only while switched on (the standing lamp's bulb,
+`art/furniture/oak/standing_lamp_glow.png`).
 
 ## Layers (house, yard and trailer)
 
@@ -47,39 +49,49 @@ it doesn't need Allow Placing, which is only for tools. The yard
 
 ## Switchables
 
-A switchable's **art tags** (from Aseprite) decide what it is and who can
-use it. The tag is named after the facing, e.g. `down_on`.
+A switchable's **Kind** (set in the Inspector, at the top of
+`scripts/interactables/switchable.gd`'s settings) decides what it is and who
+can use it. Its art only decides how it looks: the other look is the Aseprite
+tag named after the facing plus the kind's ending (e.g. `down_on`,
+`right_played`). Without that tag it keeps its normal look either way, which
+is fine when its light or Glow Art does the showing (the standing lamp is a
+plain PNG with no JSON).
 
-| Tag | Example | Ghost | Player (E / click) | Sanity needed (ghost) |
+| Kind (tag ending) | Example | Ghost | Player (E / click) | Sanity needed (ghost) |
 |---|---|---|---|---|
-| `_on` | Sinks, tub | Switches it either way | Either way | Any |
-| `_played` | Rocking chairs | Sets it going (plays `play_time` s, default 5) | Same | Any |
-| `_knocked` | Book stack, table plant | Knocks it over (one way) | Knocks over and sets right | Below 85% |
-| `_broken` | Jar, vanity | Breaks it, then **appears** | Can't use it | Below 70% |
-| `_lit` | Fireplace, candles | Leaves it alone | Lights it with the lighter (F) only; puts it out with E or a click (holding anything), not the lighter | — |
+| On Off (`_on`) | Sinks, tub, standing lamp | Switches it either way | Either way | Any |
+| Played (`_played`) | Rocking chairs | Sets it going (plays `play_time` s, default 5) | Same | Any |
+| Knocked (`_knocked`) | Book stack, table plant | Knocks it over (one way) | Knocks over and sets right | Below 85% |
+| Broken (`_broken`) | Jar, vanity | Breaks it, then **appears** | Can't use it | Below 70% |
+| Lit (`_lit`) | Fireplace, candles | Leaves it alone | Lights it with the lighter (F) only; puts it out with E or a click (holding anything), not the lighter | — |
 
 Current objects:
 
-| Object | Tag | Player can use |
+| Object | Kind | Player can use |
 |---|---|---|
-| Green bath sink, oak kitchen sink, oak tub | `_on` | ✓ |
-| Oak / purple rocking chair | `_played` | ✓ |
-| Book stack, table plant | `_knocked` | ✓ |
-| Empty jar, oak vanity | `_broken` | — |
-| Gray fireplace, candles | `_lit` | ✓ (lights with the lighter; puts out by hand) |
+| Green bath sink, oak kitchen sink, oak tub | On Off | ✓ |
+| Standing lamp (starts off; its light, `LampLight`, and its Glow Art show only while on; the ghost only switches it off, and it flickers then goes out near a hunting ghost - see [ghosts.md](ghosts.md#during-a-hunt)) | On Off | ✓ |
+| Oak / purple rocking chair | Played | ✓ |
+| Book stack, table plant | Knocked | ✓ |
+| Empty jar, oak vanity | Broken | — |
+| Gray fireplace, candles | Lit | ✓ (lights with the lighter; puts out by hand) |
 
 All use the default **Ghost Interaction Chance 0.2** and **Cooldown 15 s**
 (see [ghosts.md](ghosts.md#touching-things-interactions)). The EMF each
 leaves is in [evidence-and-tools.md](evidence-and-tools.md#emf-reader).
 
 ### Sounds
-- **Change sounds:** each tag has a default change sound, e.g.
+- **Change sounds:** each kind has a default change sound, e.g.
   `objects/switch_on`.
 - **Loop sound:** plays while it's in its other look. Sinks loop
   `objects/running_water` by default; the tub (`scenes/furniture/oak_tub.tscn`)
   has its own, `objects/tub_water.wav` (a gentle 5 s creek loop).
+  Rocking chairs loop `objects/rocking_creak` while they rock. Untick
+  **Use Default Loop** for something silent while on: the standing lamp
+  (`scenes/furniture/standing_lamp.tscn`) has it unticked, so it doesn't
+  play running water.
 - **Overrides:** set per object under **Sound** in the Inspector. The book
-  stack knocks over with `objects/book_stack_knock.wav` (a cardboard thud). Sinks and
+  stack knocks over with `objects/book_stack_knock.wav` (a book dropping on carpet). Sinks and
   the tub play the loop at −6 dB and the clicks at −6 dB.
 - Every sound name is listed in [`audio/sfx/README.md`](../audio/sfx/README.md).
 

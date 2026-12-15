@@ -50,7 +50,8 @@ const FALLBACK_TAGS := [
 ## darkness, but without lighting anything up around them (e.g. a
 ## cigarette's lit tip). A copy of `art` - the same size and frames - with
 ## only the glowing pixels drawn and everything else transparent. Its frame
-## changes with the art's. (Not for Switchables.)
+## changes with the art's. (Switchables have their own Glow Art, shown only
+## while switched on.)
 @export var glow_art: Texture2D:
 	set(value):
 		glow_art = value

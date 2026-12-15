@@ -1,11 +1,37 @@
 [gd_scene format=3 uid="uid://de2egd10un0cs"]
 
-[ext_resource type="Script" uid="uid://cd1tei14g3hwn" path="res://scripts/prop.gd" id="1_prop"]
+[ext_resource type="Script" uid="uid://b4p8p4wouf44r" path="res://scripts/interactables/switchable.gd" id="1_switch"]
 [ext_resource type="Texture2D" uid="uid://d06mp8gn5wgbu" path="res://art/furniture/oak/standing_lamp.png" id="2_3m7cv"]
+[ext_resource type="Texture2D" uid="uid://bkfoiuuk47whm" path="res://art/furniture/oak/standing_lamp_glow.png" id="3_glow"]
 
-[node name="StandingLamp" type="StaticBody2D" unique_id=564972465]
-script = ExtResource("1_prop")
+[sub_resource type="Gradient" id="Gradient_lamp"]
+offsets = PackedFloat32Array(0, 0.86082476, 1)
+colors = PackedColorArray(1, 0.93, 0.78, 0.75, 1, 0.93, 0.78, 0.5, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_lamp"]
+gradient = SubResource("Gradient_lamp")
+width = 150
+height = 150
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="StandingLamp" type="StaticBody2D" unique_id=564972465 node_paths=PackedStringArray("show_while_changed")]
+script = ExtResource("1_switch")
 art = ExtResource("2_3m7cv")
-footprint = Vector2(12, 8)
+glow_art = ExtResource("3_glow")
+show_while_changed = NodePath("LampLight")
+use_default_loop = false
+ghost_only_switches_off = true
+flicker_in_hunts = true
+residue_position = Vector2(0, -24)
+snap_to_tile = false
 center_on_tile = true
-surface_height = 0.0
+footprint = Vector2(12, 8)
+player_can_use = true
+
+[node name="LampLight" type="PointLight2D" parent="." unique_id=1598184730 groups=["world_lights"]]
+visible = false
+position = Vector2(0, -24)
+color = Color(1, 0.9358831, 0.8187259, 1)
+texture = SubResource("GradientTexture2D_lamp")

@@ -88,6 +88,10 @@ What it's allowed to touch gets more violent as the player's sanity drops:
   for a random **30–60 s**. Switching and knocking carry on as normal.
 - **Never touched:** fires and candles. Only the player lights those, with
   the lighter, and puts them out by hand (E or a click).
+- **Lamps:** the ghost only switches the standing lamp **off**, never on.
+  While it's off, the ghost leaves it alone. That's **Ghost Only Switches
+  Off** on the object (`scripts/interactables/switchable.gd`; ticked in
+  `scenes/furniture/standing_lamp.tscn`).
 - **The doll:** only touched by types that possess it (see below).
 
 Each touch can leave evidence: EMF on the object, and UV residue for some
@@ -146,6 +150,17 @@ view.
   defence; there's nowhere to hide.
 - **Caught** (within 10 px) = **game over**.
 - The EMF reader goes haywire during a hunt (random 1–4 everywhere).
+- **Lamps flicker and go out:** a switched-on standing lamp within **80 px**
+  (5 tiles) of the hunting ghost blinks its light and glow on and off at
+  random (every **0.04–0.18 s**, about half the blinks dark). If the ghost
+  stays close for **1.5 s**, the lamp goes out: it switches off, with its
+  switch-off sound, and the player has to turn it back on. Going out this
+  way isn't the ghost touching it: it leaves **no EMF and no UV residue**
+  (only the ghost switching it off itself does). If the ghost
+  moves away or the hunt ends first, the lamp goes steady again. Set per
+  object: **Flicker In Hunts**, **Flicker Range** and **Flicker Time**
+  (`switchable.gd`; on in `standing_lamp.tscn`); the blink timing is
+  `FLICKER_STEP` and `FLICKER_DARK_CHANCE` in the same script.
 
 ## Holy water
 
