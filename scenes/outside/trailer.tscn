@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://kyfdy07yab5p" path="res://scenes/furniture/craft_table.tscn" id="4_k8nvu"]
 [ext_resource type="PackedScene" uid="uid://duc1c52xh0c4" path="res://scenes/furniture/oak_cabinent.tscn" id="5_6xclq"]
 [ext_resource type="PackedScene" uid="uid://cgp68palhqmm2" path="res://scenes/furniture/rv/car_seat.tscn" id="6_bpsbo"]
+[ext_resource type="Script" path="res://scripts/driver_seat.gd" id="10_driver"]
 [ext_resource type="PackedScene" uid="uid://ce4q0ssre4f0a" path="res://scenes/furniture/rv/dashboard.tscn" id="7_2u6u6"]
 [ext_resource type="PackedScene" uid="uid://cy6hmryw2frtd" path="res://scenes/furniture/oak_twin_bed.tscn" id="9_6qq5p"]
 
@@ -66,6 +67,7 @@ surface = false
 position = Vector2(112, 80)
 
 [node name="CarSeat" parent="Furniture" unique_id=839130499 instance=ExtResource("6_bpsbo")]
+script = ExtResource("10_driver")
 position = Vector2(136, 48)
 
 [node name="CarSeat2" parent="Furniture" unique_id=1407220368 instance=ExtResource("6_bpsbo")]

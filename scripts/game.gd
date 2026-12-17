@@ -1,7 +1,19 @@
 class_name Game
 extends Node2D
 ## Main game loop: places the house's ghost, reacts to its hunts, tracks
-## survival time and handles game over / restart.
+## survival time and ends the job (caught, or the ghost sealed) with a
+## drive home.
+##
+## Two kinds of scene run this script:
+##   home (scenes/home.tscn, Is Home ticked) - the player's trailer on her
+##       home plot, where the game starts. Daytime and safe: no ghost, no
+##       sanity bar. The trailer's driver seat opens the job list (see
+##       JobMenu); picking a job saves the toolbar and drives there (see
+##       start_job and LoadingScreen).
+##   a job (scenes/main.tscn - the tutorial house) - the ghost hunt, which
+##       starts in the trailer in the yard at night with the toolbar from
+##       home. When it ends - caught, or the ghost sealed
+##       in its jar - she drives home by herself (see _end_job).
 
 const GhostScene := preload("res://scenes/ghost.tscn")
 ## Items the player starts with, by id (see res://items/). Stackable ones
@@ -10,6 +22,20 @@ const STARTING_ITEMS: Array[StringName] = [&"lighter", &"thermometer", &"emf_rea
 
 ## The running game, so items can find the house, ghost, etc.
 static var current: Game
+## The home scene (see Is Home): where the game starts, and where a job
+## ends up (see _end_job).
+const HOME_SCENE := "res://scenes/home.tscn"
+## The toolbar carried from home to a job: one entry per slot, null for an
+## empty one, else {id, count, ghost_type} (see _save_toolbar). Empty until
+## the player first leaves home; cleared on the way back.
+static var carried_toolbar: Array = []
+
+## Tick for the home scene: daytime, no ghost, no sanity bar, and the
+## driver seat's job list works. Untick for a job (a haunted house).
+@export var is_home := false
+## Home only: the light colour everywhere (white = full daylight; the
+## Darkness node's colour is ignored).
+@export var home_light := Color.WHITE
 
 @export_group("Debug")
 # (Also handy for testing: Player -> Sanity -> Start Sanity.)
@@ -29,6 +55,9 @@ static var current: Game
 ## Yes to "Light the ... Candle?" before she lights it. Everything after
 ## (the lighting motion, the cutscene) starts this much later.
 @export var ritual_light_delay := 0.5
+## How long (s) the game lingers after a job ends - the player caught, or
+## the ghost sealed in its jar - before fading to the drive home.
+@export var end_wait := 2.0
 ## The ritual: how long (seconds) the ghost takes to fade out, where it
 ## stops, after the player says Yes (if it was showing - in a hunt, say).
 @export var ritual_ghost_fade_out := 1.0
@@ -86,6 +115,8 @@ var craft_menu: CraftMenu
 ## The yes/no question window ("Light the ... Candle?" - see ask_to_burn), built
 ## in _ready.
 var confirm_menu: ConfirmMenu
+## The driver seat's job list (see JobMenu), built in _ready.
+var job_menu: JobMenu
 ## True from starting the ritual on (it can only happen once).
 var ritual_started := false
 ## True while a ritual outside the ghost's favourite room is fizzling out.
@@ -96,6 +127,8 @@ var _cutscene: RitualCutscene
 
 var _fade: ColorRect
 var _traveling := false
+## True once the player is on her way to another scene (a job, or home).
+var _leaving := false
 ## The "The door won't open!" message (see _show_locked_message).
 var _locked_label: Label
 var _locked_tween: Tween
@@ -155,21 +188,27 @@ func _ready() -> void:
 	confirm_menu = ConfirmMenu.new()
 	$HUD.add_child(confirm_menu)
 	$HUD.move_child(confirm_menu, game_over_panel.get_index())
+	job_menu = JobMenu.new()
+	$HUD.add_child(job_menu)
+	$HUD.move_child(job_menu, game_over_panel.get_index())
 	_enter_current_area()
 	var furniture: Array[Rect2] = []
 	for obstacle in get_tree().get_nodes_in_group("nav_obstacles"):
 		furniture.append(obstacle.get_footprint())
 	house.build_navigation(furniture)
 	game_over_panel.visible = false
-	_spawn_ghost()
 	_start_background_ambience()
-	if debug_start_at_hunt_threshold:
-		# Just under the line where this ghost (type included) may start hunting.
-		var threshold := ghost.behavior.get_hunt_sanity_threshold(ghost.hunt_sanity_threshold)
-		player.sanity = player.max_sanity * threshold - 0.01
-	temperatures.setup(house, ghost)
-	for id in STARTING_ITEMS:
-		player.inventory.add_item(ItemDB.create(id, ItemDB.get_data(id).max_stack))
+	if is_home:
+		sanity_bar.visible = false  # nothing to fear at home
+		carried_toolbar = []
+	else:
+		_spawn_ghost()
+		if debug_start_at_hunt_threshold:
+			# Just under the line where this ghost (type included) may start hunting.
+			var threshold := ghost.behavior.get_hunt_sanity_threshold(ghost.hunt_sanity_threshold)
+			player.sanity = player.max_sanity * threshold - 0.01
+		temperatures.setup(house, ghost)
+	_give_starting_items()
 	toolbar.player = player
 	thermometer_overlay.player = player
 	emf_overlay.player = player
@@ -179,8 +218,6 @@ func _ready() -> void:
 ## Controls) - every event, before anything uses it.
 func _input(event: InputEvent) -> void:
 	Controls.note(event)
-	if is_game_over:
-		_update_restart_hint()
 
 
 ## F11 switches between fullscreen and a window.
@@ -194,10 +231,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	if is_game_over:
-		if Input.is_action_just_pressed("restart"):
-			get_tree().reload_current_scene()
 		return
-	survived_time += delta  # shown on the game over screen
+	survived_time += delta
 	# Faded EMF (and EMF from objects that are gone) stops showing.
 	var now := game_time()
 	emf_sources = emf_sources.filter(func(s: EMFSource) -> bool: return s.is_active(now))
@@ -275,35 +310,28 @@ func _on_ghost_caught_player() -> void:
 		# Caught mid-hunt before the ritual could pull the ghost in.
 		_cutscene.animation_player.pause()
 	if ghost.state == Ghost.State.RITUAL:
-		_show_end_screen("THE RITUAL FAILED", "That wasn't a %s - it was a %s." % [
-			GhostBehavior.type_name(_ritual_guess), GhostBehavior.type_name(ghost_type)], LOSE_COLOR)
+		_end_job("The ritual failed: that wasn't a %s - it was a %s." % [
+			GhostBehavior.type_name(_ritual_guess), GhostBehavior.type_name(ghost_type)])
 	else:
-		_show_end_screen("THE GHOST GOT YOU", "You survived %d seconds." % int(survived_time), LOSE_COLOR)
+		_end_job("The ghost got you after %d seconds." % int(survived_time))
 
 
-const LOSE_COLOR := Color(0.9, 0.3, 0.35)
-const WIN_COLOR := Color(0.55, 0.9, 0.6)
-
-
-## Ends the game with the end screen (R to play again).
-func _show_end_screen(title: String, stats: String, color: Color) -> void:
+## Ends the job (the player caught, or the ghost sealed): everything stops,
+## and after end_wait seconds she drives home (back to the trailer on her
+## home plot, in daylight) behind the loading screen. There's no end
+## screen. `outcome` only goes in the debug log.
+func _end_job(outcome: String) -> void:
 	is_game_over = true
 	journal_panel.close()
 	craft_menu.close()
 	confirm_menu.close()
-	game_over_title.text = title
-	game_over_title.add_theme_color_override("font_color", color)
-	game_over_stats.text = stats
-	game_over_panel.visible = true
-	_update_restart_hint()
-
-
-## The end screen's hint names the button for the controller or keyboard,
-## whichever the player is using.
-func _update_restart_hint() -> void:
-	var hint := game_over_panel.get_node_or_null("Box/Hint") as Label
-	if hint:
-		hint.text = "Press Start to try again" if Controls.using_gamepad else "Press R to try again"
+	if OS.is_debug_build():
+		print("[debug] Job over. %s Driving home." % outcome)
+	await get_tree().create_timer(end_wait).timeout
+	if _leaving:
+		return
+	_leaving = true
+	LoadingScreen.go_to(HOME_SCENE, "Driving home...")
 
 
 # --- The ritual -----------------------------------------------------------------
@@ -412,8 +440,8 @@ func _run_ritual(jar: GhostJar) -> void:
 		return
 	await _cutscene.play(&"success")
 	if not is_game_over:
-		_show_end_screen("YOU CAPTURED THE GHOST", "It was a %s. You caught it in %d seconds." % [
-			GhostBehavior.type_name(ghost_type), int(survived_time)], WIN_COLOR)
+		_end_job("Captured the %s in %d seconds." % [
+			GhostBehavior.type_name(ghost_type), int(survived_time)])
 
 
 func _update_sanity_bar() -> void:
@@ -568,7 +596,7 @@ func _enter_current_area() -> void:
 	var outside := outside_area_at(player.global_position)
 	if outside:
 		_fit_camera_to(outside.get_bounds())
-		darkness.color = _inside_darkness if outside.same_darkness_as_house else outside.darkness
+		darkness.color = home_light if is_home else _inside_darkness if outside.same_darkness_as_house else outside.darkness
 	else:
 		_fit_camera_to(house.get_bounds())
 		darkness.color = _inside_darkness
@@ -584,3 +612,54 @@ func _build_fade() -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(_fade)
 	add_child(layer)
+
+
+# --- Home and jobs ----------------------------------------------------------------
+
+## Fills the toolbar: what the player brought from home (carried_toolbar),
+## in the same slots - or, at home and with nothing carried, STARTING_ITEMS.
+func _give_starting_items() -> void:
+	if carried_toolbar.is_empty():
+		for id in STARTING_ITEMS:
+			player.inventory.add_item(ItemDB.create(id, ItemDB.get_data(id).max_stack))
+		return
+	for slot in carried_toolbar.size():
+		var entry: Variant = carried_toolbar[slot]
+		if entry == null:
+			continue
+		var item := ItemDB.create(entry.id, entry.count)
+		if item is CandleItem:
+			(item as CandleItem).ghost_type = entry.ghost_type
+		player.inventory.add_item(item, slot)
+
+
+## Notes what's in the player's toolbar (carried_toolbar), so the job scene
+## can hand it back. Each item is remade fresh there: its id, how many, and a
+## jar's ghost type come along (not, say, journal marks - every job starts a
+## clean journal page). Anything set down at home stays behind.
+func _save_toolbar() -> void:
+	carried_toolbar = []
+	for item in player.inventory.slots:
+		if item == null:
+			carried_toolbar.append(null)
+			continue
+		carried_toolbar.append({
+			id = item.data.id,
+			count = item.count,
+			ghost_type = (item as CandleItem).ghost_type if item is CandleItem else 0,
+		})
+
+
+## Called by the job list (see JobMenu) when the player picks `job` (a
+## JobMenu.JOBS entry): saves the toolbar and drives there, behind the
+## loading screen. The job's scene starts in its trailer, at night.
+func start_job(job: Dictionary) -> void:
+	if _leaving:
+		return
+	_leaving = true
+	job_menu.close()
+	player.set_in_menu(true)
+	_save_toolbar()
+	if OS.is_debug_build():
+		print("[debug] Off to the job: %s" % job.name)
+	LoadingScreen.go_to(job.scene, "Driving to %s..." % job.name)

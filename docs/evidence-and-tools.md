@@ -4,12 +4,41 @@ How the player works out which ghost it is, and what each tool does. For
 which ghost type shows which evidence, see the table in
 [ghosts.md](ghosts.md#ghost-types).
 
+## Home and jobs
+
+The game starts at **home**: inside the player's trailer, parked on her
+**home plot** (`scenes/home.tscn`, the project's main scene). Home is
+**daytime and safe**: no ghost, no sanity bar, full daylight everywhere
+(**Is Home** and **Home Light** on the Game node). The craft table works,
+and items can be set down in the trailer and on the plot.
+
+- **Driver seat:** click the top car seat in the trailer (or press E next
+  to it) to open the **Jobs** list. It's `scripts/driver_seat.gd` on
+  `CarSeat` in `scenes/outside/trailer.tscn`, and only works at home; on a
+  job it's just a seat.
+- **Jobs:** one button per job. For now there's one, **Tutorial House**
+  (`scenes/main.tscn`). The list is `JOBS` in `scripts/ui/job_menu.gd`:
+  each job's name and scene.
+- **Driving there:** picking a job fades to a **loading screen** ("Driving
+  to Tutorial House...") for at least **2 s** (`MIN_SHOW_TIME` in
+  `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
+  the hunt starts in the trailer in the yard, at night.
+- **The toolbar comes along:** every slot keeps what was in it (a jar keeps
+  its ghost type). Items are remade fresh, so the journal starts a clean
+  page. Anything set down at home stays behind.
+- **After a job:** there's no end screen. Once the ghost is sealed in its
+  jar, or it catches the player (a failed ritual included), the game waits
+  **2 s** (**End Wait** on the Game node), then drives home by itself
+  ("Driving home...") to the trailer on the home plot, in daylight, with the
+  starting toolbar again.
+
 ## The goal
 
 1. Find the ghost's **favourite room** (the coldest room).
 2. Collect evidence and mark it in the **journal** until one ghost type is
    left.
-3. Take that ghost's **candle** from the craft table in the trailer. It
+3. Take that ghost's **candle** from the craft table in the trailer. (at
+   home before setting off, or on the job) It
    comes in a **ghost jar**.
 4. **Put the jar down** on a floor tile in the favourite room (not on a
    table, not outside), then **light its candle with the lighter**. A
@@ -57,7 +86,8 @@ which ghost type shows which evidence, see the table in
      carries on, and it can catch you while you can't move.
 
 Being **caught during a hunt** is the other way to lose. Running out of
-sanity isn't.
+sanity isn't. Winning or losing, the player then drives home (see
+[Home and jobs](#home-and-jobs)).
 
 ## The 6 kinds of evidence
 
@@ -77,7 +107,9 @@ Defined in `scripts/evidence.gd`. Each ghost type's script turns its 3 on
 
 Lighter, thermometer, EMF reader, doll, UV light, fog machine, holy water
 (10 flasks), journal. Set in `STARTING_ITEMS` in `scripts/game.gd`; each
-item's settings are in `items/*.tres`.
+item's settings are in `items/*.tres`. It's what the player has at home;
+a job starts with whatever she brought from home (see
+[Home and jobs](#home-and-jobs)).
 
 **Always on in hand:** the thermometer, EMF reader and UV light work as soon
 as they're the selected item, with no button to hold.
@@ -115,7 +147,6 @@ Code: `ItemPickup.floor_frame_region`. The UV light uses this.
 | Change toolbar slot | 1–9 / mouse wheel | LB / RB |
 | Aim holy water | Mouse | Right stick |
 | Close a window | Esc | B |
-| Try again after game over | R | Start |
 
 The game switches between the two automatically: it hides the mouse
 pointer on a controller, and hints show the right buttons. Controller

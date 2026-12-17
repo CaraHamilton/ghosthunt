@@ -45,7 +45,15 @@ one covers its tile (`DecorSnap.spot_for`, `Outside.decor_spot`). Outdoors
 it doesn't need Allow Placing, which is only for tools. The yard
 (`scenes/outside/yard.tscn`) holds the trailer building
 (`scenes/furniture/rv/trailer.tscn`); the trailer's inside is
-`scenes/outside/trailer.tscn` (see `scripts/outside.gd`).
+`scenes/outside/trailer.tscn` (see `scripts/outside.gd`). The
+character's **home plot** is `scenes/outside/home_plot.tscn` (400x288 px,
+Allow Placing on), with its own tileset, `home_plot_tileset.tres` (grass:
+the four tiles of `art/house_tiles/grass.png`). It has the trailer building
+and a `TrailerDoor` (door id `trailer`), placed against the trailer like the
+yard's. It's in the home scene, `scenes/home.tscn` (with the trailer's inside),
+where the game starts (see
+[evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)). Doors pair by
+door id, so only one outdoor area with a `trailer` door should be in a scene.
 
 ## Switchables
 
