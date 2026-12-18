@@ -103,6 +103,13 @@ size = Vector2(16, 48)
 click_to_open = true
 exit_offset = Vector2(0, 38)
 
+[node name="TrailerSideDoor" parent="." instance=ExtResource("2_door")]
+position = Vector2(122, 80)
+door_id = &"trailer_side"
+size = Vector2(20, 32)
+click_to_open = true
+exit_offset = Vector2(0, 28)
+
 [node name="Furniture" type="Node2D" parent="." unique_id=1720385914]
 z_index = 10
 y_sort_enabled = true
