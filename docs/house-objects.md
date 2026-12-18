@@ -52,7 +52,25 @@ the four tiles of `art/house_tiles/grass.png`). It has the trailer building
 and a `TrailerDoor` (door id `trailer`), placed against the trailer like the
 yard's. It's in the home scene, `scenes/home.tscn` (with the trailer's inside),
 where the game starts (see
-[evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)). Doors pair by
+[evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)).
+
+**Fences** (`scenes/furniture/fence.tscn`, art
+`art/furniture/fences/fence.png`) mark out boundaries outdoors, in the yard
+or the home plot. Each piece is one 16 px tile of fence, a solid Prop with
+a thin **16x6** footprint, so the player can walk right up to it and stands
+in front of or behind it. Drop the pieces in the area's Furniture node anywhere over
+the tiles you want: **Center On Tile** is ticked, so when the game starts
+each one snaps into the middle of the 16 px tile it's over (the editor
+shows where), and pieces on neighbouring tiles join up. (The area's edge
+walls already stop the player leaving it; fences are for boundaries inside.)
+Center On Tile works outdoors as well as in the house
+(`DecorSnap.center_shift`).
+
+**Trees** (`scenes/foliage/tree.tscn`, art `art/foliage/tree.png`, 64x64)
+are solid Props with a **16x8** footprint at the trunk's base and Center On
+Tile ticked, so they snap to a tile like fences. Only the trunk blocks: the
+player walks behind the leaves. Outdoor plants and trees go in
+`scenes/foliage/`. Doors pair by
 door id, so only one outdoor area with a `trailer` door should be in a scene.
 
 ## Switchables
