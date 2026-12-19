@@ -31,6 +31,17 @@ and items can be set down in the trailer and on the plot.
   **2 s** (**End Wait** on the Game node), then drives home by itself
   ("Driving home...") to the trailer on the home plot, in daylight, with the
   starting toolbar again.
+- **Time of day dial:** the dial in the top-right corner shows the time.
+  Its pointer steps clockwise through **24 frames** (one per hour), each
+  lasting **30 s** of real time (**Clock Seconds Per Frame** on the Game
+  node), so a whole day is **12 minutes**. A new game starts on frame
+  **0**, pointer straight up (**Clock Start Frame**). The time carries on
+  across home, the drive and jobs, and stops while a job is ending. It
+  doesn't change the lighting yet: home is still always daylight and jobs
+  always night. The dial is `scripts/ui/time_dial.gd`, drawing
+  `art/overlay/time_dial_full.png` (exported at 3x, shown 1:1). The Clock
+  settings are on both `scenes/home.tscn` and `scenes/main.tscn`; the
+  scene that's open uses its own, so change both.
 
 ## The goal
 

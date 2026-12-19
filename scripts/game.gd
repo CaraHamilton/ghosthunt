@@ -70,6 +70,15 @@ static var carried_toolbar: Array = []
 @export var background_ambience: AudioStream
 ## How loud it is (dB; 0 = as exported, -6 = about half, -12 = about a quarter).
 @export var background_volume_db := -10.0
+
+@export_group("Clock")
+## How many real seconds the time of day dial stays on each frame. The dial
+## has 24 frames, so a whole day takes 24 times this (30 s = a 12-minute day).
+@export var clock_seconds_per_frame := 30.0
+## The dial frame a new game starts on (0 = pointer straight up, counting
+## clockwise, 0-23). Only used when the game first starts: after that the
+## time carries on from scene to scene.
+@export_range(0, 23) var clock_start_frame := 0
 @export_group("")
 
 @onready var house: House = $House
@@ -191,6 +200,9 @@ func _ready() -> void:
 	job_menu = JobMenu.new()
 	$HUD.add_child(job_menu)
 	$HUD.move_child(job_menu, game_over_panel.get_index())
+	var time_dial := TimeDial.new()
+	$HUD.add_child(time_dial)
+	$HUD.move_child(time_dial, craft_menu.get_index())  # under the menus
 	_enter_current_area()
 	var furniture: Array[Rect2] = []
 	for obstacle in get_tree().get_nodes_in_group("nav_obstacles"):

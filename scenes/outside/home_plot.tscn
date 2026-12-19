@@ -52,7 +52,7 @@ position = Vector2(264, 16)
 footprint = Vector2(32, 12)
 
 [node name="Tree3" parent="Furniture" unique_id=1183316385 instance=ExtResource("6_oy8ju")]
-position = Vector2(312, 40)
+position = Vector2(312, 32)
 footprint = Vector2(32, 12)
 
 [node name="Tree4" parent="Furniture" unique_id=536056555 instance=ExtResource("6_oy8ju")]
@@ -60,5 +60,5 @@ position = Vector2(152, 48)
 footprint = Vector2(32, 12)
 
 [node name="Tree5" parent="Furniture" unique_id=716800335 instance=ExtResource("6_oy8ju")]
-position = Vector2(80, 32)
+position = Vector2(80, 16)
 footprint = Vector2(32, 12)
