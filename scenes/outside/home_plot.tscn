@@ -24,7 +24,7 @@ tile_map_data = PackedByteArray("AAAUAAMAAgAAAAAAAAAVAAMAAgAAAAAAAAAWAAMAAgABAAA
 tile_set = ExtResource("2_tiles")
 
 [node name="TrailerDoor" parent="." unique_id=1762067185 instance=ExtResource("4_door")]
-position = Vector2(208, 96)
+position = Vector2(216, 96)
 door_id = &"trailer"
 size = Vector2(16, 16)
 exit_offset = Vector2(0, -16)

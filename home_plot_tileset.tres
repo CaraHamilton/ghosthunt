@@ -53,7 +53,9 @@ texture = ExtResource("2_5injc")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cihl3"]
 texture = ExtResource("3_qrtno")
 0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 0:1/0 = 0
 1:1/0 = 0
 

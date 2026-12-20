@@ -8,40 +8,68 @@ which ghost type shows which evidence, see the table in
 
 The game starts at **home**: inside the player's trailer, parked on her
 **home plot** (`scenes/home.tscn`, the project's main scene). Home is
-**daytime and safe**: no ghost, no sanity bar, full daylight everywhere
-(**Is Home** and **Home Light** on the Game node). The craft table works,
-and items can be set down in the trailer and on the plot.
+**safe**: no ghost, no sanity bar (**Is Home** on the Game node). It follows
+the time of day like everywhere else (see [Time of day](#time-of-day)). The
+craft table works, and items can be set down in the trailer and on the plot.
 
 - **Driver seat:** click the top car seat in the trailer (or press E next
   to it) to open the **Jobs** list. It's `scripts/driver_seat.gd` on
   `CarSeat` in `scenes/outside/trailer.tscn`, and only works at home; on a
   job it's just a seat.
-- **Jobs:** one button per job. For now there's one, **Tutorial House**
-  (`scenes/main.tscn`). The list is `JOBS` in `scripts/ui/job_menu.gd`:
-  each job's name and scene.
+- **Jobs:** one button per job, which only works **after dark** (from
+  frame 14 until sunrise). In the day the buttons are greyed out and it
+  says "Ghosts only come out at night. Come back after dark." For now
+  there's one, **Tutorial House** (`scenes/main.tscn`). The list is
+  `JOBS` in `scripts/ui/job_menu.gd`: each job's name and scene.
 - **Driving there:** picking a job fades to a **loading screen** ("Driving
   to Tutorial House...") for at least **2 s** (`MIN_SHOW_TIME` in
   `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
-  the hunt starts in the trailer in the yard, at night.
+  the hunt starts in the trailer in the yard.
 - **The toolbar comes along:** every slot keeps what was in it (a jar keeps
   its ghost type). Items are remade fresh, so the journal starts a clean
   page. Anything set down at home stays behind.
 - **After a job:** there's no end screen. Once the ghost is sealed in its
-  jar, or it catches the player (a failed ritual included), the game waits
-  **2 s** (**End Wait** on the Game node), then drives home by itself
-  ("Driving home...") to the trailer on the home plot, in daylight, with the
-  starting toolbar again.
-- **Time of day dial:** the dial in the top-right corner shows the time.
-  Its pointer steps clockwise through **24 frames** (one per hour), each
-  lasting **30 s** of real time (**Clock Seconds Per Frame** on the Game
-  node), so a whole day is **12 minutes**. A new game starts on frame
-  **0**, pointer straight up (**Clock Start Frame**). The time carries on
-  across home, the drive and jobs, and stops while a job is ending. It
-  doesn't change the lighting yet: home is still always daylight and jobs
-  always night. The dial is `scripts/ui/time_dial.gd`, drawing
-  `art/overlay/time_dial_full.png` (exported at 3x, shown 1:1). The Clock
-  settings are on both `scenes/home.tscn` and `scenes/main.tscn`; the
-  scene that's open uses its own, so change both.
+  jar, it catches the player (a failed ritual included), or the **sun comes
+  up** (frame 0), the game waits **2 s** (**End Wait** on the Game node),
+  then drives home by itself ("Driving home...") to the trailer on the
+  home plot, with the starting toolbar again.
+
+### Time of day
+
+The dial in the top-right corner shows the time. Its pointer steps
+clockwise through **24 frames** (one per hour), each lasting **30 s** of
+real time (**Clock Seconds Per Frame** on the Game node), so a whole day is
+**12 minutes**. Frame 0 is the pointer straight up.
+
+| Frames | Time | Light |
+|---|---|---|
+| 0 | Sunrise | Ends a job (the ghost fades away and she drives home); the light carries on from 40% to full daylight over this frame |
+| 1-11 | Day (gold on the dial) | Full daylight |
+| 12-13 | Dusk (brown) | Fades from daylight to night over the 2 frames |
+| 14-22 | Night (blue) | Fully dark; jobs can be started |
+| 23 | Dawn | The light comes up from dark to **40%**; jobs can still be started |
+
+With the defaults that's **5 minutes of night** (frames 14-23) to finish a
+job. The settings are **Clock Dusk Frame** (12), **Clock Night Frame** (14),
+**Clock Dawn Frame** (23), **Clock Dawn Light** (0.4, how light it is at
+sunrise, so the lightest a job gets) and **Clock Day Frame** (1, when full
+daylight is back). A new game starts on **Clock Start Frame** (0, so it
+opens at sunrise). The time carries on across home, the drive and jobs,
+and stops while a job is ending.
+
+- **Outdoors**, full daylight is **Day Light** (white, no darkening); at
+  night each outdoor area uses its own **Darkness** (see
+  `docs/house-objects.md`).
+- **Indoors** (the house, and outdoor areas with **Same Darkness As House**
+  ticked, like the trailer), daylight is dimmer: **Indoor Day Light**
+  (0.72, 0.7, 0.68). At night it's the Darkness node's colour.
+
+The clock is `scripts/day_clock.gd`; `_update_daylight` in
+`scripts/game.gd` fades the Darkness colour. The dial is
+`scripts/ui/time_dial.gd`, drawing `art/overlay/time_dial_full.png`
+(exported at 3x, shown 1:1). All the Clock settings are on the Game node in
+both `scenes/home.tscn` and `scenes/main.tscn`: each scene uses its own, so
+change both.
 
 ## The goal
 

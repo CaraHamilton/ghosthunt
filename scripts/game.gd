@@ -1,19 +1,20 @@
 class_name Game
 extends Node2D
 ## Main game loop: places the house's ghost, reacts to its hunts, tracks
-## survival time and ends the job (caught, or the ghost sealed) with a
-## drive home.
+## survival time and ends the job (caught, the ghost sealed, or sunrise)
+## with a drive home. It also keeps the time of day going (see DayClock) and
+## lights the world to match.
 ##
 ## Two kinds of scene run this script:
 ##   home (scenes/home.tscn, Is Home ticked) - the player's trailer on her
-##       home plot, where the game starts. Daytime and safe: no ghost, no
-##       sanity bar. The trailer's driver seat opens the job list (see
-##       JobMenu); picking a job saves the toolbar and drives there (see
-##       start_job and LoadingScreen).
+##       home plot, where the game starts. Safe: no ghost, no sanity bar.
+##       The trailer's driver seat opens the job list (see JobMenu),
+##       which only takes jobs after dark; picking a job saves the
+##       toolbar and drives there (see start_job and LoadingScreen).
 ##   a job (scenes/main.tscn - the tutorial house) - the ghost hunt, which
-##       starts in the trailer in the yard at night with the toolbar from
-##       home. When it ends - caught, or the ghost sealed
-##       in its jar - she drives home by herself (see _end_job).
+##       starts in the trailer in the yard with the toolbar from home. When
+##       it ends - caught, the ghost sealed in its jar, or the sun coming
+##       up - she drives home by herself (see _end_job).
 
 const GhostScene := preload("res://scenes/ghost.tscn")
 ## Items the player starts with, by id (see res://items/). Stackable ones
@@ -30,12 +31,9 @@ const HOME_SCENE := "res://scenes/home.tscn"
 ## the player first leaves home; cleared on the way back.
 static var carried_toolbar: Array = []
 
-## Tick for the home scene: daytime, no ghost, no sanity bar, and the
-## driver seat's job list works. Untick for a job (a haunted house).
+## Tick for the home scene: safe, no ghost, no sanity bar, and the driver
+## seat's job list works. Untick for a job (a haunted house).
 @export var is_home := false
-## Home only: the light colour everywhere (white = full daylight; the
-## Darkness node's colour is ignored).
-@export var home_light := Color.WHITE
 
 @export_group("Debug")
 # (Also handy for testing: Player -> Sanity -> Start Sanity.)
@@ -79,6 +77,26 @@ static var carried_toolbar: Array = []
 ## clockwise, 0-23). Only used when the game first starts: after that the
 ## time carries on from scene to scene.
 @export_range(0, 23) var clock_start_frame := 0
+## The frame dusk starts: the daylight starts fading out.
+@export_range(0, 23) var clock_dusk_frame := 12
+## The frame night starts: fully dark, and jobs can be started from here
+## until sunrise.
+@export_range(0, 23) var clock_night_frame := 14
+## The frame dawn starts: the light starts coming back, reaching Clock Dawn
+## Light by sunrise (frame 0, which ends a job).
+@export_range(0, 23) var clock_dawn_frame := 23
+## How light it is at sunrise (0 = night, 1 = full daylight): as light as a
+## job ever gets.
+@export_range(0.0, 1.0) var clock_dawn_light := 0.4
+## The frame full daylight is back: after sunrise the light carries on
+## fading up from Clock Dawn Light to full daylight until here.
+@export_range(1, 23) var clock_day_frame := 1
+## The light colour outdoors in full daylight (white = no darkening at all).
+## At night each outdoor area uses its own Darkness setting.
+@export var day_light := Color.WHITE
+## The light colour indoors (the house, the trailer) in full daylight -
+## dimmer than outdoors. At night it's the Darkness node's colour.
+@export var indoor_day_light := Color(0.72, 0.7, 0.68)
 @export_group("")
 
 @onready var house: House = $House
@@ -141,8 +159,14 @@ var _leaving := false
 ## The "The door won't open!" message (see _show_locked_message).
 var _locked_label: Label
 var _locked_tween: Tween
-## The Darkness colour indoors (from the scene); outdoor areas have their own.
+## The Darkness colour indoors at night (from the scene); outdoor areas have
+## their own.
 var _inside_darkness := Color.BLACK
+## Where the player is now (see _enter_current_area): indoors or not, and
+## that place's night darkness. The Darkness colour fades between this and
+## daylight as the day goes by (_update_daylight).
+var _area_indoor := true
+var _area_night := Color.BLACK
 
 
 ## Something the ghost did now gives off EMF: `at` is the object (a Node2D,
@@ -244,6 +268,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if is_game_over:
 		return
+	if DayClock.advance(delta) and not is_home:
+		_end_job("The sun came up and the ghost faded away.")
+	_update_daylight()
 	survived_time += delta
 	# Faded EMF (and EMF from objects that are gone) stops showing.
 	var now := game_time()
@@ -328,9 +355,9 @@ func _on_ghost_caught_player() -> void:
 		_end_job("The ghost got you after %d seconds." % int(survived_time))
 
 
-## Ends the job (the player caught, or the ghost sealed): everything stops,
-## and after end_wait seconds she drives home (back to the trailer on her
-## home plot, in daylight) behind the loading screen. There's no end
+## Ends the job (the player caught, the ghost sealed, or sunrise): everything
+## stops (the clock too), and after end_wait seconds she drives home (back to
+## the trailer on her home plot) behind the loading screen. There's no end
 ## screen. `outcome` only goes in the debug log.
 func _end_job(outcome: String) -> void:
 	is_game_over = true
@@ -608,10 +635,20 @@ func _enter_current_area() -> void:
 	var outside := outside_area_at(player.global_position)
 	if outside:
 		_fit_camera_to(outside.get_bounds())
-		darkness.color = home_light if is_home else _inside_darkness if outside.same_darkness_as_house else outside.darkness
+		_area_indoor = outside.same_darkness_as_house
+		_area_night = _inside_darkness if _area_indoor else outside.darkness
 	else:
 		_fit_camera_to(house.get_bounds())
-		darkness.color = _inside_darkness
+		_area_indoor = true
+		_area_night = _inside_darkness
+	_update_daylight()
+
+
+## Lights the world for the time of day (see DayClock): the Darkness colour
+## fades from this area's night darkness up to daylight (dimmer indoors).
+func _update_daylight() -> void:
+	var day := indoor_day_light if _area_indoor else day_light
+	darkness.color = _area_night.lerp(day, DayClock.daylight())
 
 
 ## The black screen used to fade between areas (over everything, HUD too).

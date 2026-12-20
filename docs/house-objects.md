@@ -37,7 +37,9 @@ level with the player, so the player passes in front of and behind them:
 **Night:** the house's darkness is the Darkness node's colour in
 `scenes/main.tscn`. Each outdoor area has its own `darkness` (lighter
 moonlight in the yard), or uses the house's with **Same Darkness As
-House** ticked (on in the trailer).
+House** ticked (on in the trailer). That's the night colour: through the
+day it fades up to daylight and back (see "Time of day" in
+`docs/evidence-and-tools.md`).
 
 Put new furniture in the map's Furniture node. Snapped decor (candles, a
 plate) snaps the same way outdoors as in the house, onto a table's top if
