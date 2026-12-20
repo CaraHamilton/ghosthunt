@@ -26,9 +26,10 @@ static var current: Game
 ## The home scene (see Is Home): where the game starts, and where a job
 ## ends up (see _end_job).
 const HOME_SCENE := "res://scenes/home.tscn"
-## The toolbar carried from home to a job: one entry per slot, null for an
-## empty one, else {id, count, ghost_type} (see _save_toolbar). Empty until
-## the player first leaves home; cleared on the way back.
+## The toolbar carried between scenes (home to a job and back): one entry
+## per slot, null for an empty one, else {id, count, ghost_type} (see
+## _save_toolbar). Empty until the player first leaves home, so a new game
+## starts with STARTING_ITEMS.
 static var carried_toolbar: Array = []
 
 ## Tick for the home scene: safe, no ghost, no sanity bar, and the driver
@@ -236,7 +237,6 @@ func _ready() -> void:
 	_start_background_ambience()
 	if is_home:
 		sanity_bar.visible = false  # nothing to fear at home
-		carried_toolbar = []
 	else:
 		_spawn_ghost()
 		if debug_start_at_hunt_threshold:
@@ -355,22 +355,56 @@ func _on_ghost_caught_player() -> void:
 		_end_job("The ghost got you after %d seconds." % int(survived_time))
 
 
-## Ends the job (the player caught, the ghost sealed, or sunrise): everything
-## stops (the clock too), and after end_wait seconds she drives home (back to
-## the trailer on her home plot) behind the loading screen. There's no end
-## screen. `outcome` only goes in the debug log.
-func _end_job(outcome: String) -> void:
+## Ends the job (the player caught, the ghost sealed, sunrise, or the job
+## abandoned): everything stops (the clock too), and after `wait` seconds
+## (end_wait unless given) she gathers up every item she set down on the
+## job (see _collect_items) and drives home (back to the trailer on her home
+## plot, toolbar and all) behind the loading screen. There's no end screen.
+## `outcome` only goes in the debug log.
+func _end_job(outcome: String, wait := -1.0) -> void:
+	if is_game_over:
+		return
 	is_game_over = true
 	journal_panel.close()
 	craft_menu.close()
 	confirm_menu.close()
 	if OS.is_debug_build():
 		print("[debug] Job over. %s Driving home." % outcome)
-	await get_tree().create_timer(end_wait).timeout
+	await get_tree().create_timer(end_wait if wait < 0.0 else wait).timeout
 	if _leaving:
 		return
 	_leaving = true
-	LoadingScreen.go_to(HOME_SCENE, "Driving home...")
+	player.set_in_menu(true)
+	_collect_items()
+	_save_toolbar()
+	LoadingScreen.go_to(HOME_SCENE, "Collecting your things and driving home...")
+
+
+## Called by the driver seat on a job (see DriverSeat): asks "Abandon job?";
+## Yes drives home straight away, collecting her things, and the ghost is
+## left behind (driving back to the job means a new ghost).
+func ask_abandon_job() -> void:
+	if is_game_over or _leaving or ritual_started or ritual_fizzling:
+		return
+	confirm_menu.open("Abandon job?", player, func() -> void:
+		_end_job("Abandoned the job.", 0.0))
+
+
+## Puts every item she set down on the job (on the floor, on a table, in
+## the trailer...) back in her toolbar, so nothing is left behind when she
+## drives home. Lit, burnt or sealed jars aren't items any more, so they stay.
+## Anything that doesn't fit (a full toolbar) is left.
+func _collect_items() -> void:
+	for node in get_tree().root.find_children("*", "Node2D", true, false):
+		if not ("item" in node):
+			continue
+		var item := node.get("item") as ItemInstance
+		if item == null or item.world_node != node:
+			continue
+		if player.inventory.add_item(item):
+			node.queue_free()
+		elif OS.is_debug_build():
+			print("[debug] No room to collect the %s." % item.data.id)
 
 
 # --- The ritual -----------------------------------------------------------------
@@ -665,8 +699,8 @@ func _build_fade() -> void:
 
 # --- Home and jobs ----------------------------------------------------------------
 
-## Fills the toolbar: what the player brought from home (carried_toolbar),
-## in the same slots - or, at home and with nothing carried, STARTING_ITEMS.
+## Fills the toolbar: what the player brought along (carried_toolbar), in
+## the same slots - or, with nothing carried yet (a new game), STARTING_ITEMS.
 func _give_starting_items() -> void:
 	if carried_toolbar.is_empty():
 		for id in STARTING_ITEMS:
@@ -682,8 +716,8 @@ func _give_starting_items() -> void:
 		player.inventory.add_item(item, slot)
 
 
-## Notes what's in the player's toolbar (carried_toolbar), so the job scene
-## can hand it back. Each item is remade fresh there: its id, how many, and a
+## Notes what's in the player's toolbar (carried_toolbar), so the next scene
+## (a job, or home again) can hand it back. Each item is remade fresh there: its id, how many, and a
 ## jar's ghost type come along (not, say, journal marks - every job starts a
 ## clean journal page). Anything set down at home stays behind.
 func _save_toolbar() -> void:

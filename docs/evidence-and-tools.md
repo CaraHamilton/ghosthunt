@@ -13,9 +13,9 @@ the time of day like everywhere else (see [Time of day](#time-of-day)). The
 craft table works, and items can be set down in the trailer and on the plot.
 
 - **Driver seat:** click the top car seat in the trailer (or press E next
-  to it) to open the **Jobs** list. It's `scripts/driver_seat.gd` on
-  `CarSeat` in `scenes/outside/trailer.tscn`, and only works at home; on a
-  job it's just a seat.
+  to it). At home it opens the **Jobs** list; on a job it asks **"Abandon
+  job?"** (see Abandoning a job). It's `scripts/driver_seat.gd` on
+  `CarSeat` in `scenes/outside/trailer.tscn`.
 - **Jobs:** one button per job, which only works **after dark** (from
   frame 14 until sunrise). In the day the buttons are greyed out and it
   says "Ghosts only come out at night. Come back after dark." For now
@@ -25,14 +25,27 @@ craft table works, and items can be set down in the trailer and on the plot.
   to Tutorial House...") for at least **2 s** (`MIN_SHOW_TIME` in
   `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
   the hunt starts in the trailer in the yard.
-- **The toolbar comes along:** every slot keeps what was in it (a jar keeps
-  its ghost type). Items are remade fresh, so the journal starts a clean
-  page. Anything set down at home stays behind.
+- **The toolbar comes along**, both ways: every slot keeps what was in it
+  (a jar keeps its ghost type). Items are remade fresh, so the journal
+  starts a clean page. Only a new game starts with the starting toolbar;
+  after that, whatever was used up on a job (holy water, a burnt candle)
+  stays used up. Anything set down **at home** is left behind when she
+  drives off, and the home plot is set up fresh when she gets back, so it's
+  gone.
 - **After a job:** there's no end screen. Once the ghost is sealed in its
   jar, it catches the player (a failed ritual included), or the **sun comes
   up** (frame 0), the game waits **2 s** (**End Wait** on the Game node),
-  then drives home by itself ("Driving home...") to the trailer on the
-  home plot, with the starting toolbar again.
+  then drives home by itself to the trailer on the home plot.
+- **Abandoning a job:** on a job, the driver seat asks "Abandon job?". Yes
+  drives home straight away (no 2 s wait). It can't be asked once the
+  ritual's candle is lit. Driving back to the job later means a **new
+  ghost**: a fresh random type and favourite room, like every job.
+- **Collecting your things:** however a job ends, every item she set down
+  on the job (on the floor, on a table, in the trailer) goes back into her
+  toolbar on the way home ("Collecting your things and driving home...").
+  Lit, burnt or sealed jars aren't items any more, so they stay. If the
+  toolbar is full, what doesn't fit is left. This is `_collect_items` in
+  `scripts/game.gd`.
 
 ### Time of day
 
