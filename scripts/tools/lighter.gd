@@ -9,6 +9,9 @@ extends ItemInstance
 ##
 ## The light itself is res://scenes/lighter_light.tscn (tweak its colour and
 ## size there). It moves between the player and the lighter's floor node.
+## Keep its texture 64x64 (or another power of two like 128): at 60x60 the
+## glow grew a square patch on its right once another light's texture (like
+## the UV light's) loaded. To resize the glow, use Texture Scale.
 
 const LIGHT_SCENE := preload("res://scenes/lighter_light.tscn")
 ## Where the light sits on the player (about hand height).

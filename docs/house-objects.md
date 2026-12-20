@@ -37,7 +37,9 @@ level with the player, so the player passes in front of and behind them:
 **Night:** the house's darkness is the Darkness node's colour in
 `scenes/main.tscn`. Each outdoor area has its own `darkness` (lighter
 moonlight in the yard), or uses the house's with **Same Darkness As
-House** ticked (on in the trailer).
+House** ticked (on in the trailer). That's the night colour: through the
+day it fades up to daylight and back (see "Time of day" in
+`docs/evidence-and-tools.md`).
 
 Put new furniture in the map's Furniture node. Snapped decor (candles, a
 plate) snaps the same way outdoors as in the house, onto a table's top if
@@ -45,7 +47,33 @@ one covers its tile (`DecorSnap.spot_for`, `Outside.decor_spot`). Outdoors
 it doesn't need Allow Placing, which is only for tools. The yard
 (`scenes/outside/yard.tscn`) holds the trailer building
 (`scenes/furniture/rv/trailer.tscn`); the trailer's inside is
-`scenes/outside/trailer.tscn` (see `scripts/outside.gd`).
+`scenes/outside/trailer.tscn` (see `scripts/outside.gd`). The
+character's **home plot** is `scenes/outside/home_plot.tscn` (400x288 px,
+Allow Placing on), with its own tileset, `home_plot_tileset.tres` (grass:
+the four tiles of `art/house_tiles/grass.png`). It has the trailer building
+and a `TrailerDoor` (door id `trailer`), placed against the trailer like the
+yard's. It's in the home scene, `scenes/home.tscn` (with the trailer's inside),
+where the game starts (see
+[evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)).
+
+**Fences** (`scenes/furniture/fence.tscn`, art
+`art/furniture/fences/fence.png`) mark out boundaries outdoors, in the yard
+or the home plot. Each piece is one 16 px tile of fence, a solid Prop with
+a thin **16x6** footprint, so the player can walk right up to it and stands
+in front of or behind it. Drop the pieces in the area's Furniture node anywhere over
+the tiles you want: **Center On Tile** is ticked, so when the game starts
+each one snaps into the middle of the 16 px tile it's over (the editor
+shows where), and pieces on neighbouring tiles join up. (The area's edge
+walls already stop the player leaving it; fences are for boundaries inside.)
+Center On Tile works outdoors as well as in the house
+(`DecorSnap.center_shift`).
+
+**Trees** (`scenes/foliage/tree.tscn`, art `art/foliage/tree.png`, 64x64)
+are solid Props with a **16x8** footprint at the trunk's base and Center On
+Tile ticked, so they snap to a tile like fences. Only the trunk blocks: the
+player walks behind the leaves. Outdoor plants and trees go in
+`scenes/foliage/`. Doors pair by
+door id, so only one outdoor area with a `trailer` door should be in a scene.
 
 ## Switchables
 

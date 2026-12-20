@@ -1,0 +1,218 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dnuvgiw3bs5b4" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://dbpc2lxmhuu66" path="res://scripts/house.gd" id="2_house"]
+[ext_resource type="TileSet" path="res://home_plot_tileset.tres" id="2_tiles"]
+[ext_resource type="PackedScene" uid="uid://d3xfe1fvf6u2f" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="Script" uid="uid://bvq5w3xo0rrhs" path="res://scripts/room_temperatures.gd" id="5_temps"]
+[ext_resource type="Script" uid="uid://ddkn5fotmn0va" path="res://scripts/toolbar.gd" id="6_toolbar"]
+[ext_resource type="PackedScene" uid="uid://pfuqxolbbngk" path="res://scenes/journal_panel.tscn" id="8_journal"]
+[ext_resource type="Script" uid="uid://cqat3hj66g6aw" path="res://scripts/ui/thermometer_overlay.gd" id="9_thermo"]
+[ext_resource type="Script" uid="uid://cqdwroiwuhum4" path="res://scripts/ui/emf_overlay.gd" id="10_emf"]
+[ext_resource type="PackedScene" uid="uid://dbq8ix6rlj422" path="res://scenes/outside/home_plot.tscn" id="11_plot"]
+[ext_resource type="PackedScene" uid="uid://ctcgw18vqywkr" path="res://scenes/outside/trailer.tscn" id="13_trailer"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sanity_bg"]
+bg_color = Color(0.07, 0.05, 0.09, 0.85)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.86, 0.8, 0.68, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sanity_fill"]
+bg_color = Color(0.45, 0.75, 0.95, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="Home" type="Node2D" unique_id=18073823]
+y_sort_enabled = true
+script = ExtResource("1_game")
+is_home = true
+play_background_ambience = false
+
+[node name="House" type="Node2D" parent="."]
+script = ExtResource("2_house")
+
+[node name="Floor" type="TileMapLayer" parent="House"]
+tile_set = ExtResource("2_tiles")
+
+[node name="Walls" type="TileMapLayer" parent="House"]
+tile_set = ExtResource("2_tiles")
+
+[node name="Rooms" type="Node2D" parent="House"]
+
+[node name="HomePlot" parent="." instance=ExtResource("11_plot")]
+position = Vector2(1200, 0)
+
+[node name="Trailer" parent="." unique_id=171402049 instance=ExtResource("13_trailer")]
+position = Vector2(2400, 0)
+
+[node name="World" type="Node2D" parent="." unique_id=649530017]
+y_sort_enabled = true
+
+[node name="Player" parent="World" unique_id=1055623004 instance=ExtResource("3_player")]
+position = Vector2(248, 370)
+
+[node name="Darkness" type="CanvasModulate" parent="." unique_id=388993979]
+color = Color(0.14749569, 0.1337631, 0.22086683, 1)
+
+[node name="RoomTemperatures" type="Node" parent="." unique_id=1162116692]
+script = ExtResource("5_temps")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1354132517]
+visible = false
+
+[node name="SanityBar" type="ProgressBar" parent="HUD" unique_id=1291647691]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 300.0
+offset_bottom = 44.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_sanity_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_sanity_fill")
+value = 100.0
+show_percentage = false
+
+[node name="SanityText" type="Label" parent="HUD/SanityBar" unique_id=638954970]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 16
+text = "Sanity"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Toolbar" type="Control" parent="HUD" unique_id=1677603526]
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -306.0
+offset_top = -104.0
+offset_right = 306.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("6_toolbar")
+background_opacity = 0.6
+
+[node name="Readout" type="Label" parent="HUD/Toolbar" unique_id=1111702031]
+visible = false
+layout_mode = 0
+offset_left = -69.0
+offset_top = -60.0
+offset_right = 681.0
+offset_bottom = -12.0
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1
+
+[node name="ThermometerOverlay" type="Control" parent="HUD" unique_id=2040803221]
+visible = false
+layout_mode = 3
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -192.0
+offset_right = 120.0
+offset_bottom = 192.0
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_thermo")
+
+[node name="EmfOverlay" type="Control" parent="HUD" unique_id=1649388073]
+visible = false
+layout_mode = 3
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -144.0
+offset_right = 180.0
+offset_bottom = 144.0
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_emf")
+
+[node name="HurtFlash" type="ColorRect" parent="HUD" unique_id=157651323]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.75, 0.05, 0.08, 0)
+
+[node name="JournalPanel" parent="HUD" unique_id=131208325 instance=ExtResource("8_journal")]
+
+[node name="GameOver" type="Control" parent="HUD" unique_id=1744127591]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="HUD/GameOver" unique_id=1399198478]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.02, 0.08, 0.8)
+
+[node name="Box" type="VBoxContainer" parent="HUD/GameOver" unique_id=2005635414]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -90.0
+offset_right = 350.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="HUD/GameOver/Box" unique_id=2009682650]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.3, 0.35, 1)
+theme_override_font_sizes/font_size = 56
+text = "THE GHOST GOT YOU"
+horizontal_alignment = 1
+
+[node name="Stats" type="Label" parent="HUD/GameOver/Box" unique_id=849807148]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="HUD/GameOver/Box" unique_id=129456752]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 20
+text = "Press R to try again"
+horizontal_alignment = 1

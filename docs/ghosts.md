@@ -148,7 +148,8 @@ view.
 - Losing sight for **0.4 s** turns a chase back into an investigation, and
   resets the chase speed. Breaking line of sight is the player's main
   defence; there's nowhere to hide.
-- **Caught** (within 10 px) = **game over**.
+- **Caught** (within 10 px) = **game over**: the job ends and the player
+  drives home (see [evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)).
 - The EMF reader goes haywire during a hunt (random 1–4 everywhere).
 - **Lamps flicker and go out:** a switched-on standing lamp within **80 px**
   (5 tiles) of the hunting ghost blinks its light and glow on and off at

@@ -52,7 +52,8 @@ func _ready() -> void:
 	for child in get_node("Rooms").get_children():
 		if child is Room:
 			_rooms.append(child)
-	if _rooms.is_empty():
+	# (An empty house - the home scene's, with no floor - needs no rooms.)
+	if _rooms.is_empty() and not floor_layer.get_used_cells().is_empty():
 		push_warning("House has no Room nodes under House/Rooms.")
 	_add_window_lights()
 

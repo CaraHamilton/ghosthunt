@@ -4,12 +4,93 @@ How the player works out which ghost it is, and what each tool does. For
 which ghost type shows which evidence, see the table in
 [ghosts.md](ghosts.md#ghost-types).
 
+## Home and jobs
+
+The game starts at **home**: inside the player's trailer, parked on her
+**home plot** (`scenes/home.tscn`, the project's main scene). Home is
+**safe**: no ghost, no sanity bar (**Is Home** on the Game node). It follows
+the time of day like everywhere else (see [Time of day](#time-of-day)). The
+craft table works, and items can be set down in the trailer and on the plot.
+
+- **Driver seat:** click the top car seat in the trailer (or press E next
+  to it). At home it opens the **Jobs** list; on a job it asks **"Abandon
+  job?"** (see Abandoning a job). It's `scripts/driver_seat.gd` on
+  `CarSeat` in `scenes/outside/trailer.tscn`.
+- **Jobs:** one button per job, which only works **after dark** (from
+  frame 14 until sunrise). In the day the buttons are greyed out and it
+  says "Ghosts only come out at night. Come back after dark." For now
+  there's one, **Tutorial House** (`scenes/main.tscn`). The list is
+  `JOBS` in `scripts/ui/job_menu.gd`: each job's name and scene.
+- **Driving there:** picking a job fades to a **loading screen** ("Driving
+  to Tutorial House...") for at least **2 s** (`MIN_SHOW_TIME` in
+  `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
+  the hunt starts in the trailer in the yard.
+- **The toolbar comes along**, both ways: every slot keeps what was in it
+  (a jar keeps its ghost type). Items are remade fresh, so the journal
+  starts a clean page. Only a new game starts with the starting toolbar;
+  after that, whatever was used up on a job (holy water, a burnt candle)
+  stays used up. Anything set down **at home** is left behind when she
+  drives off, and the home plot is set up fresh when she gets back, so it's
+  gone.
+- **After a job:** there's no end screen. Once the ghost is sealed in its
+  jar, it catches the player (a failed ritual included), or the **sun comes
+  up** (frame 0), the game waits **2 s** (**End Wait** on the Game node),
+  then drives home by itself to the trailer on the home plot.
+- **Abandoning a job:** on a job, the driver seat asks "Abandon job?". Yes
+  drives home straight away (no 2 s wait). It can't be asked once the
+  ritual's candle is lit. Driving back to the job later means a **new
+  ghost**: a fresh random type and favourite room, like every job.
+- **Collecting your things:** however a job ends, every item she set down
+  on the job (on the floor, on a table, in the trailer) goes back into her
+  toolbar on the way home ("Collecting your things and driving home...").
+  Lit, burnt or sealed jars aren't items any more, so they stay. If the
+  toolbar is full, what doesn't fit is left. This is `_collect_items` in
+  `scripts/game.gd`.
+
+### Time of day
+
+The dial in the top-right corner shows the time. Its pointer steps
+clockwise through **24 frames** (one per hour), each lasting **30 s** of
+real time (**Clock Seconds Per Frame** on the Game node), so a whole day is
+**12 minutes**. Frame 0 is the pointer straight up.
+
+| Frames | Time | Light |
+|---|---|---|
+| 0 | Sunrise | Ends a job (the ghost fades away and she drives home); the light carries on from 40% to full daylight over this frame |
+| 1-11 | Day (gold on the dial) | Full daylight |
+| 12-13 | Dusk (brown) | Fades from daylight to night over the 2 frames |
+| 14-22 | Night (blue) | Fully dark; jobs can be started |
+| 23 | Dawn | The light comes up from dark to **40%**; jobs can still be started |
+
+With the defaults that's **5 minutes of night** (frames 14-23) to finish a
+job. The settings are **Clock Dusk Frame** (12), **Clock Night Frame** (14),
+**Clock Dawn Frame** (23), **Clock Dawn Light** (0.4, how light it is at
+sunrise, so the lightest a job gets) and **Clock Day Frame** (1, when full
+daylight is back). A new game starts on **Clock Start Frame** (0, so it
+opens at sunrise). The time carries on across home, the drive and jobs,
+and stops while a job is ending.
+
+- **Outdoors**, full daylight is **Day Light** (white, no darkening); at
+  night each outdoor area uses its own **Darkness** (see
+  `docs/house-objects.md`).
+- **Indoors** (the house, and outdoor areas with **Same Darkness As House**
+  ticked, like the trailer), daylight is dimmer: **Indoor Day Light**
+  (0.72, 0.7, 0.68). At night it's the Darkness node's colour.
+
+The clock is `scripts/day_clock.gd`; `_update_daylight` in
+`scripts/game.gd` fades the Darkness colour. The dial is
+`scripts/ui/time_dial.gd`, drawing `art/overlay/time_dial_full.png`
+(exported at 3x, shown 1:1). All the Clock settings are on the Game node in
+both `scenes/home.tscn` and `scenes/main.tscn`: each scene uses its own, so
+change both.
+
 ## The goal
 
 1. Find the ghost's **favourite room** (the coldest room).
 2. Collect evidence and mark it in the **journal** until one ghost type is
    left.
-3. Take that ghost's **candle** from the craft table in the trailer. It
+3. Take that ghost's **candle** from the craft table in the trailer. (at
+   home before setting off, or on the job) It
    comes in a **ghost jar**.
 4. **Put the jar down** on a floor tile in the favourite room (not on a
    table, not outside), then **light its candle with the lighter**. A
@@ -57,7 +138,8 @@ which ghost type shows which evidence, see the table in
      carries on, and it can catch you while you can't move.
 
 Being **caught during a hunt** is the other way to lose. Running out of
-sanity isn't.
+sanity isn't. Winning or losing, the player then drives home (see
+[Home and jobs](#home-and-jobs)).
 
 ## The 6 kinds of evidence
 
@@ -77,7 +159,9 @@ Defined in `scripts/evidence.gd`. Each ghost type's script turns its 3 on
 
 Lighter, thermometer, EMF reader, doll, UV light, fog machine, holy water
 (10 flasks), journal. Set in `STARTING_ITEMS` in `scripts/game.gd`; each
-item's settings are in `items/*.tres`.
+item's settings are in `items/*.tres`. It's what the player has at home;
+a job starts with whatever she brought from home (see
+[Home and jobs](#home-and-jobs)).
 
 **Always on in hand:** the thermometer, EMF reader and UV light work as soon
 as they're the selected item, with no button to hold.
@@ -115,26 +199,11 @@ Code: `ItemPickup.floor_frame_region`. The UV light uses this.
 | Change toolbar slot | 1–9 / mouse wheel | LB / RB |
 | Aim holy water | Mouse | Right stick |
 | Close a window | Esc | B |
-| Try again after game over | R | Start |
 
 The game switches between the two automatically: it hides the mouse
 pointer on a controller, and hints show the right buttons. Controller
 buttons are in **Project Settings → Input Map**; see `scripts/controls.gd`.
 
-<<<<<<< Updated upstream
-**Doors:** the trailer's door, both sides of the house's front door, and
-the yard's door into the house have to be used: left-click it, or press E /
-Space (A on a controller) while standing next to it, within the same 8 px
-reach as house objects (`Player.USE_REACH`). That's **Click To Open** on
-the door (`scripts/door.gd`; ticked on `TrailerDoor` in
-`scenes/outside/trailer.tscn`, `HouseFrontDoor` in `scenes/main.tscn` and
-`FrontDoor` in `scenes/outside/yard.tscn`). With it ticked, the door's
-**Size** box is the part you click, so it should cover the door's picture
-(in the yard it covers the door and its steps). The inside of the front
-door has no picture yet, so its box covers the doorway tile in the bottom
-wall. The yard's door to the trailer still works by walking onto it. During a hunt the front door is locked: using it
-from inside shows "The door won't open!".
-=======
 **Doors:** going *into* a building, the player uses the door: the
 trailer's door (to leave the trailer) and the yard's door into the house
 have to be left-clicked, or E / Space (A on a controller) pressed while
@@ -148,10 +217,20 @@ covers the door and its steps).
 
 Leaving the house is a walk-on trigger: walking into the front doorway
 takes the player to the yard (`HouseFrontDoor` in `scenes/main.tscn`).
-The yard's door to the trailer is also walk-on for now (there's no trailer
-building yet). During a hunt the house's front door is locked: an invisible
-wall stops the player at the doorway.
->>>>>>> Stashed changes
+The yard's and home plot's door into the trailer's back (`TrailerDoor`,
+door id `trailer`) is walk-on for now. During a hunt the house's front door
+is locked: an invisible wall stops the player at the doorway.
+
+**The trailer's passenger door** (door id `trailer_side`) is a second way
+in and out, on the trailer's right-hand side (the cab door you see from
+outside). Outside, it's click to open: `TrailerSideDoor` in
+`scenes/outside/yard.tscn` and `scenes/outside/home_plot.tscn`, its box
+over the cab door in the trailer's picture, 26 px right of and 16 px above
+the trailer node; the player comes out 12 px below the trailer. Inside,
+leaving is walk-on: walk down into the gap in the bottom wall (like the
+house's front doorway) - `SideDoor` in `scenes/outside/trailer.tscn`, a
+16x4 strip at the bottom of the gap; she arrives just inside it. If you
+move the trailer in an area, move its two doors with it.
 
 ## Tools
 
