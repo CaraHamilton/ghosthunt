@@ -634,7 +634,6 @@ func _set_using_item(value: bool) -> void:
 			item.start_use()
 		else:
 			item.stop_use()
-	queue_redraw()
 
 
 ## Her feet (her collision box), in global coordinates.
@@ -751,13 +750,6 @@ func _sync_held_item() -> void:
 	held_item.visible = held_item.texture != null and row != -1
 	if held_item.visible:
 		held_item.frame = row * held_item.hframes + sprite.frame
-
-
-## Shadow on the floor under the player (the sprite draws on top).
-func _draw() -> void:
-	draw_set_transform(Vector2(0, 0), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 6.0, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO)
 
 
 ## A footstep when the walk animation reaches a frame where a foot lands.
