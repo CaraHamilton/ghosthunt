@@ -11,8 +11,9 @@ extends RefCounted
 ##  - frame 0: sunrise (which ends a job), the light fades up from 40% to
 ##    full daylight;
 ##  - frames 1-11: day, full daylight;
-##  - frames 12-13: dusk, the light fades out;
-##  - frames 14-22: night, fully dark (jobs can be started from frame 14);
+##  - frames 12-13: dusk, the light fades out (jobs can be started from
+##    frame 12, until sunrise);
+##  - frames 14-22: night, fully dark;
 ##  - frame 23: dawn, the light comes up to 40%.
 
 ## Frames in a day (the dial's frames).
@@ -50,9 +51,9 @@ static func frame() -> int:
 	return int(frames()) % FRAME_COUNT
 
 
-## True from nightfall until sunrise: when jobs can be started.
-static func is_night() -> bool:
-	return frames() >= _game().clock_night_frame
+## True from dusk until sunrise: when jobs can be started.
+static func jobs_open() -> bool:
+	return frames() >= _game().clock_dusk_frame
 
 
 ## How light it is: 1 = full daylight, 0 = night. Fades down through dusk

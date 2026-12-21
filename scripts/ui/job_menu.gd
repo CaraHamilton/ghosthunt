@@ -2,10 +2,10 @@ class_name JobMenu
 extends MenuWindow
 ## The driver seat's window (see DriverSeat): the ghost hunt jobs the player
 ## can drive to, one button each. Picking one starts it (Game.start_job).
-## Jobs only happen at night: before dark the buttons are greyed out and it
-## says to come back after dark (see DayClock.is_night and the Clock settings
-## on the Game node). Close with Esc (B on a controller). (The window itself -
-## and freezing the player - is MenuWindow.)
+## Jobs start from dusk: earlier in the day the buttons are greyed out and
+## it says to come back at dusk (see DayClock.jobs_open and the Clock
+## settings on the Game node). Close with Esc (B on a controller). (The
+## window itself - and freezing the player - is MenuWindow.)
 
 ## Every job on offer: its name on the button, and the scene it loads (a
 ## haunted house scene like scenes/main.tscn, starting in its trailer).
@@ -13,7 +13,7 @@ const JOBS: Array[Dictionary] = [
 	{name = "Tutorial House", scene = "res://scenes/main.tscn"},
 ]
 const NIGHT_TEXT := "Where to tonight?"
-const DAY_TEXT := "Ghosts only come out at night.\nCome back after dark."
+const DAY_TEXT := "Ghosts only come out at night.\nCome back at dusk."
 
 var _note: Label
 var _job_buttons: Array[Button] = []
@@ -33,22 +33,22 @@ func _build() -> void:
 
 func open(player: Player) -> void:
 	_show_for(player)
-	_update_night()
+	_update_open()
 
 
 func _process(delta: float) -> void:
 	super(delta)
 	if visible:
-		_update_night()  # so the buttons wake up if night falls while it's open
+		_update_open()  # so the buttons wake up if dusk comes while it's open
 
 
-func _update_night() -> void:
-	var night := DayClock.is_night()
-	_note.text = NIGHT_TEXT if night else DAY_TEXT
+func _update_open() -> void:
+	var open := DayClock.jobs_open()
+	_note.text = NIGHT_TEXT if open else DAY_TEXT
 	for button in _job_buttons:
-		button.disabled = not night
+		button.disabled = not open
 
 
 func _on_job_pressed(job: Dictionary) -> void:
-	if DayClock.is_night():
+	if DayClock.jobs_open():
 		Game.current.start_job(job)

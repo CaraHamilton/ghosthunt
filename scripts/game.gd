@@ -9,7 +9,7 @@ extends Node2D
 ##   home (scenes/home.tscn, Is Home ticked) - the player's trailer on her
 ##       home plot, where the game starts. Safe: no ghost, no sanity bar.
 ##       The trailer's driver seat opens the job list (see JobMenu),
-##       which only takes jobs after dark; picking a job saves the
+##       which only takes jobs from dusk; picking a job saves the
 ##       toolbar and drives there (see start_job and LoadingScreen).
 ##   a job (scenes/main.tscn - the tutorial house) - the ghost hunt, which
 ##       starts in the trailer in the yard with the toolbar from home. When
@@ -78,10 +78,10 @@ static var carried_toolbar: Array = []
 ## clockwise, 0-23). Only used when the game first starts: after that the
 ## time carries on from scene to scene.
 @export_range(0, 23) var clock_start_frame := 0
-## The frame dusk starts: the daylight starts fading out.
+## The frame dusk starts: the daylight starts fading out, and jobs can be
+## started from here until sunrise.
 @export_range(0, 23) var clock_dusk_frame := 12
-## The frame night starts: fully dark, and jobs can be started from here
-## until sunrise.
+## The frame night starts: fully dark.
 @export_range(0, 23) var clock_night_frame := 14
 ## The frame dawn starts: the light starts coming back, reaching Clock Dawn
 ## Light by sunrise (frame 0, which ends a job).

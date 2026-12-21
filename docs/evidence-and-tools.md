@@ -16,11 +16,11 @@ craft table works, and items can be set down in the trailer and on the plot.
   to it). At home it opens the **Jobs** list; on a job it asks **"Abandon
   job?"** (see Abandoning a job). It's `scripts/driver_seat.gd` on
   `CarSeat` in `scenes/outside/trailer.tscn`.
-- **Jobs:** one button per job, which only works **after dark** (from
-  frame 14 until sunrise). In the day the buttons are greyed out and it
-  says "Ghosts only come out at night. Come back after dark." For now
-  there's one, **Tutorial House** (`scenes/main.tscn`). The list is
-  `JOBS` in `scripts/ui/job_menu.gd`: each job's name and scene.
+- **Jobs:** one button per job, which only works from **dusk** (frame 12,
+  frame 13 on the dial, until sunrise). Earlier in the day the buttons are
+  greyed out and it says "Ghosts only come out at night. Come back at
+  dusk." For now there's one, **Tutorial House** (`scenes/main.tscn`).
+  The list is `JOBS` in `scripts/ui/job_menu.gd`: each job's name and scene.
 - **Driving there:** picking a job fades to a **loading screen** ("Driving
   to Tutorial House...") for at least **2 s** (`MIN_SHOW_TIME` in
   `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
@@ -58,15 +58,15 @@ real time (**Clock Seconds Per Frame** on the Game node), so a whole day is
 |---|---|---|
 | 0 | Sunrise | Ends a job (the ghost fades away and she drives home); the light carries on from 40% to full daylight over this frame |
 | 1-11 | Day (gold on the dial) | Full daylight |
-| 12-13 | Dusk (brown) | Fades from daylight to night over the 2 frames |
+| 12-13 | Dusk (brown) | Fades from daylight to night over the 2 frames; jobs can be started |
 | 14-22 | Night (blue) | Fully dark; jobs can be started |
 | 23 | Dawn | The light comes up from dark to **40%**; jobs can still be started |
 
-With the defaults that's **5 minutes of night** (frames 14-23) to finish a
-job. The settings are **Clock Dusk Frame** (12), **Clock Night Frame** (14),
-**Clock Dawn Frame** (23), **Clock Dawn Light** (0.4, how light it is at
-sunrise, so the lightest a job gets) and **Clock Day Frame** (1, when full
-daylight is back). A new game starts on **Clock Start Frame** (0, so it
+With the defaults that's **6 minutes** from dusk to sunrise (frames 12-23)
+to finish a job. The settings are **Clock Dusk Frame** (12, also when jobs
+open), **Clock Night Frame** (14), **Clock Dawn Frame** (23), **Clock Dawn
+Light** (0.4, how light it is at sunrise, so the lightest a job gets) and
+**Clock Day Frame** (1, when full daylight is back). A new game starts on **Clock Start Frame** (0, so it
 opens at sunrise). The time carries on across home, the drive and jobs,
 and stops while a job is ending.
 
