@@ -28,7 +28,7 @@ extends Resource
 ## How long (seconds) each floor_sprite frame shows before the next.
 @export var floor_frame_time := 0.2
 ## If unticked, the item can never be put down (right click or Q) - like
-## the journal, which always stays in your hands.
+## holy water, which is only thrown.
 @export var can_place := true
 ## If ticked, the item can be placed up on tables, counters and other
 ## surfaces (see Prop.surface). Unticked, it can only go on the floor.

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bcwrbeo5120vi"]
+
+[ext_resource type="Script" uid="uid://cd1tei14g3hwn" path="res://scripts/prop.gd" id="1_prop"]
+[ext_resource type="Texture2D" uid="uid://bkr3yqh6fb15p" path="res://art/ghost_home/basic_tree.png" id="2_ik7pc"]
+
+[node name="BasicTree" type="StaticBody2D" unique_id=743215639]
+script = ExtResource("1_prop")
+art = ExtResource("2_ik7pc")
+footprint = Vector2(16, 8)
+center_on_tile = true

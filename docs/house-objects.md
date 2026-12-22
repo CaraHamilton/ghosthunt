@@ -48,13 +48,19 @@ it doesn't need Allow Placing, which is only for tools. The yard
 (`scenes/outside/yard.tscn`) holds the trailer building
 (`scenes/furniture/rv/trailer.tscn`); the trailer's inside is
 `scenes/outside/trailer.tscn` (see `scripts/outside.gd`). The
-character's **home plot** is `scenes/outside/home_plot.tscn` (400x288 px,
+character's **home plot** is `scenes/outside/home_plot.tscn` (512x336 px,
 Allow Placing on), with its own tileset, `home_plot_tileset.tres` (grass:
 the four tiles of `art/house_tiles/grass.png`). It has the trailer building
 and a `TrailerDoor` (door id `trailer`), placed against the trailer like the
 yard's. It's in the home scene, `scenes/home.tscn` (with the trailer's inside),
 where the game starts (see
 [evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)).
+
+An outdoor area's edges come from the **Size** setting on its root node
+(`scripts/outside.gd`), not from the painted ground: after painting more
+tiles, set Size to the tiles across and down x 16, or the player stops at
+the old edge. Extra ground has to go right of or below the root node's
+origin, as Size is measured from there.
 
 **Fences** (`scenes/furniture/fence.tscn`, art
 `art/furniture/fences/fence.png`) mark out boundaries outdoors, in the yard
@@ -74,6 +80,13 @@ Tile ticked, so they snap to a tile like fences. Only the trunk blocks: the
 player walks behind the leaves. Outdoor plants and trees go in
 `scenes/foliage/`. Doors pair by
 door id, so only one outdoor area with a `trailer` door should be in a scene.
+
+**Ghost homes** (`scenes/ghost_home/`, art in `art/ghost_home/`) are the
+small fairy houses that caught ghosts will live in: one scene per home, no
+wider than one 16 px tile. The first is `fairy_tree.tscn` (art 16x32), a
+solid Prop with a **16x8** footprint at its base and Center On Tile ticked,
+so it snaps to a tile and the player walks behind its top. For now they're
+only scenery: no ghost moves in yet.
 
 ## Switchables
 

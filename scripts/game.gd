@@ -19,7 +19,7 @@ extends Node2D
 const GhostScene := preload("res://scenes/ghost.tscn")
 ## Items the player starts with, by id (see res://items/). Stackable ones
 ## (holy water) start as a full stack.
-const STARTING_ITEMS: Array[StringName] = [&"lighter", &"thermometer", &"emf_reader", &"doll", &"uv_light", &"fog_machine", &"holy_water", &"journal"]
+const STARTING_ITEMS: Array[StringName] = [&"lighter", &"thermometer", &"emf_reader", &"doll", &"uv_light", &"fog_machine", &"holy_water"]
 
 ## The running game, so items can find the house, ghost, etc.
 static var current: Game
@@ -27,10 +27,17 @@ static var current: Game
 ## ends up (see _end_job).
 const HOME_SCENE := "res://scenes/home.tscn"
 ## The toolbar carried between scenes (home to a job and back): one entry
-## per slot, null for an empty one, else {id, count, ghost_type} (see
+## per slot, null for an empty one, else {id, count, ghost_type, captured} (see
 ## _save_toolbar). Empty until the player first leaves home, so a new game
 ## starts with STARTING_ITEMS.
 static var carried_toolbar: Array = []
+## The size of the glove box to start with: 3 rows in its window. It grows a row
+## at a time if it ever fills up, so nothing is lost.
+const GLOVE_BOX_SLOTS := 27
+## What's in the glove box on the trailer's dashboard (see GloveBox): the
+## items that didn't fit in the toolbar at the end of a job. Kept from
+## scene to scene, so it's the same glove box at home and on a job.
+static var glove_box := Inventory.new(GLOVE_BOX_SLOTS)
 
 ## Tick for the home scene: safe, no ghost, no sanity bar, and the driver
 ## seat's job list works. Untick for a job (a haunted house).
@@ -145,6 +152,8 @@ var craft_menu: CraftMenu
 var confirm_menu: ConfirmMenu
 ## The driver seat's job list (see JobMenu), built in _ready.
 var job_menu: JobMenu
+## The glove box's window (see GloveBoxMenu), built in _ready.
+var glove_box_menu: GloveBoxMenu
 ## True from starting the ritual on (it can only happen once).
 var ritual_started := false
 ## True while a ritual outside the ghost's favourite room is fizzling out.
@@ -157,9 +166,9 @@ var _fade: ColorRect
 var _traveling := false
 ## True once the player is on her way to another scene (a job, or home).
 var _leaving := false
-## The "The door won't open!" message (see _show_locked_message).
-var _locked_label: Label
-var _locked_tween: Tween
+## The message at the bottom of the screen (see _show_message).
+var _message_label: Label
+var _message_tween: Tween
 ## The Darkness colour indoors at night (from the scene); outdoor areas have
 ## their own.
 var _inside_darkness := Color.BLACK
@@ -225,6 +234,9 @@ func _ready() -> void:
 	job_menu = JobMenu.new()
 	$HUD.add_child(job_menu)
 	$HUD.move_child(job_menu, game_over_panel.get_index())
+	glove_box_menu = GloveBoxMenu.new()
+	$HUD.add_child(glove_box_menu)
+	$HUD.move_child(glove_box_menu, game_over_panel.get_index())
 	var time_dial := TimeDial.new()
 	$HUD.add_child(time_dial)
 	$HUD.move_child(time_dial, craft_menu.get_index())  # under the menus
@@ -368,6 +380,7 @@ func _end_job(outcome: String, wait := -1.0) -> void:
 	journal_panel.close()
 	craft_menu.close()
 	confirm_menu.close()
+	glove_box_menu.close()
 	if OS.is_debug_build():
 		print("[debug] Job over. %s Driving home." % outcome)
 	await get_tree().create_timer(end_wait if wait < 0.0 else wait).timeout
@@ -392,19 +405,48 @@ func ask_abandon_job() -> void:
 
 ## Puts every item she set down on the job (on the floor, on a table, in
 ## the trailer...) back in her toolbar, so nothing is left behind when she
-## drives home. Lit, burnt or sealed jars aren't items any more, so they stay.
-## Anything that doesn't fit (a full toolbar) is left.
+## drives home. Lit or burnt jars aren't items any more, so they stay. A jar
+## with the ghost sealed in it comes first (if the job ended before she took it).
+## Anything that doesn't fit (a full toolbar) goes in the glove box.
 func _collect_items() -> void:
+	for jar: GhostJar in get_tree().get_nodes_in_group(GhostJar.GROUP):
+		if jar.state == GhostJar.State.CAPTURED:
+			take_captured_jar(jar)
 	for node in get_tree().root.find_children("*", "Node2D", true, false):
 		if not ("item" in node):
 			continue
 		var item := node.get("item") as ItemInstance
 		if item == null or item.world_node != node:
 			continue
-		if player.inventory.add_item(item):
-			node.queue_free()
-		elif OS.is_debug_build():
-			print("[debug] No room to collect the %s." % item.data.id)
+		if not player.inventory.add_item(item):
+			stash_in_glove_box(item)
+		node.queue_free()
+
+
+## Puts `item` in the glove box on the trailer's dashboard, for when the
+## toolbar is full (see GloveBox). It always fits.
+func stash_in_glove_box(item: ItemInstance) -> void:
+	# A fresh copy, like items carried between scenes (see _save_toolbar).
+	var copy := _item_from_entry(_entry_for(item))
+	if not glove_box.has_room_for(copy):
+		glove_box.slots.resize(glove_box.slots.size() + GloveBoxMenu.COLUMNS)
+	glove_box.add_item(copy)
+	if OS.is_debug_build():
+		print("[debug] The %s went in the glove box." % item.data.id)
+
+
+## The ghost is sealed in `jar`: the player takes it off the floor into her
+## toolbar, as a jar that shows the ghost and can't be put down (see
+## CandleItem.captured). With a full toolbar it goes in the glove box.
+func take_captured_jar(jar: GhostJar) -> void:
+	if jar.is_queued_for_deletion():
+		return
+	var item := ItemDB.create(&"ghost_jar") as CandleItem
+	item.ghost_type = jar.ghost_type
+	item.captured = true
+	if not player.pick_up(item):
+		stash_in_glove_box(item)
+	jar.queue_free()
 
 
 # --- The ritual -----------------------------------------------------------------
@@ -501,7 +543,8 @@ func _fizzle_ritual(jar: GhostJar, room: String) -> void:
 		player.set_in_menu(false)
 
 
-## The ritual's cutscene: "build", then "success" (and the win screen) or
+## The ritual's cutscene: "build", then "success" (she takes the jar with the
+## ghost in it, and the job ends) or
 ## "fail" (its catch_player key ends the game: caught_player -> game over).
 func _run_ritual(jar: GhostJar) -> void:
 	_cutscene = _start_cutscene(jar)
@@ -513,6 +556,8 @@ func _run_ritual(jar: GhostJar) -> void:
 		return
 	await _cutscene.play(&"success")
 	if not is_game_over:
+		jar.capture()  # (in case the animation didn't get to it)
+		take_captured_jar(jar)
 		_end_job("Captured the %s in %d seconds." % [
 			GhostBehavior.type_name(ghost_type), int(survived_time)])
 
@@ -605,7 +650,9 @@ func go_through(door: Door) -> void:
 		push_warning("Door %s has no other door with door_id \"%s\"" % [door.name, door.door_id])
 		return
 	if is_door_locked(door):
-		_show_locked_message()
+		_show_message("The door won't open!")
+		if OS.is_debug_build():
+			print("[debug] The door is locked - the ghost is hunting")
 		return
 	_traveling = true
 	player.set_in_menu(true)  # no walking or using things mid-fade
@@ -633,34 +680,33 @@ func is_door_locked(door: Door) -> bool:
 	return ghost != null and ghost.is_hunting and outside_area_at(door.global_position) == null
 
 
-## Shows "The door won't open!" at the bottom of the screen for a moment.
-func _show_locked_message() -> void:
-	if _locked_label == null:
-		_locked_label = Label.new()
-		_locked_label.text = "The door won't open!"
-		_locked_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+## Shows `text` ("The door won't open!") at the bottom of the screen for a
+## moment.
+func _show_message(text: String) -> void:
+	if _message_label == null:
+		_message_label = Label.new()
+		_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		# The pixel font (see MenuWindow.PIXEL_THEME), with a 1-pixel drop
 		# shadow so it reads over the house.
-		_locked_label.theme = MenuWindow.PIXEL_THEME
-		_locked_label.add_theme_color_override("font_color", Color(0.9, 0.3, 0.35))
-		_locked_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-		_locked_label.add_theme_constant_override("shadow_offset_x", 3)
-		_locked_label.add_theme_constant_override("shadow_offset_y", 3)
-		_locked_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_locked_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-		_locked_label.offset_top = -140.0
-		_locked_label.offset_bottom = -110.0
-		_locked_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		$HUD.add_child(_locked_label)
-		$HUD.move_child(_locked_label, game_over_panel.get_index())  # under the end screen
-	if _locked_tween:
-		_locked_tween.kill()
-	_locked_label.modulate.a = 1.0
-	_locked_tween = create_tween()
-	_locked_tween.tween_interval(1.2)
-	_locked_tween.tween_property(_locked_label, "modulate:a", 0.0, 0.6)
-	if OS.is_debug_build():
-		print("[debug] The door is locked - the ghost is hunting")
+		_message_label.theme = MenuWindow.PIXEL_THEME
+		_message_label.add_theme_color_override("font_color", Color(0.9, 0.3, 0.35))
+		_message_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+		_message_label.add_theme_constant_override("shadow_offset_x", 3)
+		_message_label.add_theme_constant_override("shadow_offset_y", 3)
+		_message_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_message_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		_message_label.offset_top = -140.0
+		_message_label.offset_bottom = -110.0
+		_message_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		$HUD.add_child(_message_label)
+		$HUD.move_child(_message_label, game_over_panel.get_index())  # under the end screen
+	_message_label.text = text
+	if _message_tween:
+		_message_tween.kill()
+	_message_label.modulate.a = 1.0
+	_message_tween = create_tween()
+	_message_tween.tween_interval(1.2)
+	_message_tween.tween_property(_message_label, "modulate:a", 0.0, 0.6)
 
 
 ## Sets the camera limits and the darkness for wherever the player is: the
@@ -710,27 +756,36 @@ func _give_starting_items() -> void:
 		var entry: Variant = carried_toolbar[slot]
 		if entry == null:
 			continue
-		var item := ItemDB.create(entry.id, entry.count)
-		if item is CandleItem:
-			(item as CandleItem).ghost_type = entry.ghost_type
-		player.inventory.add_item(item, slot)
+		player.inventory.add_item(_item_from_entry(entry), slot)
 
 
 ## Notes what's in the player's toolbar (carried_toolbar), so the next scene
-## (a job, or home again) can hand it back. Each item is remade fresh there: its id, how many, and a
-## jar's ghost type come along (not, say, journal marks - every job starts a
-## clean journal page). Anything set down at home stays behind.
+## (a job, or home again) can hand it back. Each item is remade fresh there:
+## its id, how many, and a jar's ghost type (and whether it's caught in there)
+## come along. (Journal marks don't: every job starts a clean page.) Anything set down at home stays behind.
 func _save_toolbar() -> void:
 	carried_toolbar = []
 	for item in player.inventory.slots:
-		if item == null:
-			carried_toolbar.append(null)
-			continue
-		carried_toolbar.append({
-			id = item.data.id,
-			count = item.count,
-			ghost_type = (item as CandleItem).ghost_type if item is CandleItem else 0,
-		})
+		carried_toolbar.append(_entry_for(item) if item else null)
+
+
+## What's kept of `item` when it's remade fresh (see carried_toolbar).
+func _entry_for(item: ItemInstance) -> Dictionary:
+	return {
+		id = item.data.id,
+		count = item.count,
+		ghost_type = (item as CandleItem).ghost_type if item is CandleItem else 0,
+		captured = item is CandleItem and (item as CandleItem).captured,
+	}
+
+
+## A fresh item from an _entry_for entry.
+func _item_from_entry(entry: Dictionary) -> ItemInstance:
+	var item := ItemDB.create(entry.id, entry.count)
+	if item is CandleItem:
+		(item as CandleItem).ghost_type = entry.ghost_type
+		(item as CandleItem).captured = entry.captured
+	return item
 
 
 ## Called by the job list (see JobMenu) when the player picks `job` (a

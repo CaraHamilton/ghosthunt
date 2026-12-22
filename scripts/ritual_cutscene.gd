@@ -12,7 +12,7 @@ extends Node2D
 ##             how long that takes.
 ##   success - the right candle: the ghost turns into its calmed form
 ##             (calm_ghost), then is sucked into the jar and sealed in
-##             (capture_ghost, 2s in). The win screen shows when it ends.
+##             (capture_ghost, 2s in). When it ends, the player takes the jar.
 ##   fail    - the wrong candle: the ghost turns into its chase form
 ##             (enrage_ghost) and the candle burns out (burn_candle); then
 ##             it's game over (catch_player).

@@ -26,7 +26,7 @@ craft table works, and items can be set down in the trailer and on the plot.
   `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
   the hunt starts in the trailer in the yard.
 - **The toolbar comes along**, both ways: every slot keeps what was in it
-  (a jar keeps its ghost type). Items are remade fresh, so the journal
+  (a jar keeps its ghost type). Items are remade fresh. The journal
   starts a clean page. Only a new game starts with the starting toolbar;
   after that, whatever was used up on a job (holy water, a burnt candle)
   stays used up. Anything set down **at home** is left behind when she
@@ -43,9 +43,23 @@ craft table works, and items can be set down in the trailer and on the plot.
 - **Collecting your things:** however a job ends, every item she set down
   on the job (on the floor, on a table, in the trailer) goes back into her
   toolbar on the way home ("Collecting your things and driving home...").
-  Lit, burnt or sealed jars aren't items any more, so they stay. If the
-  toolbar is full, what doesn't fit is left. This is `_collect_items` in
-  `scripts/game.gd`.
+  Lit or burnt jars aren't items any more, so they stay. If the
+  toolbar is full, what doesn't fit goes in the glove box. This is
+  `_collect_items` in `scripts/game.gd`.
+- **Glove box:** the small door on the trailer's dashboard, below the
+  steering wheel (`scripts/glove_box.gd` on
+  `scenes/furniture/rv/dashboard.tscn`). It holds whatever didn't fit in the
+  toolbar at the end of a job, caught ghosts included, and it's the same glove
+  box at home and on a job. Click the door (**Door Area**, plus **2 px**
+  around it, **Click Margin**), or press E next to it, to open a window laid
+  out like a Stardew Valley chest: its slots sit right above the toolbar.
+  Clicking an item moves the whole stack into the toolbar. **Items only come
+  out**: nothing can be put in. With a full toolbar the item stays put and the
+  toolbar flashes red. Esc (B on a controller) closes it. It has **27 slots**
+  (`GLOVE_BOX_SLOTS` in `scripts/game.gd`) and grows a row of 9 when it's
+  full, so nothing is lost; past 5 rows the window scrolls
+  (`scripts/ui/glove_box_menu.gd`). It's emptied when the game is closed (there
+  are no saves yet).
 
 ### Time of day
 
@@ -87,7 +101,7 @@ change both.
 ## The goal
 
 1. Find the ghost's **favourite room** (the coldest room).
-2. Collect evidence and mark it in the **journal** until one ghost type is
+2. Collect evidence and mark it in the **journal** (I) until one ghost type is
    left.
 3. Take that ghost's **candle** from the craft table in the trailer. (at
    home before setting off, or on the job) It
@@ -124,7 +138,8 @@ change both.
      its calm form (1.5 s). 2 s in it's **sucked into the jar** (it shrinks
      into it and fades, over 0.6 s), the lid goes on, and the jar shows
      the ghost sealed inside. Then you win, with the camera still zoomed
-     in. The jar stays on the floor.
+     in, and the jar goes from the floor into your toolbar
+     (see [Candles](#candles-ghost-jars)).
    - **Wrong candle** (`fail`): the ghost flares white and turns into its
      **chase animation** (0.8 s, `enrage_ghost`), the camera shakes, and
      the candle burns out (the jar is left open and empty). 1.6 s in it's
@@ -158,7 +173,7 @@ Defined in `scripts/evidence.gd`. Each ghost type's script turns its 3 on
 ## Starting toolbar
 
 Lighter, thermometer, EMF reader, doll, UV light, fog machine, holy water
-(10 flasks), journal. Set in `STARTING_ITEMS` in `scripts/game.gd`; each
+(10 flasks). Set in `STARTING_ITEMS` in `scripts/game.gd`; each
 item's settings are in `items/*.tres`. It's what the player has at home;
 a job starts with whatever she brought from home (see
 [Home and jobs](#home-and-jobs)).
@@ -198,6 +213,7 @@ Code: `ItemPickup.floor_frame_region`. The UV light uses this.
 | Put the selected item down | Q (hold to see the tile, let go to place), or right click | Y (hold, let go to place) |
 | Change toolbar slot | 1–9 / mouse wheel | LB / RB |
 | Aim holy water | Mouse | Right stick |
+| Open or close the journal | I | B |
 | Close a window | Esc | B |
 
 The game switches between the two automatically: it hides the mouse
@@ -350,9 +366,14 @@ holy water can't be put down. The `thrown` frames loop
 while a flask flies.
 
 ### Journal
-F opens the journal. Mark each kind of evidence **found** (✓) or **ruled
-out** (✗). It lists the ghost types that still fit. F or Esc (X or B on a
-controller) closes it; there's no Close button.
+The journal isn't an item: **I** (B on a controller) opens it at any time,
+whatever is in hand, at home too (the `open_journal` action in Project
+Settings → Input Map). The player can't move while it's open, but the game
+keeps running. Mark each kind of evidence **found** (✓) or **ruled
+out** (✗). It lists the ghost types that still fit. I or Esc (B on a
+controller) closes it; there's no Close button. The marks last for the whole
+job; each job starts a clean page (`scripts/journal.gd`, shown by
+`scripts/ui/journal_panel.gd`).
 
 ### Candles (ghost jars)
 Taken from the **craft table** in the trailer, one candle per ghost type,
@@ -368,13 +389,21 @@ the ritual (see [The goal](#the-goal)).
   out or the ghost is sealed in.
 - Burnt out (wrong candle or wrong room), the jar stays open and empty for
   **3 s** (`burned_linger`), then fades over **1 s** and frees its tile.
-- With the ghost sealed inside, it stays on the floor for good.
+- **A caught ghost goes into the toolbar:** when the ritual succeeds, the
+  player takes the jar off the floor (`take_captured_jar` in
+  `scripts/game.gd`): into the selected slot if it's empty, else the first
+  empty one. Its icon shows that ghost in the jar, it comes home and along to
+  later jobs, and it **can't be put down** (`captured` in
+  `scripts/tools/candle_item.gd`).
+  With a full toolbar it goes in the **glove box** instead (see
+  [Home and jobs](#home-and-jobs)).
 - Floor only: not on tables, not outside.
 - **Art:** `art/overworld/ghost_jar.png`, rows of 16×16 frames. Which row
-  is which is under **Sheet rows** on `scenes/ghost_jar.tscn`: unlit 0,
-  lit 1 (the flame, 3 frames), burned 2, and the sealed look per ghost
-  type in **Captured Rows** (type name in lower case → row). Only
-  `jester` (row 4) exists so far, and every ghost type uses it until it
-  has its own (`default_captured`). To add one, draw its row, then add
-  e.g. `banshee` → 5 to Captured Rows.
-- Toolbar icon: the unlit frame of the same sheet (`items/ghost_jar.tres`).
+  is which: unlit 0, lit 1 (the flame, 3 frames) and burned 2 are under
+  **Sheet rows** on `scenes/ghost_jar.tscn`; each caught ghost's row is in
+  `CAPTURED_ROWS` in `scripts/interactables/ghost_jar.gd` (rows 4-15, in the
+  order of the Aseprite file's tags). **Heretic** and **Phantom** have no
+  row yet, so they show the closed, empty jar (row 3, `CLOSED_ROW`). To add
+  one, draw its row, then add a line to `CAPTURED_ROWS`.
+- Toolbar icon: the unlit frame of the same sheet (`items/ghost_jar.tres`),
+  or the caught ghost's row.

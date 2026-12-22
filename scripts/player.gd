@@ -90,7 +90,7 @@ var selected_item: ItemInstance:
 		return inventory.get_item(selected_slot)
 
 ## After closing a menu, ignore the use button until it's released, so the
-## press that closed the journal doesn't instantly reopen it.
+## press that closed it doesn't also use the item in hand.
 var _use_blocked_until_release := false
 ## Outlines the tile Q would place the selected item on.
 var _place_highlight: PlaceHighlight
@@ -189,6 +189,12 @@ func _nudge_around_corners(input: Vector2, delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if is_dead or in_menu:
+		return
+	# I (B on a controller) opens the journal; the window closes itself.
+	if event.is_action_pressed("open_journal"):
+		if not is_lighting:
+			Game.current.journal_panel.open(self)
+		get_viewport().set_input_as_handled()
 		return
 	for i in TOOLBAR_SLOTS:
 		if event.is_action_pressed("tool_slot_%d" % (i + 1)):
@@ -355,9 +361,10 @@ func _place_spot_at(cell: Vector2i, on_surfaces: bool) -> Dictionary:
 
 
 ## True if the selected item can be put down (not empty, and not an item
-## like the journal that never leaves your hands - ItemData.can_place).
+## like holy water or a jar with a ghost in it, which are never put down -
+## ItemInstance.can_be_placed).
 func can_place_selected() -> bool:
-	return selected_item != null and selected_item.data.can_place
+	return selected_item != null and selected_item.can_be_placed()
 
 
 ## Places the selected item (one of a stack) on the tile in front of us -
@@ -366,7 +373,7 @@ func place_selected() -> void:
 	if selected_item == null:
 		return
 	if not can_place_selected():
-		_place_highlight.flash_blocked()  # (the journal can't be put down)
+		_place_highlight.flash_blocked()  # (holy water, a caught ghost)
 		return
 	var spot := place_spot()
 	if not spot.ok:
@@ -531,7 +538,7 @@ func right_click_target(point: Vector2) -> Dictionary:
 		if not blocked.is_empty():
 			return {kind = &"place", spot = blocked, rect = blocked.rect}
 	# Holding something that can be put down: our own tile (we're in the
-	# way) or too far - red. Empty-handed (or holding the journal), only
+	# way) or too far - red. Empty-handed (or holding something that can't), only
 	# placed tools to pick up get an outline.
 	if placeable:
 		var cell := house.tile_at(point)

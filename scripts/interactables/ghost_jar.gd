@@ -15,22 +15,45 @@ extends Node2D
 ##               turns on her), or the wrong room (3s in). It stays
 ##               `burned_linger` seconds, then fades away and frees its tile.
 ##   <captured> - the right candle: the calmed ghost is sucked in (see
-##               capture) and the lid goes on, showing the ghost inside. It
-##               stays on the floor. Each ghost type has its own row (see
-##               captured_rows); a type without one uses `default_captured`.
+##               capture) and the lid goes on, showing the ghost inside. Then
+##               the player takes it (Game.take_captured_jar). Each ghost type
+##               has its own row (see CAPTURED_ROWS); a type without one
+##               shows the closed, empty jar.
 ##
 ## The art (art/overworld/ghost_jar.png) is exported from Aseprite by rows,
 ## 16x16 frames, the object standing on the bottom of each frame. Which row
-## is which is set in the Sheet rows settings below. A row's frames play as
+## is which is set in CAPTURED_ROWS and the Sheet rows settings below. A row's frames play as
 ## an animation (left to right, up to the first empty frame).
 
 ## Every jar on the floor is in this group (the lighter looks here).
 const GROUP := &"ghost_jars"
+## The art, for the toolbar icon of a jar with a ghost in it.
+const ART := preload("res://art/overworld/ghost_jar.png")
 ## Size (px) of each frame of the art sheet.
 const FRAME_SIZE := Vector2(16, 16)
+## The look once a ghost is sealed inside, by ghost type -> its row in the art
+## sheet, counting from 0 at the top (the order of the tags in
+## ghost_jar.aseprite). Used on the floor and for the toolbar icon (see
+## CandleItem). Add a line here as each type gets its art.
+const CAPTURED_ROWS := {
+	GhostBehavior.Type.POLTERGEIST: 4,
+	GhostBehavior.Type.SENTRY: 5,
+	GhostBehavior.Type.BELDAM: 6,
+	GhostBehavior.Type.FAE: 7,
+	GhostBehavior.Type.FURY: 8,
+	GhostBehavior.Type.ACOLYTE: 9,
+	GhostBehavior.Type.HELL_HOUND: 10,
+	GhostBehavior.Type.IMP: 11,
+	GhostBehavior.Type.BANSHEE: 12,
+	GhostBehavior.Type.WRAITH: 13,
+	GhostBehavior.Type.MARIONETTE: 14,
+	GhostBehavior.Type.WENDIGO: 15,
+}
+## The row for any ghost type without its own yet: the closed, empty jar.
+const CLOSED_ROW := 3
 
 ## The art sheet (rows of 16x16 frames - see the Sheet rows settings).
-@export var art: Texture2D = preload("res://art/overworld/ghost_jar.png")
+@export var art: Texture2D = ART
 ## Frames per second of a row with more than one frame (the flame).
 @export var fps := 6.0
 ## How long (seconds) it stays burned before fading away.
@@ -43,12 +66,6 @@ const FRAME_SIZE := Vector2(16, 16)
 @export var unlit_row := 0
 @export var lit_row := 1
 @export var burned_row := 2
-## The look once a ghost is sealed inside, by ghost type: the type's name in
-## lower case ("banshee", "hell_hound"...) -> its row. Add a row here as
-## each type gets its art.
-@export var captured_rows: Dictionary[String, int] = {"jester": 4}
-## The captured look for any ghost type without its own row yet.
-@export var default_captured := "jester"
 @export_group("")
 
 enum State { UNLIT, LIT, BURNED, CAPTURED }
@@ -155,7 +172,7 @@ func burn_out() -> void:
 
 ## The ghost is sealed inside (the end of a successful ritual - see
 ## RitualCutscene.capture_ghost): the lid goes on and it shows the ghost's
-## own captured look. It stays on the floor.
+## own captured look. The player takes it when the cutscene ends.
 func capture() -> void:
 	if state == State.CAPTURED:
 		return
@@ -165,11 +182,9 @@ func capture() -> void:
 	Sfx.play("ritual/capture", global_position)
 
 
-## The captured look for this jar's ghost type: its own row's name if
-## captured_rows has one, else default_captured.
-func captured_animation() -> StringName:
-	var own := GhostBehavior.Type.keys()[ghost_type].to_lower() as String
-	return StringName(own if captured_rows.has(own) else default_captured)
+## Which row of the art shows a `type` ghost sealed inside.
+static func captured_row(type: GhostBehavior.Type) -> int:
+	return CAPTURED_ROWS.get(type, CLOSED_ROW)
 
 
 func _update_art() -> void:
@@ -181,16 +196,15 @@ func _update_art() -> void:
 		State.BURNED:
 			sprite.play(&"burned")
 		State.CAPTURED:
-			sprite.play(captured_animation())
+			sprite.play(&"captured")
 	flame_light.visible = state == State.LIT
 
 
 ## Builds the animations from `art`: down, down_lit and burned from their
-## rows, plus one per entry in captured_rows.
+## rows, plus captured for this jar's ghost type.
 func _build_frames() -> SpriteFrames:
-	var rows := {&"down": unlit_row, &"down_lit": lit_row, &"burned": burned_row}
-	for tag: String in captured_rows:
-		rows[StringName(tag)] = captured_rows[tag]
+	var rows := {&"down": unlit_row, &"down_lit": lit_row, &"burned": burned_row,
+		&"captured": captured_row(ghost_type)}
 	var image := art.get_image()
 	if image and image.is_compressed():
 		image.decompress()

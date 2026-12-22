@@ -10,7 +10,7 @@ extends RefCounted
 ##   Left stick / D-pad  walk               A        use / pick up (E)
 ##   X or right trigger  use held item (F)  Y        hold to aim, let go to place (Q)
 ##   LB / RB             previous / next toolbar slot
-##   Right stick         aim holy water     B        close a window (Esc)
+##   Right stick         aim holy water     B        open the journal (I), close a window (Esc)
 ##   Start               try again after game over (R)
 ## In windows, the D-pad or left stick moves between buttons and A presses.
 

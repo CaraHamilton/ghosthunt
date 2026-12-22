@@ -72,15 +72,16 @@ func _draw() -> void:
 		if item:
 			item.draw_icon(self, rect.grow(-(SLOT_SIZE - ICON_SIZE) / 2.0 * ART_SCALE))
 			if item.count > 1:
-				_draw_count(item.count, rect.end - COUNT_INSET * ART_SCALE)
+				draw_count(self, item.count, rect.end - COUNT_INSET * ART_SCALE)
 	# The highlight is centred on the selected slot (it can be bigger than it).
 	var selected := slot_rect(player.selected_slot)
 	draw_texture(SELECT, selected.get_center() - SELECT.get_size() / 2.0)
 
 
-## Draws `count` in pixel digits (DIGITS), its bottom-right corner at
-## `corner` (screen pixels relative to the toolbar).
-func _draw_count(count: int, corner: Vector2) -> void:
+## Draws `count` in pixel digits (DIGITS) on `canvas` (this toolbar, or a slot
+## in the glove box's window), its bottom-right corner at `corner` (screen
+## pixels relative to it).
+func draw_count(canvas: CanvasItem, count: int, corner: Vector2) -> void:
 	var vertical := DIGITS.get_height() > DIGITS.get_width()
 	var cell := Vector2(DIGITS.get_width(), DIGITS.get_height() / 10.0) if vertical \
 		else Vector2(DIGITS.get_width() / 10.0, DIGITS.get_height())
@@ -89,5 +90,5 @@ func _draw_count(count: int, corner: Vector2) -> void:
 	for i in range(text.length() - 1, -1, -1):
 		var index := DIGIT_ORDER.find(text[i])
 		var source := Rect2(Vector2(0, cell.y * index) if vertical else Vector2(cell.x * index, 0), cell)
-		draw_texture_rect_region(DIGITS, Rect2(Vector2(right - cell.x, corner.y - cell.y), cell), source)
+		canvas.draw_texture_rect_region(DIGITS, Rect2(Vector2(right - cell.x, corner.y - cell.y), cell), source)
 		right -= DIGIT_STEP * ART_SCALE
