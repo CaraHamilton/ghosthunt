@@ -62,6 +62,22 @@ tiles, set Size to the tiles across and down x 16, or the player stops at
 the old edge. Extra ground has to go right of or below the root node's
 origin, as Size is measured from there.
 
+**Cobblestone walls** (art in `art/natural_walls/`) are tiles, painted on the
+home plot's **Walls** layer from `home_plot_tileset.tres`:
+
+- **Cobblestone wall:** the left column is a wall running left to right,
+  2 tiles tall (its top, then its front). The right column is a wall running
+  up and down.
+- **Cobblestone corner:** the top-left corner, 2x3 tiles. Flip it (X while
+  painting) for the top-right one. Its right side joins a left-to-right wall
+  and its bottom joins an up-and-down one.
+- **What blocks:** only the wall's base. The upper tile of a left-to-right
+  wall doesn't, so the player can walk behind it and is hidden by it; the
+  corner blocks along its slant. That's the Physics Layer 0 shape on each tile.
+- **What's in front:** each tile's **Y Sort Origin** is set to the wall's
+  base, so the player is drawn behind or in front correctly. Copy both
+  settings when adding similar walls.
+
 **Fences** (`scenes/furniture/fence.tscn`, art
 `art/furniture/fences/fence.png`) mark out boundaries outdoors, in the yard
 or the home plot. Each piece is one 16 px tile of fence, a solid Prop with
