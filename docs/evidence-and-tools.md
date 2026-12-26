@@ -34,7 +34,7 @@ craft table works, and items can be set down in the trailer and on the plot.
   gone.
 - **After a job:** there's no end screen. Once a caught ghost has
   a home (see below), it catches the player (a failed ritual included), or the **sun comes
-  up** (frame 0), the game waits **2 s** (**End Wait** on the Game node),
+  up** (frame 0), the game waits **2 s** (`END_WAIT` in `scripts/game.gd`),
   then drives home by itself to the trailer on the home plot. (After
   choosing a home there's no 2 s wait. A sunrise during the ritual doesn't
   end the job: the ritual plays out first.)
@@ -54,9 +54,9 @@ craft table works, and items can be set down in the trailer and on the plot.
   than one home to choose from, an arrow next to it goes to the next one.
   Homes that are full (**6** ghosts, **Max Ghosts**) aren't offered. Esc
   doesn't skip it, and the clock stops meanwhile
-  (`scripts/ui/home_picker.gd`). The plot is lit by **Home View Light** on the
-  Game node, so it's easy to see at night. If every home is full it says
-  "There is no home for this <type>" for **3 s** (**No Home Wait**), the job
+  (`scripts/ui/home_picker.gd`). The plot is lit by `HOME_VIEW_LIGHT` in
+  `scripts/game.gd`, so it's easy to see at night. If every home is full it says
+  "There is no home for this <type>" for **3 s** (`NO_HOME_WAIT`, same script), the job
   ends and **the ghost is lost**. See Ghost homes in
   [house-objects.md](house-objects.md) for what they do there.
 - **Starting with a clean save (testing):** tick **Debug Clean Save** (off;
@@ -96,7 +96,7 @@ craft table works, and items can be set down in the trailer and on the plot.
 
 The dial in the top-right corner shows the time. Its pointer steps
 clockwise through **24 frames** (one per hour), each lasting **30 s** of
-real time (**Clock Seconds Per Frame** on the Game node), so a whole day is
+real time (`SECONDS_PER_FRAME` in `scripts/day_clock.gd`), so a whole day is
 **12 minutes**. Frame 0 is the pointer straight up.
 
 | Frames | Time | Light |
@@ -108,26 +108,26 @@ real time (**Clock Seconds Per Frame** on the Game node), so a whole day is
 | 23 | Dawn | The light comes up from dark to **40%**; jobs can still be started |
 
 With the defaults that's **6 minutes** from dusk to sunrise (frames 12-23)
-to finish a job. The settings are **Clock Dusk Frame** (12, also when jobs
-open), **Clock Night Frame** (14), **Clock Dawn Frame** (23), **Clock Dawn
-Light** (0.4, how light it is at sunrise, so the lightest a job gets) and
-**Clock Day Frame** (1, when full daylight is back). A new game starts on **Clock Start Frame** (0, so it
-opens at sunrise). The time carries on across home, the drive and jobs,
+to finish a job. These are set at the top of
+`scripts/day_clock.gd`, once for every scene: `DUSK_FRAME` (12, also when
+jobs open), `NIGHT_FRAME` (14), `DAWN_FRAME` (23), `DAWN_LIGHT` (0.4, how
+light it is at sunrise, so the lightest a job gets) and `DAY_FRAME` (1, when
+full daylight is back). A new game starts on **Clock Start Frame** (0, so it
+opens at sunrise; on the Game node, in the scene the game starts in). The time carries on across home, the drive and jobs,
 and stops while a job is ending.
 
-- **Outdoors**, full daylight is **Day Light** (white, no darkening); at
+- **Outdoors**, full daylight is `DAY_LIGHT` (white, no darkening); at
   night each outdoor area uses its own **Darkness** (see
   `docs/house-objects.md`).
 - **Indoors** (the house, and outdoor areas with **Same Darkness As House**
-  ticked, like the trailer), daylight is dimmer: **Indoor Day Light**
+  ticked, like the trailer), daylight is dimmer: `INDOOR_DAY_LIGHT`
   (0.72, 0.7, 0.68). At night it's the Darkness node's colour.
 
 The clock is `scripts/day_clock.gd`; `_update_daylight` in
 `scripts/game.gd` fades the Darkness colour. The dial is
 `scripts/ui/time_dial.gd`, drawing `art/overlay/time_dial_full.png`
-(exported at 3x, shown 1:1). All the Clock settings are on the Game node in
-both `scenes/home.tscn` and `scenes/main.tscn`: each scene uses its own, so
-change both.
+(exported at 3x, shown 1:1). The colours above are in
+`scripts/day_clock.gd` too.
 
 ## The goal
 
@@ -145,9 +145,9 @@ change both.
    can't move:
    - The moment you say Yes, the ghost **stops where it is** and, if it's
      showing (in a hunt, say), **fades out over 1 s**
-     (`ritual_ghost_fade_out` on the Game node). **Lighting the candle
+     (`RITUAL_GHOST_FADE_OUT` in `scripts/game.gd`). **Lighting the candle
      ends a hunt** (in the favourite room; see Wrong room below).
-   - After **0.5 s** (`ritual_light_delay` on the Game node), she lights
+   - After **0.5 s** (`RITUAL_LIGHT_DELAY` in `scripts/game.gd`), she lights
      it (her lighting motion - see [Lighter](#lighter)) and **stays where
      she is**.
    - The camera **slowly zooms in** very slightly, just enough to show
@@ -337,7 +337,7 @@ arrived.
 ### EMF reader
 Reads 0–5 within **32 px** of where the ghost did something. The EMF comes
 from what the ghost did, never from the ghost itself, and fades after
-**60 s** (`emf_duration` in `game.gd`).
+**60 s** (`EMF_DURATION` in `scripts/game.gd`).
 
 | What the ghost did | Level | Chance it's a **5** instead (EMF 5 types only) |
 |---|---|---|

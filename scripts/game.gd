@@ -31,9 +31,30 @@ const HOME_SCENE := "res://scenes/home.tscn"
 const HOME_PLOT_SCENE := "res://scenes/outside/home_plot.tscn"
 ## Where the plot is put on a job while choosing: far from the house and yard.
 const HOME_VIEW_SPOT := Vector2(0, 8000)
+## How the plot is lit while choosing (white = full daylight), so the homes
+## are easy to see at night.
+const HOME_VIEW_LIGHT := Color(0.85, 0.85, 0.95)
+## How long (s) "There is no home for this ..." shows before the job ends,
+## when every ghost home is full.
+const NO_HOME_WAIT := 3.0
 ## At least this much space (px) between the ghost homes' rooms, as each
 ## area draws darkness 400 px around itself.
 const ROOM_GAP := 480.0
+## How long (s) EMF from something the ghost did lasts (see EMFSource).
+const EMF_DURATION := 60.0
+## The ritual: how long (seconds) the player waits, standing still, after
+## Yes to "Light the ... Candle?" before she lights it. Everything after
+## (the lighting motion, the cutscene) starts this much later.
+const RITUAL_LIGHT_DELAY := 0.5
+## How long (s) the game lingers after a job ends - the player caught, or
+## the ghost sealed in its jar - before fading to the drive home.
+const END_WAIT := 2.0
+## The ritual: how long (seconds) the ghost takes to fade out, where it
+## stops, after the player says Yes (if it was showing - in a hunt, say).
+const RITUAL_GHOST_FADE_OUT := 1.0
+## Debug: true shows the exact sanity percentage on the sanity bar (players
+## normally have to estimate it from the bar).
+const DEBUG_SHOW_SANITY_NUMBER := false
 ## The toolbar carried between scenes (home to a job and back): one entry
 ## per slot, null for an empty one, else {id, count, ghost_type} (see
 ## _save_toolbar). Empty until the player first leaves home, so a new game
@@ -55,9 +76,6 @@ static var glove_box := Inventory.new(GLOVE_BOX_SLOTS)
 # (Also handy for testing: Player -> Sanity -> Start Sanity.)
 ## Debug: draw the ghost faintly while it's invisible.
 @export var debug_show_ghost := false
-## Debug: show the exact sanity percentage on the sanity bar (players
-## normally have to estimate it from the bar).
-@export var debug_show_sanity_number := false
 ## Debug: start the game with sanity right at the point where the ghost is
 ## allowed to hunt (its hunt_sanity_threshold), to test hunts without waiting.
 @export var debug_start_at_hunt_threshold := false
@@ -69,27 +87,6 @@ static var glove_box := Inventory.new(GLOVE_BOX_SLOTS)
 @export var debug_clean_save := false
 @export_group("")
 
-## How long (s) EMF from something the ghost did lasts (see EMFSource).
-@export var emf_duration := 60.0
-## The ritual: how long (seconds) the player waits, standing still, after
-## Yes to "Light the ... Candle?" before she lights it. Everything after
-## (the lighting motion, the cutscene) starts this much later.
-@export var ritual_light_delay := 0.5
-## How long (s) the game lingers after a job ends - the player caught, or
-## the ghost sealed in its jar - before fading to the drive home.
-@export var end_wait := 2.0
-## The ritual: how long (seconds) the ghost takes to fade out, where it
-## stops, after the player says Yes (if it was showing - in a hunt, say).
-@export var ritual_ghost_fade_out := 1.0
-
-@export_group("Choosing a home")
-## How the home plot is lit while the player chooses where a caught ghost
-## lives (white = full daylight), so the homes are easy to see at night.
-@export var home_view_light := Color(0.85, 0.85, 0.95)
-## How long (s) "There is no home for this ..." shows before the job ends,
-## when every ghost home is full.
-@export var no_home_wait := 3.0
-
 @export_group("Sound")
 ## Untick to turn the background song/ambience off.
 @export var play_background_ambience := true
@@ -100,33 +97,11 @@ static var glove_box := Inventory.new(GLOVE_BOX_SLOTS)
 @export var background_volume_db := -10.0
 
 @export_group("Clock")
-## How many real seconds the time of day dial stays on each frame. The dial
-## has 24 frames, so a whole day takes 24 times this (30 s = a 12-minute day).
-@export var clock_seconds_per_frame := 30.0
 ## The dial frame a new game starts on (0 = pointer straight up, counting
-## clockwise, 0-23). Only used when the game first starts: after that the
-## time carries on from scene to scene.
+## clockwise, 0-23; 14 = nightfall). Only used when the game first starts:
+## after that the time carries on from scene to scene. (The rest of the
+## clock's numbers are at the top of day_clock.gd.)
 @export_range(0, 23) var clock_start_frame := 0
-## The frame dusk starts: the daylight starts fading out, and jobs can be
-## started from here until sunrise.
-@export_range(0, 23) var clock_dusk_frame := 12
-## The frame night starts: fully dark.
-@export_range(0, 23) var clock_night_frame := 14
-## The frame dawn starts: the light starts coming back, reaching Clock Dawn
-## Light by sunrise (frame 0, which ends a job).
-@export_range(0, 23) var clock_dawn_frame := 23
-## How light it is at sunrise (0 = night, 1 = full daylight): as light as a
-## job ever gets.
-@export_range(0.0, 1.0) var clock_dawn_light := 0.4
-## The frame full daylight is back: after sunrise the light carries on
-## fading up from Clock Dawn Light to full daylight until here.
-@export_range(1, 23) var clock_day_frame := 1
-## The light colour outdoors in full daylight (white = no darkening at all).
-## At night each outdoor area uses its own Darkness setting.
-@export var day_light := Color.WHITE
-## The light colour indoors (the house, the trailer) in full daylight -
-## dimmer than outdoors. At night it's the Darkness node's colour.
-@export var indoor_day_light := Color(0.72, 0.7, 0.68)
 @export_group("")
 
 @onready var house: House = $House
@@ -218,7 +193,7 @@ func add_emf_source(at: Variant, min_level: int, max_level: int, chance_5: float
 	else:
 		source.position = at
 	source.created = game_time()
-	source.duration = emf_duration
+	source.duration = EMF_DURATION
 	emf_sources.append(source)
 	if OS.is_debug_build():
 		print("[debug] EMF %d at %s" % [source.level, at.name if at is Node2D else str(at)])
@@ -402,7 +377,7 @@ func _on_ghost_caught_player() -> void:
 
 ## Ends the job (the player caught, the ghost sealed, sunrise, or the job
 ## abandoned): everything stops (the clock too), and after `wait` seconds
-## (end_wait unless given) she gathers up every item she set down on the
+## (END_WAIT unless given) she gathers up every item she set down on the
 ## job (see _collect_items) and drives home (back to the trailer on her home
 ## plot, toolbar and all) behind the loading screen. There's no end screen.
 ## `outcome` only goes in the debug log.
@@ -416,7 +391,7 @@ func _end_job(outcome: String, wait := -1.0) -> void:
 	glove_box_menu.close()
 	if OS.is_debug_build():
 		print("[debug] Job over. %s Driving home." % outcome)
-	await get_tree().create_timer(end_wait if wait < 0.0 else wait).timeout
+	await get_tree().create_timer(END_WAIT if wait < 0.0 else wait).timeout
 	if _leaving:
 		return
 	_leaving = true
@@ -494,12 +469,12 @@ func settle_ghost(type: GhostBehavior.Type) -> bool:
 	if homes.is_empty():
 		plot.queue_free()
 		# ("There is", as the pixel font has no apostrophe.)
-		_show_message("There is no home for this %s" % GhostBehavior.type_name(type), no_home_wait)
+		_show_message("There is no home for this %s" % GhostBehavior.type_name(type), NO_HOME_WAIT)
 		return false
 	await _fade_screen(1.0)
 	plot.visible = true
 	$HUD.visible = false
-	darkness.color = home_view_light
+	darkness.color = HOME_VIEW_LIGHT
 	var picker := HomePicker.new()
 	picker.setup(type, homes)
 	add_child(picker)
@@ -580,7 +555,7 @@ func ask_to_burn(jar: GhostJar) -> void:
 
 ## Starts the ritual on `jar` (after the player said Yes - see
 ## ask_to_burn). The player can't move from now on. After
-## ritual_light_delay she lights it (her lighting motion - see
+## RITUAL_LIGHT_DELAY she lights it (her lighting motion - see
 ## Player.light_motion) and stays where she is. Then
 ## the cutscene (scenes/ritual_cutscene.tscn) plays on the jar: the camera
 ## slowly zooms in on the candle, the ghost vanishes from wherever it was
@@ -590,7 +565,7 @@ func ask_to_burn(jar: GhostJar) -> void:
 ## and the player wins. If not, it turns into its chase form, the candle
 ## burns out, and it's game over ("fail").
 ## In the right room the ghost is taken the moment she says Yes: it stops
-## where it is and fades out (ritual_ghost_fade_out), so lighting the
+## where it is and fades out (RITUAL_GHOST_FADE_OUT), so lighting the
 ## candle ends a hunt. (In
 ## the wrong room a hunt carries on.)
 ## It only works in the ghost's favourite room. Anywhere else the candle
@@ -611,12 +586,12 @@ func start_ritual(jar: GhostJar) -> void:
 		_ritual_guess = jar.ghost_type
 		# The ghost is taken straight away: it stops (a hunt ends) and, if
 		# it was showing, fades out where it is.
-		ghost.begin_ritual(ritual_ghost_fade_out)
+		ghost.begin_ritual(RITUAL_GHOST_FADE_OUT)
 	else:
 		ritual_fizzling = true
 	# A moment's pause after Yes, then her lighting motion: the candle
 	# catches when the flame touches.
-	await get_tree().create_timer(ritual_light_delay).timeout
+	await get_tree().create_timer(RITUAL_LIGHT_DELAY).timeout
 	if is_game_over:
 		return
 	await player.light_motion(jar.room_point(), jar.light)
@@ -675,14 +650,14 @@ func _run_ritual(jar: GhostJar) -> void:
 		var settled := await settle_ghost(ghost_type)
 		_end_job("Captured the %s in %d seconds." % [
 			GhostBehavior.type_name(ghost_type), int(survived_time)],
-			0.0 if settled else no_home_wait)
+			0.0 if settled else NO_HOME_WAIT)
 
 
 func _update_sanity_bar() -> void:
 	var ratio := player.sanity_ratio
 	sanity_bar.max_value = player.max_sanity
 	sanity_bar.value = player.sanity
-	if debug_show_sanity_number:
+	if DEBUG_SHOW_SANITY_NUMBER:
 		sanity_text.text = "Sanity %.1f%%" % (ratio * 100.0)
 	else:
 		sanity_text.text = "Sanity"
@@ -843,7 +818,7 @@ func _enter_current_area() -> void:
 ## Lights the world for the time of day (see DayClock): the Darkness colour
 ## fades from this area's night darkness up to daylight (dimmer indoors).
 func _update_daylight() -> void:
-	var day := indoor_day_light if _area_indoor else day_light
+	var day := DayClock.INDOOR_DAY_LIGHT if _area_indoor else DayClock.DAY_LIGHT
 	darkness.color = _area_night.lerp(day, DayClock.daylight())
 
 

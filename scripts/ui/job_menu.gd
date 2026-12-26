@@ -3,8 +3,8 @@ extends MenuWindow
 ## The driver seat's window (see DriverSeat): the ghost hunt jobs the player
 ## can drive to, one button each. Picking one starts it (Game.start_job).
 ## Jobs start from dusk: earlier in the day the buttons are greyed out and
-## it says to come back at dusk (see DayClock.jobs_open and the Clock
-## settings on the Game node). Close with Esc (B on a controller). (The
+## it says to come back at dusk (see DayClock.jobs_open and its
+## DUSK_FRAME). Close with Esc (B on a controller). (The
 ## window itself - and freezing the player - is MenuWindow.)
 
 ## Every job on offer: its name on the button, and the scene it loads (a

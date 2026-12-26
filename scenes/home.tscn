@@ -41,7 +41,6 @@ y_sort_enabled = true
 script = ExtResource("1_game")
 is_home = true
 play_background_ambience = false
-clock_start_frame = 14
 
 [node name="House" type="Node2D" parent="." unique_id=1624599964]
 script = ExtResource("2_house")
