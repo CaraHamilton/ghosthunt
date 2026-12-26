@@ -14,7 +14,8 @@ extends Node2D
 ##   a job (scenes/main.tscn - the tutorial house) - the ghost hunt, which
 ##       starts in the trailer in the yard with the toolbar from home. When
 ##       it ends - caught, the ghost sealed in its jar, or the sun coming
-##       up - she drives home by herself (see _end_job).
+##       up - she drives home by herself (see _end_job). A caught ghost
+##       gets a home on her plot first (see settle_ghost).
 
 const GhostScene := preload("res://scenes/ghost.tscn")
 ## Items the player starts with, by id (see res://items/). Stackable ones
@@ -26,8 +27,15 @@ static var current: Game
 ## The home scene (see Is Home): where the game starts, and where a job
 ## ends up (see _end_job).
 const HOME_SCENE := "res://scenes/home.tscn"
+## Her home plot, shown at the end of a job to choose a caught ghost's home.
+const HOME_PLOT_SCENE := "res://scenes/outside/home_plot.tscn"
+## Where the plot is put on a job while choosing: far from the house and yard.
+const HOME_VIEW_SPOT := Vector2(0, 8000)
+## At least this much space (px) between the ghost homes' rooms, as each
+## area draws darkness 400 px around itself.
+const ROOM_GAP := 480.0
 ## The toolbar carried between scenes (home to a job and back): one entry
-## per slot, null for an empty one, else {id, count, ghost_type, captured} (see
+## per slot, null for an empty one, else {id, count, ghost_type} (see
 ## _save_toolbar). Empty until the player first leaves home, so a new game
 ## starts with STARTING_ITEMS.
 static var carried_toolbar: Array = []
@@ -67,6 +75,14 @@ static var glove_box := Inventory.new(GLOVE_BOX_SLOTS)
 ## The ritual: how long (seconds) the ghost takes to fade out, where it
 ## stops, after the player says Yes (if it was showing - in a hunt, say).
 @export var ritual_ghost_fade_out := 1.0
+
+@export_group("Choosing a home")
+## How the home plot is lit while the player chooses where a caught ghost
+## lives (white = full daylight), so the homes are easy to see at night.
+@export var home_view_light := Color(0.85, 0.85, 0.95)
+## How long (s) "There is no home for this ..." shows before the job ends,
+## when every ghost home is full.
+@export var no_home_wait := 3.0
 
 @export_group("Sound")
 ## Untick to turn the background song/ambience off.
@@ -160,6 +176,9 @@ var ritual_started := false
 var ritual_fizzling := false
 ## The ghost type the ritual's candle was for.
 var _ritual_guess := GhostBehavior.Type.BANSHEE
+## True while the player chooses where the caught ghost lives (settle_ghost):
+## the clock and everything else in _process waits.
+var choosing_home := false
 var _cutscene: RitualCutscene
 
 var _fade: ColorRect
@@ -225,6 +244,7 @@ func _ready() -> void:
 	player.global_position = _player_start()
 	_inside_darkness = darkness.color
 	_build_fade()
+	_build_ghost_rooms()
 	craft_menu = CraftMenu.new()
 	$HUD.add_child(craft_menu)
 	$HUD.move_child(craft_menu, game_over_panel.get_index())  # under the end screen
@@ -278,9 +298,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if is_game_over:
+	if is_game_over or choosing_home:
 		return
-	if DayClock.advance(delta) and not is_home:
+	# (A ritual under way at sunrise plays out: it ends the job itself.)
+	if DayClock.advance(delta) and not is_home and not ritual_started:
 		_end_job("The sun came up and the ghost faded away.")
 	_update_daylight()
 	survived_time += delta
@@ -405,13 +426,9 @@ func ask_abandon_job() -> void:
 
 ## Puts every item she set down on the job (on the floor, on a table, in
 ## the trailer...) back in her toolbar, so nothing is left behind when she
-## drives home. Lit or burnt jars aren't items any more, so they stay. A jar
-## with the ghost sealed in it comes first (if the job ended before she took it).
+## drives home. Lit or burnt jars aren't items any more, so they stay.
 ## Anything that doesn't fit (a full toolbar) goes in the glove box.
 func _collect_items() -> void:
-	for jar: GhostJar in get_tree().get_nodes_in_group(GhostJar.GROUP):
-		if jar.state == GhostJar.State.CAPTURED:
-			take_captured_jar(jar)
 	for node in get_tree().root.find_children("*", "Node2D", true, false):
 		if not ("item" in node):
 			continue
@@ -435,18 +452,88 @@ func stash_in_glove_box(item: ItemInstance) -> void:
 		print("[debug] The %s went in the glove box." % item.data.id)
 
 
-## The ghost is sealed in `jar`: the player takes it off the floor into her
-## toolbar, as a jar that shows the ghost and can't be put down (see
-## CandleItem.captured). With a full toolbar it goes in the glove box.
-func take_captured_jar(jar: GhostJar) -> void:
-	if jar.is_queued_for_deletion():
+## The ghost is caught: shows her home plot and lets the player choose which
+## ghost home it lives in (see HomePicker), then remembers it (PetGhosts).
+## Homes that are full aren't offered. With none left it says so, and the
+## ghost is lost. Returns true if the ghost got a home.
+func settle_ghost(type: GhostBehavior.Type) -> bool:
+	choosing_home = true
+	player.set_in_menu(true)
+	var plot := (load(HOME_PLOT_SCENE) as PackedScene).instantiate() as Outside
+	plot.visible = false
+	plot.position = HOME_VIEW_SPOT
+	add_child(plot)
+	var homes := _ghost_homes().filter(func(h: GhostHome) -> bool: return h.has_space())
+	if homes.is_empty():
+		plot.queue_free()
+		# ("There is", as the pixel font has no apostrophe.)
+		_show_message("There is no home for this %s" % GhostBehavior.type_name(type), no_home_wait)
+		return false
+	await _fade_screen(1.0)
+	plot.visible = true
+	$HUD.visible = false
+	darkness.color = home_view_light
+	var picker := HomePicker.new()
+	picker.setup(type, homes)
+	add_child(picker)
+	await _fade_screen(0.0)
+	var home: GhostHome = await picker.chosen
+	PetGhosts.add(home.get_id(), type)
+	if OS.is_debug_build():
+		print("[debug] The %s will live in %s (%d of %d)" % [GhostBehavior.type_name(type),
+			home.get_id(), PetGhosts.living_in(home.get_id()).size(), home.max_ghosts])
+	# Stays black from here: the loading screen takes over.
+	await _fade_screen(1.0)
+	picker.queue_free()
+	plot.free()  # before she gathers up her things, so nothing on it counts
+	return true
+
+
+## Fades the black screen in (1) or out (0).
+func _fade_screen(to: float) -> void:
+	# While it's dark or fading, it catches clicks (so no button is pressed twice).
+	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
+	var tween := create_tween()
+	tween.tween_property(_fade, "color:a", to, DOOR_FADE_TIME)
+	await tween.finished
+	if to == 0.0:
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Every ghost home there is right now (on the home plot).
+func _ghost_homes() -> Array[GhostHome]:
+	var homes: Array[GhostHome] = []
+	homes.assign(get_tree().get_nodes_in_group(GhostHome.GROUP))
+	return homes
+
+
+## At home: gives every ghost home on the plot its own room, off to the right
+## of the other areas, links their doors, and puts its ghosts in it.
+func _build_ghost_rooms() -> void:
+	if not is_home:
 		return
-	var item := ItemDB.create(&"ghost_jar") as CandleItem
-	item.ghost_type = jar.ghost_type
-	item.captured = true
-	if not player.pick_up(item):
-		stash_in_glove_box(item)
-	jar.queue_free()
+	var homes := _ghost_homes()
+	PetGhosts.rehome_strays(homes)
+	var x := 0.0
+	for area: Outside in get_tree().get_nodes_in_group("outside_areas"):
+		x = maxf(x, area.get_bounds().end.x)
+	for home in homes:
+		if home.room_scene == null:
+			continue
+		var room := home.room_scene.instantiate() as Outside
+		room.name = "%sRoom" % home.name
+		# On the 16px grid, so set-down items line up with its tiles.
+		x = snappedf(x + ROOM_GAP, DecorSnap.TILE_FOOTPRINT.x)
+		room.position = Vector2(x, 0)
+		add_child(room)
+		move_child(room, world.get_index())
+		x += room.size.x
+		# The same new id on both doors, so this home leads to this room.
+		for place: Node in [home, room]:
+			for door: Door in place.find_children("*", "Door", true, false):
+				door.door_id = StringName("ghost_home_%s" % home.get_id())
+		for type: GhostBehavior.Type in PetGhosts.living_in(home.get_id()):
+			PetGhost.move_into(room, type)
 
 
 # --- The ritual -----------------------------------------------------------------
@@ -543,8 +630,8 @@ func _fizzle_ritual(jar: GhostJar, room: String) -> void:
 		player.set_in_menu(false)
 
 
-## The ritual's cutscene: "build", then "success" (she takes the jar with the
-## ghost in it, and the job ends) or
+## The ritual's cutscene: "build", then "success" (the player
+## chooses the ghost's home, and the job ends) or
 ## "fail" (its catch_player key ends the game: caught_player -> game over).
 func _run_ritual(jar: GhostJar) -> void:
 	_cutscene = _start_cutscene(jar)
@@ -557,9 +644,10 @@ func _run_ritual(jar: GhostJar) -> void:
 	await _cutscene.play(&"success")
 	if not is_game_over:
 		jar.capture()  # (in case the animation didn't get to it)
-		take_captured_jar(jar)
+		var settled := await settle_ghost(ghost_type)
 		_end_job("Captured the %s in %d seconds." % [
-			GhostBehavior.type_name(ghost_type), int(survived_time)])
+			GhostBehavior.type_name(ghost_type), int(survived_time)],
+			0.0 if settled else no_home_wait)
 
 
 func _update_sanity_bar() -> void:
@@ -681,8 +769,8 @@ func is_door_locked(door: Door) -> bool:
 
 
 ## Shows `text` ("The door won't open!") at the bottom of the screen for a
-## moment.
-func _show_message(text: String) -> void:
+## moment (`time` seconds, then it fades).
+func _show_message(text: String, time := 1.2) -> void:
 	if _message_label == null:
 		_message_label = Label.new()
 		_message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -705,7 +793,7 @@ func _show_message(text: String) -> void:
 		_message_tween.kill()
 	_message_label.modulate.a = 1.0
 	_message_tween = create_tween()
-	_message_tween.tween_interval(1.2)
+	_message_tween.tween_interval(time)
 	_message_tween.tween_property(_message_label, "modulate:a", 0.0, 0.6)
 
 
@@ -761,7 +849,7 @@ func _give_starting_items() -> void:
 
 ## Notes what's in the player's toolbar (carried_toolbar), so the next scene
 ## (a job, or home again) can hand it back. Each item is remade fresh there:
-## its id, how many, and a jar's ghost type (and whether it's caught in there)
+## its id, how many, and a jar's ghost type
 ## come along. (Journal marks don't: every job starts a clean page.) Anything set down at home stays behind.
 func _save_toolbar() -> void:
 	carried_toolbar = []
@@ -775,7 +863,6 @@ func _entry_for(item: ItemInstance) -> Dictionary:
 		id = item.data.id,
 		count = item.count,
 		ghost_type = (item as CandleItem).ghost_type if item is CandleItem else 0,
-		captured = item is CandleItem and (item as CandleItem).captured,
 	}
 
 
@@ -784,7 +871,6 @@ func _item_from_entry(entry: Dictionary) -> ItemInstance:
 	var item := ItemDB.create(entry.id, entry.count)
 	if item is CandleItem:
 		(item as CandleItem).ghost_type = entry.ghost_type
-		(item as CandleItem).captured = entry.captured
 	return item
 
 

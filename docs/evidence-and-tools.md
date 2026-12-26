@@ -32,10 +32,24 @@ craft table works, and items can be set down in the trailer and on the plot.
   stays used up. Anything set down **at home** is left behind when she
   drives off, and the home plot is set up fresh when she gets back, so it's
   gone.
-- **After a job:** there's no end screen. Once the ghost is sealed in its
-  jar, it catches the player (a failed ritual included), or the **sun comes
+- **After a job:** there's no end screen. Once a caught ghost has
+  a home (see below), it catches the player (a failed ritual included), or the **sun comes
   up** (frame 0), the game waits **2 s** (**End Wait** on the Game node),
-  then drives home by itself to the trailer on the home plot.
+  then drives home by itself to the trailer on the home plot. (After
+  choosing a home there's no 2 s wait. A sunrise during the ritual doesn't
+  end the job: the ritual plays out first.)
+- **Choosing the ghost's home:** after the ritual succeeds, the screen fades
+  to a view of the home plot, centred on a ghost home, asking "Where should the
+  <type> live?" The button at the bottom has the home's name (**Home
+  Name**, e.g. "Oak Stump"), and pressing it moves the ghost in. With more
+  than one home to choose from, an arrow next to it goes to the next one.
+  Homes that are full (**6** ghosts, **Max Ghosts**) aren't offered. Esc
+  doesn't skip it, and the clock stops meanwhile
+  (`scripts/ui/home_picker.gd`). The plot is lit by **Home View Light** on the
+  Game node, so it's easy to see at night. If every home is full it says
+  "There is no home for this <type>" for **3 s** (**No Home Wait**), the job
+  ends and **the ghost is lost**. See Ghost homes in
+  [house-objects.md](house-objects.md) for what they do there.
 - **Abandoning a job:** on a job, the driver seat asks "Abandon job?". Yes
   drives home straight away (no 2 s wait). It can't be asked once the
   ritual's candle is lit. Driving back to the job later means a **new
@@ -49,7 +63,7 @@ craft table works, and items can be set down in the trailer and on the plot.
 - **Glove box:** the small door on the trailer's dashboard, below the
   steering wheel (`scripts/glove_box.gd` on
   `scenes/furniture/rv/dashboard.tscn`). It holds whatever didn't fit in the
-  toolbar at the end of a job, caught ghosts included, and it's the same glove
+  toolbar at the end of a job, and it's the same glove
   box at home and on a job. Click the door (**Door Area**, plus **2 px**
   around it, **Click Margin**), or press E next to it, to open a window laid
   out like a Stardew Valley chest: its slots sit right above the toolbar.
@@ -58,8 +72,8 @@ craft table works, and items can be set down in the trailer and on the plot.
   toolbar flashes red. Esc (B on a controller) closes it. It has **27 slots**
   (`GLOVE_BOX_SLOTS` in `scripts/game.gd`) and grows a row of 9 when it's
   full, so nothing is lost; past 5 rows the window scrolls
-  (`scripts/ui/glove_box_menu.gd`). It's emptied when the game is closed (there
-  are no saves yet).
+  (`scripts/ui/glove_box_menu.gd`). It's emptied when the game is closed (only
+  pet ghosts are saved so far).
 
 ### Time of day
 
@@ -137,9 +151,8 @@ change both.
    - **Right candle** (`success`): the ghost flares white and turns into
      its calm form (1.5 s). 2 s in it's **sucked into the jar** (it shrinks
      into it and fades, over 0.6 s), the lid goes on, and the jar shows
-     the ghost sealed inside. Then you win, with the camera still zoomed
-     in, and the jar goes from the floor into your toolbar
-     (see [Candles](#candles-ghost-jars)).
+     the ghost sealed inside. Then you win, and choose which
+     ghost home it lives in (see [Home and jobs](#home-and-jobs)).
    - **Wrong candle** (`fail`): the ghost flares white and turns into its
      **chase animation** (0.8 s, `enrage_ghost`), the camera shakes, and
      the candle burns out (the jar is left open and empty). 1.6 s in it's
@@ -229,7 +242,9 @@ standing next to it, within the same 8 px reach as house objects
 `scenes/outside/trailer.tscn` and `FrontDoor` in
 `scenes/outside/yard.tscn`). With it ticked, the door's **Size** box is the
 part you click, so it should cover the door's picture (in the yard it
-covers the door and its steps).
+covers the door and its steps). The home plot's tree home is click to open
+too, only from the front (see Ghost homes in
+[house-objects.md](house-objects.md)).
 
 Leaving the house is a walk-on trigger: walking into the front doorway
 takes the player to the yard (`HouseFrontDoor` in `scenes/main.tscn`).
@@ -389,14 +404,9 @@ the ritual (see [The goal](#the-goal)).
   out or the ghost is sealed in.
 - Burnt out (wrong candle or wrong room), the jar stays open and empty for
   **3 s** (`burned_linger`), then fades over **1 s** and frees its tile.
-- **A caught ghost goes into the toolbar:** when the ritual succeeds, the
-  player takes the jar off the floor (`take_captured_jar` in
-  `scripts/game.gd`): into the selected slot if it's empty, else the first
-  empty one. Its icon shows that ghost in the jar, it comes home and along to
-  later jobs, and it **can't be put down** (`captured` in
-  `scripts/tools/candle_item.gd`).
-  With a full toolbar it goes in the **glove box** instead (see
-  [Home and jobs](#home-and-jobs)).
+- **A caught ghost** doesn't go in the toolbar: the player chooses a home for
+  it on the home plot (see [Home and jobs](#home-and-jobs)). Its jar is used
+  up.
 - Floor only: not on tables, not outside.
 - **Art:** `art/overworld/ghost_jar.png`, rows of 16×16 frames. Which row
   is which: unlit 0, lit 1 (the flame, 3 frames) and burned 2 are under
@@ -405,5 +415,4 @@ the ritual (see [The goal](#the-goal)).
   order of the Aseprite file's tags). **Heretic** and **Phantom** have no
   row yet, so they show the closed, empty jar (row 3, `CLOSED_ROW`). To add
   one, draw its row, then add a line to `CAPTURED_ROWS`.
-- Toolbar icon: the unlit frame of the same sheet (`items/ghost_jar.tres`),
-  or the caught ghost's row.
+- Toolbar icon: the unlit frame of the same sheet (`items/ghost_jar.tres`).

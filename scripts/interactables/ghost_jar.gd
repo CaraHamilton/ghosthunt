@@ -16,7 +16,7 @@ extends Node2D
 ##               `burned_linger` seconds, then fades away and frees its tile.
 ##   <captured> - the right candle: the calmed ghost is sucked in (see
 ##               capture) and the lid goes on, showing the ghost inside. Then
-##               the player takes it (Game.take_captured_jar). Each ghost type
+##               the player picks it a home (Game.settle_ghost). Each ghost type
 ##               has its own row (see CAPTURED_ROWS); a type without one
 ##               shows the closed, empty jar.
 ##
@@ -172,7 +172,8 @@ func burn_out() -> void:
 
 ## The ghost is sealed inside (the end of a successful ritual - see
 ## RitualCutscene.capture_ghost): the lid goes on and it shows the ghost's
-## own captured look. The player takes it when the cutscene ends.
+## own captured look. The player picks the ghost a home when the
+## cutscene ends (Game.settle_ghost).
 func capture() -> void:
 	if state == State.CAPTURED:
 		return

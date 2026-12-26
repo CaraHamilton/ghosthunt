@@ -71,6 +71,7 @@ being the state. That makes Phase 2 mostly plumbing.
 ## Phase 3: The ghost ranch
 
 - Give captured ghosts a home in the yard or trailer, where you can see them.
+  (Done: they live in the ghost homes on the home plot, and are saved.)
 - Each ghost produces a byproduct on a timer or each day, perhaps with a care
   or happiness factor.
 - Different types produce different things, which gives you a reason to

@@ -98,11 +98,49 @@ player walks behind the leaves. Outdoor plants and trees go in
 door id, so only one outdoor area with a `trailer` door should be in a scene.
 
 **Ghost homes** (`scenes/ghost_home/`, art in `art/ghost_home/`) are the
-small fairy houses that caught ghosts will live in: one scene per home, no
-wider than one 16 px tile. The first is `fairy_tree.tscn` (art 16x32), a
-solid Prop with a **16x8** footprint at its base and Center On Tile ticked,
-so it snaps to a tile and the player walks behind its top. For now they're
-only scenery: no ghost moves in yet.
+little houses that caught ghosts live in, set in the home plot's Furniture
+like any Prop: `basic_tree.tscn` (the "Oak Stump", 32x32) and
+`fairy_tree.tscn` (the "Fairy Tree", 16x32, footprint **16x8**; not on the
+plot yet). Both have Center On Tile ticked. Settings, on the home itself
+(`scripts/ghost_home.gd`):
+- **Home Name**: the name on the button when choosing a ghost's home.
+- **Max Ghosts**: **6**.
+- **Room Scene**: the room inside. Both use `basic_tree_room.tscn` for now.
+- **Home Id**: the name its ghosts are saved under. Empty = the node's name.
+
+**Going in:** clicking the home (or E next to it), but only from the
+**front**, near its little door: that's **Front Width** (8 px) on its `Door`
+node. Walking into the gap in the room's bottom wall goes back out.
+
+**The room** (`basic_tree_room.tscn`) has **8x6 tiles** of floor (128x144 px
+with its walls). It's an indoor area like the trailer's inside, painted with
+`trailer_tileset.tres` for now, with a Furniture node for objects and Allow
+Placing on. **Every home on the plot gets its own copy** of its Room Scene
+when the home scene starts (`_build_ghost_rooms` in `scripts/game.gd`), so
+two oak stumps are two homes with 6 ghosts each. The rooms aren't in
+`home.tscn` in the editor: open the room scene to paint or furnish it. (An
+area placed in `home.tscn` by hand has to be at a **multiple of 16**, or items
+set down in it land half off its tiles, and at least 400 px from the others,
+since each draws darkness that far around itself.)
+
+**Pet ghosts** roam their room in their calm form, like chickens in a barn: up
+to **4 tiles** in a straight line at **14 px/s**, then a stop of **1-5 s**
+(**Max Walk Tiles**, **Walk Speed**, **Min Pause** and **Max Pause** on
+`scenes/ghost_home/pet_ghost.tscn`). They go around furniture, set-down items
+and each other, and keep off the doorway. The player walks through them. Their
+art is `art/ghosts/<type>.png`; a type without any (**Phantom**) uses the
+poltergeist's.
+
+**Saving:** who lives where is saved as soon as a home is chosen, and is
+still there after closing the game (`scripts/pet_ghosts.gd`, in
+`user://pet_ghosts.json`). Nothing else is saved yet. To start over, close the
+game and delete that file (Project > Open User Data Folder). If a home is
+deleted from the plot or renamed (with no Home Id), its ghosts move into any
+home with space. Any that don't fit stay in the save until there's space.
+
+**To add a ghost home:** duplicate `fairy_tree.tscn`, swap its art, set its Home
+Name, line its `Door` box up with the picture, and put it in the home plot's
+Furniture.
 
 ## Switchables
 

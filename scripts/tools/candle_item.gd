@@ -12,10 +12,6 @@ extends ItemInstance
 ##
 ## Every type's candle shows the same toolbar icon: ItemData.icon in
 ## items/ghost_jar.tres (the unlit frame of art/overworld/ghost_jar.png).
-##
-## Once a ghost is caught, the player gets its jar back with `captured` set:
-## the icon shows that ghost in the jar (GhostJar.captured_row), and the jar
-## can't be put down any more.
 
 ## A colour for each ghost type's candle, used for the craft table's button
 ## text and its "Took the X." note.
@@ -38,8 +34,6 @@ const COLORS := {
 
 ## Which ghost this candle captures.
 var ghost_type := GhostBehavior.Type.BANSHEE
-## True once that ghost is sealed inside (see Game.take_captured_jar).
-var captured := false
 
 
 ## "Banshee Candle", etc.
@@ -51,24 +45,9 @@ static func color_for(type: GhostBehavior.Type) -> Color:
 	return COLORS.get(type, Color.WHITE)
 
 
-## "Banshee Candle", or just "Banshee" once it's caught.
+## "Banshee Candle".
 func get_name() -> String:
-	return GhostBehavior.type_name(ghost_type) if captured else name_for(ghost_type)
-
-
-## A jar with a ghost in it is never put down.
-func can_be_placed() -> bool:
-	return super() and not captured
-
-
-## The jar with the ghost inside once it's captured, else the candle.
-func draw_icon(canvas: CanvasItem, rect: Rect2) -> void:
-	if not captured:
-		super(canvas, rect)
-		return
-	var size := GhostJar.FRAME_SIZE
-	canvas.draw_texture_rect_region(GhostJar.ART, rect,
-		Rect2(Vector2(0, GhostJar.captured_row(ghost_type) * size.y), size))
+	return name_for(ghost_type)
 
 
 ## Only inside the house - never the yard or the trailer.

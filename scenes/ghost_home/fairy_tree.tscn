@@ -1,10 +1,22 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" uid="uid://cd1tei14g3hwn" path="res://scripts/prop.gd" id="1_prop"]
+[ext_resource type="Script" path="res://scripts/ghost_home.gd" id="1_prop"]
 [ext_resource type="Texture2D" uid="uid://dx1v04j1bcub8" path="res://art/ghost_home/fairy_tree.png" id="2_art"]
+[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="3_door"]
+[ext_resource type="PackedScene" path="res://scenes/ghost_home/basic_tree_room.tscn" id="4_room"]
 
 [node name="FairyTree" type="StaticBody2D"]
 script = ExtResource("1_prop")
+home_name = "Fairy Tree"
+room_scene = ExtResource("4_room")
 art = ExtResource("2_art")
 footprint = Vector2(16, 8)
 center_on_tile = true
+
+[node name="Door" parent="." instance=ExtResource("3_door")]
+position = Vector2(0, -12)
+door_id = &"fairy_tree"
+size = Vector2(16, 18)
+click_to_open = true
+front_width = 8.0
+exit_offset = Vector2(0, 20)
