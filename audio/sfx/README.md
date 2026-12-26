@@ -25,7 +25,7 @@ need to change any code. Any name without a file stays silent.
 | File | When |
 |---|---|
 | `ui/select_slot` | Changing toolbar slot (1-9, mouse wheel) |
-| `ui/blocked` | Trying to place somewhere you can't (the red flash) |
+| `ui/blocked` | Trying to place somewhere you can't (the red flash), or take something from the glove box with a full toolbar |
 
 ## House objects (defaults for every switchable)
 Each object scene can override these in the Inspector, under **Sound**:

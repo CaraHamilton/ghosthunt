@@ -48,13 +48,35 @@ it doesn't need Allow Placing, which is only for tools. The yard
 (`scenes/outside/yard.tscn`) holds the trailer building
 (`scenes/furniture/rv/trailer.tscn`); the trailer's inside is
 `scenes/outside/trailer.tscn` (see `scripts/outside.gd`). The
-character's **home plot** is `scenes/outside/home_plot.tscn` (400x288 px,
+character's **home plot** is `scenes/outside/home_plot.tscn` (512x336 px,
 Allow Placing on), with its own tileset, `home_plot_tileset.tres` (grass:
 the four tiles of `art/house_tiles/grass.png`). It has the trailer building
 and a `TrailerDoor` (door id `trailer`), placed against the trailer like the
 yard's. It's in the home scene, `scenes/home.tscn` (with the trailer's inside),
 where the game starts (see
 [evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)).
+
+An outdoor area's edges come from the **Size** setting on its root node
+(`scripts/outside.gd`), not from the painted ground: after painting more
+tiles, set Size to the tiles across and down x 16, or the player stops at
+the old edge. Extra ground has to go right of or below the root node's
+origin, as Size is measured from there.
+
+**Cobblestone walls** (art in `art/natural_walls/`) are tiles, painted on the
+home plot's **Walls** layer from `home_plot_tileset.tres`:
+
+- **Cobblestone wall:** the left column is a wall running left to right,
+  2 tiles tall (its top, then its front). The right column is a wall running
+  up and down.
+- **Cobblestone corner:** the top-left corner, 2x3 tiles. Flip it (X while
+  painting) for the top-right one. Its right side joins a left-to-right wall
+  and its bottom joins an up-and-down one.
+- **What blocks:** only the wall's base. The upper tile of a left-to-right
+  wall doesn't, so the player can walk behind it and is hidden by it; the
+  corner blocks along its slant. That's the Physics Layer 0 shape on each tile.
+- **What's in front:** each tile's **Y Sort Origin** is set to the wall's
+  base, so the player is drawn behind or in front correctly. Copy both
+  settings when adding similar walls.
 
 **Fences** (`scenes/furniture/fence.tscn`, art
 `art/furniture/fences/fence.png`) mark out boundaries outdoors, in the yard
@@ -74,6 +96,52 @@ Tile ticked, so they snap to a tile like fences. Only the trunk blocks: the
 player walks behind the leaves. Outdoor plants and trees go in
 `scenes/foliage/`. Doors pair by
 door id, so only one outdoor area with a `trailer` door should be in a scene.
+
+**Ghost homes** (`scenes/ghost_home/`, art in `art/ghost_home/`) are the
+little houses that caught ghosts live in, set in the home plot's Furniture
+like any Prop: `basic_tree.tscn` (the "Oak Stump", 32x32) and
+`fairy_tree.tscn` (the "Fairy Tree", 16x32, footprint **16x8**; not on the
+plot yet). Both have Center On Tile ticked. Settings, on the home itself
+(`scripts/ghost_home.gd`):
+- **Home Name**: the name on the button when choosing a ghost's home.
+- **Max Ghosts**: **6**.
+- **Room Scene**: the room inside. Both use `basic_tree_room.tscn` for now.
+- **Home Id**: the name its ghosts are saved under. Empty = the node's name.
+
+**Going in:** clicking the home (or E next to it), but only from the
+**front**, near its little door: that's **Front Width** (8 px) on its `Door`
+node. Walking into the gap in the room's bottom wall goes back out.
+
+**The room** (`basic_tree_room.tscn`) has **8x6 tiles** of floor (128x144 px
+with its walls). It's an indoor area like the trailer's inside, painted with
+`trailer_tileset.tres` for now, with a Furniture node for objects and Allow
+Placing on. **Every home on the plot gets its own copy** of its Room Scene
+when the home scene starts (`_build_ghost_rooms` in `scripts/game.gd`), so
+two oak stumps are two homes with 6 ghosts each. The rooms aren't in
+`home.tscn` in the editor: open the room scene to paint or furnish it. (An
+area placed in `home.tscn` by hand has to be at a **multiple of 16**, or items
+set down in it land half off its tiles, and at least 400 px from the others,
+since each draws darkness that far around itself.)
+
+**Pet ghosts** roam their room in their calm form, like chickens in a barn: up
+to **4 tiles** in a straight line at **14 px/s**, then a stop of **1-5 s**
+(**Max Walk Tiles**, **Walk Speed**, **Min Pause** and **Max Pause** on
+`scenes/ghost_home/pet_ghost.tscn`). They go around furniture, set-down items
+and each other, and keep off the doorway. The player walks through them. Their
+art is `art/ghosts/<type>.png`; a type without any (**Phantom**) uses the
+poltergeist's.
+
+**Saving:** who lives where is saved as soon as a home is chosen, and is
+still there after closing the game (`scripts/pet_ghosts.gd`, in
+`user://save/pet_ghosts.json`). Nothing else is saved yet. To start over, tick
+**Debug Clean Save** (see Starting with a clean save in
+[evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)). If a home is
+deleted from the plot or renamed (with no Home Id), its ghosts move into any
+home with space. Any that don't fit stay in the save until there's space.
+
+**To add a ghost home:** duplicate `fairy_tree.tscn`, swap its art, set its Home
+Name, line its `Door` box up with the picture, and put it in the home plot's
+Furniture.
 
 ## Switchables
 

@@ -16,26 +16,57 @@ craft table works, and items can be set down in the trailer and on the plot.
   to it). At home it opens the **Jobs** list; on a job it asks **"Abandon
   job?"** (see Abandoning a job). It's `scripts/driver_seat.gd` on
   `CarSeat` in `scenes/outside/trailer.tscn`.
-- **Jobs:** one button per job, which only works **after dark** (from
-  frame 14 until sunrise). In the day the buttons are greyed out and it
-  says "Ghosts only come out at night. Come back after dark." For now
-  there's one, **Tutorial House** (`scenes/main.tscn`). The list is
-  `JOBS` in `scripts/ui/job_menu.gd`: each job's name and scene.
+- **Jobs:** one button per job, which only works from **dusk** (frame 12,
+  frame 13 on the dial, until sunrise). Earlier in the day the buttons are
+  greyed out and it says "Ghosts only come out at night. Come back at
+  dusk." For now there's one, **Tutorial House** (`scenes/main.tscn`).
+  The list is `JOBS` in `scripts/ui/job_menu.gd`: each job's name and scene.
 - **Driving there:** picking a job fades to a **loading screen** ("Driving
   to Tutorial House...") for at least **2 s** (`MIN_SHOW_TIME` in
   `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
   the hunt starts in the trailer in the yard.
 - **The toolbar comes along**, both ways: every slot keeps what was in it
-  (a jar keeps its ghost type). Items are remade fresh, so the journal
+  (a jar keeps its ghost type). Items are remade fresh. The journal
   starts a clean page. Only a new game starts with the starting toolbar;
   after that, whatever was used up on a job (holy water, a burnt candle)
   stays used up. Anything set down **at home** is left behind when she
   drives off, and the home plot is set up fresh when she gets back, so it's
   gone.
-- **After a job:** there's no end screen. Once the ghost is sealed in its
-  jar, it catches the player (a failed ritual included), or the **sun comes
-  up** (frame 0), the game waits **2 s** (**End Wait** on the Game node),
-  then drives home by itself to the trailer on the home plot.
+- **After a job:** there's no end screen. Once a caught ghost has
+  a home (see below), it catches the player (a failed ritual included), or the **sun comes
+  up** (frame 0), the game waits **2 s** (`END_WAIT` in `scripts/game.gd`),
+  then drives home by itself to the trailer on the home plot. (After
+  choosing a home there's no 2 s wait. A sunrise during the ritual doesn't
+  end the job: the ritual plays out first.)
+- **Keeping the ghost:** when the right candle has turned the ghost into its
+  calm form, the camera stays zoomed in on it and a window asks "Do you want
+  to keep this <type>?" **No** lets it go and drives home straight away (no
+  2 s wait). **Yes** seals it in the jar, then asks where it should live. Esc
+  doesn't skip it, and the clock stops meanwhile. It's asked **1.9 s** into
+  the `success` animation (the `ask_to_keep` key in
+  `scenes/ritual_cutscene.tscn`), even if every home is full. The window sits
+  above the ghost, or below it when the ghost is near the top of the screen
+  (**180 px** from the middle, `ASK_SHIFT` in `scripts/ui/confirm_menu.gd`).
+- **Choosing the ghost's home:** once the player keeps the ghost, the screen fades
+  to a view of the home plot, centred on a ghost home, asking "Where should the
+  <type> live?" The button at the bottom has the home's name (**Home
+  Name**, e.g. "Oak Stump"), and pressing it moves the ghost in. With more
+  than one home to choose from, an arrow next to it goes to the next one.
+  Homes that are full (**6** ghosts, **Max Ghosts**) aren't offered. Esc
+  doesn't skip it, and the clock stops meanwhile
+  (`scripts/ui/home_picker.gd`). The plot is lit by `HOME_VIEW_LIGHT` in
+  `scripts/game.gd`, so it's easy to see at night. If every home is full it says
+  "There is no home for this <type>" for **3 s** (`NO_HOME_WAIT`, same script), the job
+  ends and **the ghost is lost**. See Ghost homes in
+  [house-objects.md](house-objects.md) for what they do there.
+- **Starting with a clean save (testing):** tick **Debug Clean Save** (off;
+  Debug group on the Game node, the top node of `scenes/home.tscn`) to delete
+  everything saved each time the game is run. It happens once, at the start,
+  so pets caught while playing last until the next run. Only the scene the
+  game starts in counts, and an exported release build ignores it. It clears
+  the whole save folder, `user://save` (Project > Open User Data Folder), so
+  **anything new that's saved must go there**, through `SaveFiles.path()`
+  (`scripts/save_files.gd`).
 - **Abandoning a job:** on a job, the driver seat asks "Abandon job?". Yes
   drives home straight away (no 2 s wait). It can't be asked once the
   ritual's candle is lit. Driving back to the job later means a **new
@@ -43,51 +74,65 @@ craft table works, and items can be set down in the trailer and on the plot.
 - **Collecting your things:** however a job ends, every item she set down
   on the job (on the floor, on a table, in the trailer) goes back into her
   toolbar on the way home ("Collecting your things and driving home...").
-  Lit, burnt or sealed jars aren't items any more, so they stay. If the
-  toolbar is full, what doesn't fit is left. This is `_collect_items` in
-  `scripts/game.gd`.
+  Lit or burnt jars aren't items any more, so they stay. If the
+  toolbar is full, what doesn't fit goes in the glove box. This is
+  `_collect_items` in `scripts/game.gd`.
+- **Glove box:** the small door on the trailer's dashboard, below the
+  steering wheel (`scripts/glove_box.gd` on
+  `scenes/furniture/rv/dashboard.tscn`). It holds whatever didn't fit in the
+  toolbar at the end of a job, and it's the same glove
+  box at home and on a job. Click the door (**Door Area**, plus **2 px**
+  around it, **Click Margin**), or press E next to it, to open a window laid
+  out like a Stardew Valley chest: its slots sit right above the toolbar.
+  Clicking an item moves the whole stack into the toolbar. **Items only come
+  out**: nothing can be put in. With a full toolbar the item stays put and the
+  toolbar flashes red. Esc (B on a controller) closes it. It has **27 slots**
+  (`GLOVE_BOX_SLOTS` in `scripts/game.gd`) and grows a row of 9 when it's
+  full, so nothing is lost; past 5 rows the window scrolls
+  (`scripts/ui/glove_box_menu.gd`). It's emptied when the game is closed (only
+  pet ghosts are saved so far).
 
 ### Time of day
 
 The dial in the top-right corner shows the time. Its pointer steps
 clockwise through **24 frames** (one per hour), each lasting **30 s** of
-real time (**Clock Seconds Per Frame** on the Game node), so a whole day is
+real time (`SECONDS_PER_FRAME` in `scripts/day_clock.gd`), so a whole day is
 **12 minutes**. Frame 0 is the pointer straight up.
 
 | Frames | Time | Light |
 |---|---|---|
 | 0 | Sunrise | Ends a job (the ghost fades away and she drives home); the light carries on from 40% to full daylight over this frame |
 | 1-11 | Day (gold on the dial) | Full daylight |
-| 12-13 | Dusk (brown) | Fades from daylight to night over the 2 frames |
+| 12-13 | Dusk (brown) | Fades from daylight to night over the 2 frames; jobs can be started |
 | 14-22 | Night (blue) | Fully dark; jobs can be started |
 | 23 | Dawn | The light comes up from dark to **40%**; jobs can still be started |
 
-With the defaults that's **5 minutes of night** (frames 14-23) to finish a
-job. The settings are **Clock Dusk Frame** (12), **Clock Night Frame** (14),
-**Clock Dawn Frame** (23), **Clock Dawn Light** (0.4, how light it is at
-sunrise, so the lightest a job gets) and **Clock Day Frame** (1, when full
-daylight is back). A new game starts on **Clock Start Frame** (0, so it
-opens at sunrise). The time carries on across home, the drive and jobs,
+With the defaults that's **6 minutes** from dusk to sunrise (frames 12-23)
+to finish a job. These are set at the top of
+`scripts/day_clock.gd`, once for every scene: `DUSK_FRAME` (12, also when
+jobs open), `NIGHT_FRAME` (14), `DAWN_FRAME` (23), `DAWN_LIGHT` (0.4, how
+light it is at sunrise, so the lightest a job gets) and `DAY_FRAME` (1, when
+full daylight is back). A new game starts on **Clock Start Frame** (0, so it
+opens at sunrise; on the Game node, in the scene the game starts in). The time carries on across home, the drive and jobs,
 and stops while a job is ending.
 
-- **Outdoors**, full daylight is **Day Light** (white, no darkening); at
+- **Outdoors**, full daylight is `DAY_LIGHT` (white, no darkening); at
   night each outdoor area uses its own **Darkness** (see
   `docs/house-objects.md`).
 - **Indoors** (the house, and outdoor areas with **Same Darkness As House**
-  ticked, like the trailer), daylight is dimmer: **Indoor Day Light**
+  ticked, like the trailer), daylight is dimmer: `INDOOR_DAY_LIGHT`
   (0.72, 0.7, 0.68). At night it's the Darkness node's colour.
 
 The clock is `scripts/day_clock.gd`; `_update_daylight` in
 `scripts/game.gd` fades the Darkness colour. The dial is
 `scripts/ui/time_dial.gd`, drawing `art/overlay/time_dial_full.png`
-(exported at 3x, shown 1:1). All the Clock settings are on the Game node in
-both `scenes/home.tscn` and `scenes/main.tscn`: each scene uses its own, so
-change both.
+(exported at 3x, shown 1:1). The colours above are in
+`scripts/day_clock.gd` too.
 
 ## The goal
 
 1. Find the ghost's **favourite room** (the coldest room).
-2. Collect evidence and mark it in the **journal** until one ghost type is
+2. Collect evidence and mark it in the **journal** (I) until one ghost type is
    left.
 3. Take that ghost's **candle** from the craft table in the trailer. (at
    home before setting off, or on the job) It
@@ -100,9 +145,9 @@ change both.
    can't move:
    - The moment you say Yes, the ghost **stops where it is** and, if it's
      showing (in a hunt, say), **fades out over 1 s**
-     (`ritual_ghost_fade_out` on the Game node). **Lighting the candle
+     (`RITUAL_GHOST_FADE_OUT` in `scripts/game.gd`). **Lighting the candle
      ends a hunt** (in the favourite room; see Wrong room below).
-   - After **0.5 s** (`ritual_light_delay` on the Game node), she lights
+   - After **0.5 s** (`RITUAL_LIGHT_DELAY` in `scripts/game.gd`), she lights
      it (her lighting motion - see [Lighter](#lighter)) and **stays where
      she is**.
    - The camera **slowly zooms in** very slightly, just enough to show
@@ -121,10 +166,12 @@ change both.
      holds still for **1 s**, then at 5 s the zoom stops, `build` ends and
      it transforms.
    - **Right candle** (`success`): the ghost flares white and turns into
-     its calm form (1.5 s). 2 s in it's **sucked into the jar** (it shrinks
+     its calm form (1.5 s). 1.9 s in, everything holds there while the player
+     is asked whether to **keep it** (`ask_to_keep`); No drives home. After
+     Yes, at 2 s, it's **sucked into the jar** (it shrinks
      into it and fades, over 0.6 s), the lid goes on, and the jar shows
-     the ghost sealed inside. Then you win, with the camera still zoomed
-     in. The jar stays on the floor.
+     the ghost sealed inside. Then you win, and choose which
+     ghost home it lives in (see [Home and jobs](#home-and-jobs)).
    - **Wrong candle** (`fail`): the ghost flares white and turns into its
      **chase animation** (0.8 s, `enrage_ghost`), the camera shakes, and
      the candle burns out (the jar is left open and empty). 1.6 s in it's
@@ -158,7 +205,7 @@ Defined in `scripts/evidence.gd`. Each ghost type's script turns its 3 on
 ## Starting toolbar
 
 Lighter, thermometer, EMF reader, doll, UV light, fog machine, holy water
-(10 flasks), journal. Set in `STARTING_ITEMS` in `scripts/game.gd`; each
+(10 flasks). Set in `STARTING_ITEMS` in `scripts/game.gd`; each
 item's settings are in `items/*.tres`. It's what the player has at home;
 a job starts with whatever she brought from home (see
 [Home and jobs](#home-and-jobs)).
@@ -198,6 +245,7 @@ Code: `ItemPickup.floor_frame_region`. The UV light uses this.
 | Put the selected item down | Q (hold to see the tile, let go to place), or right click | Y (hold, let go to place) |
 | Change toolbar slot | 1–9 / mouse wheel | LB / RB |
 | Aim holy water | Mouse | Right stick |
+| Open or close the journal | I | B |
 | Close a window | Esc | B |
 
 The game switches between the two automatically: it hides the mouse
@@ -213,7 +261,9 @@ standing next to it, within the same 8 px reach as house objects
 `scenes/outside/trailer.tscn` and `FrontDoor` in
 `scenes/outside/yard.tscn`). With it ticked, the door's **Size** box is the
 part you click, so it should cover the door's picture (in the yard it
-covers the door and its steps).
+covers the door and its steps). The home plot's tree home is click to open
+too, only from the front (see Ghost homes in
+[house-objects.md](house-objects.md)).
 
 Leaving the house is a walk-on trigger: walking into the front doorway
 takes the player to the yard (`HouseFrontDoor` in `scenes/main.tscn`).
@@ -287,7 +337,7 @@ arrived.
 ### EMF reader
 Reads 0–5 within **32 px** of where the ghost did something. The EMF comes
 from what the ghost did, never from the ghost itself, and fades after
-**60 s** (`emf_duration` in `game.gd`).
+**60 s** (`EMF_DURATION` in `scripts/game.gd`).
 
 | What the ghost did | Level | Chance it's a **5** instead (EMF 5 types only) |
 |---|---|---|
@@ -350,9 +400,14 @@ holy water can't be put down. The `thrown` frames loop
 while a flask flies.
 
 ### Journal
-F opens the journal. Mark each kind of evidence **found** (✓) or **ruled
-out** (✗). It lists the ghost types that still fit. F or Esc (X or B on a
-controller) closes it; there's no Close button.
+The journal isn't an item: **I** (B on a controller) opens it at any time,
+whatever is in hand, at home too (the `open_journal` action in Project
+Settings → Input Map). The player can't move while it's open, but the game
+keeps running. Mark each kind of evidence **found** (✓) or **ruled
+out** (✗). It lists the ghost types that still fit. I or Esc (B on a
+controller) closes it; there's no Close button. The marks last for the whole
+job; each job starts a clean page (`scripts/journal.gd`, shown by
+`scripts/ui/journal_panel.gd`).
 
 ### Candles (ghost jars)
 Taken from the **craft table** in the trailer, one candle per ghost type,
@@ -368,13 +423,15 @@ the ritual (see [The goal](#the-goal)).
   out or the ghost is sealed in.
 - Burnt out (wrong candle or wrong room), the jar stays open and empty for
   **3 s** (`burned_linger`), then fades over **1 s** and frees its tile.
-- With the ghost sealed inside, it stays on the floor for good.
+- **A caught ghost** doesn't go in the toolbar: if the player keeps it, they choose a home for
+  it on the home plot (see [Home and jobs](#home-and-jobs)). Its jar is used
+  up.
 - Floor only: not on tables, not outside.
 - **Art:** `art/overworld/ghost_jar.png`, rows of 16×16 frames. Which row
-  is which is under **Sheet rows** on `scenes/ghost_jar.tscn`: unlit 0,
-  lit 1 (the flame, 3 frames), burned 2, and the sealed look per ghost
-  type in **Captured Rows** (type name in lower case → row). Only
-  `jester` (row 4) exists so far, and every ghost type uses it until it
-  has its own (`default_captured`). To add one, draw its row, then add
-  e.g. `banshee` → 5 to Captured Rows.
+  is which: unlit 0, lit 1 (the flame, 3 frames) and burned 2 are under
+  **Sheet rows** on `scenes/ghost_jar.tscn`; each caught ghost's row is in
+  `CAPTURED_ROWS` in `scripts/interactables/ghost_jar.gd` (rows 4-15, in the
+  order of the Aseprite file's tags). **Heretic** and **Phantom** have no
+  row yet, so they show the closed, empty jar (row 3, `CLOSED_ROW`). To add
+  one, draw its row, then add a line to `CAPTURED_ROWS`.
 - Toolbar icon: the unlit frame of the same sheet (`items/ghost_jar.tres`).

@@ -724,18 +724,18 @@ const CALM_FPS := 6.0
 const DEFAULT_CALM_ART := "res://art/ghosts/poltergeist.png"
 
 
-## The art for this ghost's calmed form: res://art/ghosts/<type>.png (e.g.
+## The art for a ghost type's calmed form: res://art/ghosts/<type>.png (e.g.
 ## hell_hound.png, acolyte.png) - a row of CALM_FRAME_WIDTH-px frames,
 ## any height - or the poltergeist's if that type has none yet.
-func calm_texture() -> Texture2D:
-	var path := "res://art/ghosts/%s.png" % GhostBehavior.Type.keys()[type].to_lower()
+static func calm_texture(ghost_type: GhostBehavior.Type) -> Texture2D:
+	var path := "res://art/ghosts/%s.png" % GhostBehavior.Type.keys()[ghost_type].to_lower()
 	return load(path if ResourceLoader.exists(path) else DEFAULT_CALM_ART)
 
 
-## Builds the calmed-form sprite (hidden until calm() swaps it in), standing
-## with its bottom on the ghost's feet.
-func _make_calm_sprite() -> AnimatedSprite2D:
-	var sheet := calm_texture()
+## The calmed form's animation, from its art (pet ghosts use it too - see
+## PetGhost).
+static func calm_frames(ghost_type: GhostBehavior.Type) -> SpriteFrames:
+	var sheet := calm_texture(ghost_type)
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed(&"default", CALM_FPS)
 	for i in maxi(1, sheet.get_width() / CALM_FRAME_WIDTH):
@@ -743,10 +743,16 @@ func _make_calm_sprite() -> AnimatedSprite2D:
 		frame.atlas = sheet
 		frame.region = Rect2(i * CALM_FRAME_WIDTH, 0, CALM_FRAME_WIDTH, sheet.get_height())
 		frames.add_frame(&"default", frame)
+	return frames
+
+
+## Builds the calmed-form sprite (hidden until calm() swaps it in), standing
+## with its bottom on the ghost's feet.
+func _make_calm_sprite() -> AnimatedSprite2D:
 	var sprite := AnimatedSprite2D.new()
 	sprite.name = "CalmSprite"
-	sprite.sprite_frames = frames
-	sprite.position = Vector2(0, -sheet.get_height() / 2.0 - _float_height)
+	sprite.sprite_frames = calm_frames(type)
+	sprite.position = Vector2(0, -calm_texture(type).get_height() / 2.0 - _float_height)
 	sprite.light_mask = $Sprite.light_mask  # lit by its own glow, like the ghost
 	add_child(sprite)
 	return sprite

@@ -82,16 +82,21 @@ func get_bounds() -> Rect2:
 
 
 ## True if an item can be set down on the tile `rect` (global coordinates):
-## allow_placing is ticked, the tile is wholly inside the area, and it's not
-## under a door or where the player comes out of one, or a solid wall tile
-## (see _is_solid_wall). (Furniture and other items are
-## House.get_place_spot's job.)
+## allow_placing is ticked and it's open floor (see is_open_floor).
+## (Furniture and other items are House.get_place_spot's job.)
 func can_place_on(rect: Rect2) -> bool:
-	if not allow_placing or not get_bounds().encloses(rect):
+	return allow_placing and is_open_floor(rect)
+
+
+## True if the tile `rect` (global coordinates) is wholly inside the area, and
+## not under a door or where the player comes out of one, or a solid wall
+## tile (see _is_solid_wall). Pet ghosts only walk on these.
+func is_open_floor(rect: Rect2) -> bool:
+	if not get_bounds().encloses(rect):
 		return false
 	if _is_solid_wall(rect.get_center()):
 		return false
-	for door in find_children("*", "Door", false, false):
+	for door in find_children("*", "Door", true, false):
 		var d := door as Door
 		if Rect2(d.global_position - d.size / 2.0, d.size).grow(4.0).intersects(rect) \
 				or rect.has_point(d.get_exit_point()):

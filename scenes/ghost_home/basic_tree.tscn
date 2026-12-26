@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bcwrbeo5120vi"]
+
+[ext_resource type="Script" path="res://scripts/ghost_home.gd" id="1_prop"]
+[ext_resource type="Texture2D" uid="uid://bkr3yqh6fb15p" path="res://art/ghost_home/basic_tree.png" id="2_ik7pc"]
+[ext_resource type="PackedScene" path="res://scenes/door.tscn" id="3_door"]
+[ext_resource type="PackedScene" path="res://scenes/ghost_home/basic_tree_room.tscn" id="4_room"]
+
+[node name="BasicTree" type="StaticBody2D" unique_id=743215639]
+script = ExtResource("1_prop")
+home_name = "Oak Stump"
+room_scene = ExtResource("4_room")
+art = ExtResource("2_ik7pc")
+center_on_tile = true
+
+[node name="Door" parent="." instance=ExtResource("3_door")]
+position = Vector2(0, -16)
+door_id = &"basic_tree"
+size = Vector2(28, 26)
+click_to_open = true
+front_width = 8.0
+exit_offset = Vector2(0, 24)

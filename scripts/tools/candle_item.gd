@@ -10,7 +10,7 @@ extends ItemInstance
 ## other room than the ghost's favourite, it just burns out and nothing
 ## comes.
 ##
-## Every type shows the same toolbar icon: ItemData.icon in
+## Every type's candle shows the same toolbar icon: ItemData.icon in
 ## items/ghost_jar.tres (the unlit frame of art/overworld/ghost_jar.png).
 
 ## A colour for each ghost type's candle, used for the craft table's button
@@ -43,6 +43,11 @@ static func name_for(type: GhostBehavior.Type) -> String:
 
 static func color_for(type: GhostBehavior.Type) -> Color:
 	return COLORS.get(type, Color.WHITE)
+
+
+## "Banshee Candle".
+func get_name() -> String:
+	return name_for(ghost_type)
 
 
 ## Only inside the house - never the yard or the trailer.

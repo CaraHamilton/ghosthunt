@@ -2,8 +2,8 @@ class_name TimeDial
 extends TextureRect
 ## The time of day dial in the top-right corner of the screen. Its pointer
 ## steps clockwise round the dial, one frame of art/overlay/time_dial_full.png
-## per frame of the day (see DayClock, which keeps the time; the Clock
-## settings on the Game node say how long a frame lasts).
+## per frame of the day (see DayClock, which keeps the time and says
+## how long a frame lasts).
 
 const SHEET := preload("res://art/overlay/time_dial_full.png")
 ## Gap between the dial and the top and right edges of the screen (screen px).

@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://7odhlh6wpg45"]
 
 [ext_resource type="Script" uid="uid://dnuvgiw3bs5b4" path="res://scripts/game.gd" id="1_game"]
 [ext_resource type="Script" uid="uid://dbpc2lxmhuu66" path="res://scripts/house.gd" id="2_house"]
-[ext_resource type="TileSet" path="res://home_plot_tileset.tres" id="2_tiles"]
+[ext_resource type="TileSet" uid="uid://d0k56wdavie" path="res://home_plot_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" uid="uid://d3xfe1fvf6u2f" path="res://scenes/player.tscn" id="3_player"]
 [ext_resource type="Script" uid="uid://bvq5w3xo0rrhs" path="res://scripts/room_temperatures.gd" id="5_temps"]
 [ext_resource type="Script" uid="uid://ddkn5fotmn0va" path="res://scripts/toolbar.gd" id="6_toolbar"]
@@ -42,18 +42,18 @@ script = ExtResource("1_game")
 is_home = true
 play_background_ambience = false
 
-[node name="House" type="Node2D" parent="."]
+[node name="House" type="Node2D" parent="." unique_id=1624599964]
 script = ExtResource("2_house")
 
-[node name="Floor" type="TileMapLayer" parent="House"]
+[node name="Floor" type="TileMapLayer" parent="House" unique_id=2094125073]
 tile_set = ExtResource("2_tiles")
 
-[node name="Walls" type="TileMapLayer" parent="House"]
+[node name="Walls" type="TileMapLayer" parent="House" unique_id=631467152]
 tile_set = ExtResource("2_tiles")
 
-[node name="Rooms" type="Node2D" parent="House"]
+[node name="Rooms" type="Node2D" parent="House" unique_id=1030526345]
 
-[node name="HomePlot" parent="." instance=ExtResource("11_plot")]
+[node name="HomePlot" parent="." unique_id=783607069 instance=ExtResource("11_plot")]
 position = Vector2(1200, 0)
 
 [node name="Trailer" parent="." unique_id=171402049 instance=ExtResource("13_trailer")]

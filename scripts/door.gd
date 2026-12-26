@@ -33,6 +33,11 @@ extends Area2D
 	set(value):
 		click_to_open = value
 		queue_redraw()
+## With click_to_open: above 0, the player has to stand in front of (below) the
+## door to use it, not behind or beside it. This is how wide (px) the doorway
+## is, in the middle of the box's bottom edge; she must be within reach of
+## that. 0 = within reach of any side of the box.
+@export var front_width := 0.0
 ## Where the player arrives, relative to the door, when coming through the
 ## other door.
 @export var exit_offset := Vector2(0, 20):
@@ -89,9 +94,12 @@ func is_clicked_at(point: Vector2) -> bool:
 
 
 ## For the player (click_to_open): she can use it when her feet are within
-## Player.USE_REACH of the box.
+## Player.USE_REACH of the box - or of just its doorway, with front_width.
 func get_reach_area() -> Rect2:
-	return get_box()
+	var box := get_box()
+	if front_width > 0.0:
+		return Rect2(box.get_center().x - front_width / 2.0, box.end.y - 1.0, front_width, 1.0)
+	return box
 
 
 ## Clicked (or E pressed next to it): goes through, if it isn't locked.

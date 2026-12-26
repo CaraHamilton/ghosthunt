@@ -39,7 +39,7 @@ func placed_footprint() -> Vector2:
 
 var display_name: String:
 	get:
-		return data.display_name
+		return get_name()
 
 
 ## Where the item physically is: the holder's position, or where it lies.
@@ -64,6 +64,11 @@ func split(amount: int) -> ItemInstance:
 
 
 # --- Hooks: override these in an item's script ------------------------------
+
+## The name shown to the player (display_name).
+func get_name() -> String:
+	return data.display_name
+
 
 ## Called when the player starts using the item (F / left mouse - or, for
 ## an always_on item, as soon as it's selected).
@@ -90,6 +95,12 @@ func process_always(_delta: float) -> void:
 ## Text shown above the toolbar while the item is in use ("" for nothing).
 func get_readout() -> String:
 	return ""
+
+
+## False if the item can never be put down right now, wherever it would go
+## (ItemData.can_place, unless an item has its own reasons).
+func can_be_placed() -> bool:
+	return data.can_place
 
 
 ## False if the item can't be put down at `spot` (from House.get_place_spot,

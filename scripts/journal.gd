@@ -1,9 +1,9 @@
-class_name JournalItem
-extends ItemInstance
-## The player's journal. Using it (F / left mouse) opens the journal window,
-## where the player marks each piece of evidence as found (tick) or ruled out
-## (X) and sees which ghost types still fit. Each journal remembers its own
-## marks.
+class_name Journal
+extends RefCounted
+## The player's notes on the ghost: each piece of evidence marked as found
+## (tick) or ruled out (X), and which ghost types still fit. It isn't an
+## item: the journal window (JournalPanel) holds it and opens with I (B on a
+## controller). Every job starts a clean one.
 
 ## How a piece of evidence is marked in the journal.
 enum Mark { NONE, FOUND, RULED_OUT }
@@ -34,7 +34,3 @@ func possible_ghosts() -> Array[GhostBehavior.Type]:
 		if fits:
 			result.append(type)
 	return result
-
-
-func start_use() -> void:
-	Game.current.journal_panel.open(self, holder)

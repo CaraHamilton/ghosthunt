@@ -2,9 +2,8 @@ class_name JournalPanel
 extends PanelContainer
 ## The journal window. Lists every kind of evidence, each with a box the
 ## player clicks through empty -> found (tick) -> ruled out (X) -> empty, and
-## below it every ghost type, grayed out once the marks rule it out. Marks
-## are saved on the JournalItem that opened it, so each journal keeps its
-## own notes.
+## below it every ghost type, grayed out once the marks rule it out. The
+## marks are kept in `journal` for the whole job, open or closed.
 ##
 ## The page is res://art/overlay/journal_page.png drawn at 3x (468x504). Spacing is
 ## set in journal_panel.tscn: the page style's content margins, the VBoxes'
@@ -18,17 +17,18 @@ extends PanelContainer
 ## between list rows is the lists' separation in journal_panel.tscn.
 ##
 ## While it's open the player can't move or use items (the game keeps
-## running, so the ghost can still hunt). Close with F or Esc. On
-## a controller: the D-pad moves between the rows, A ticks one, B or X closes.
+## running, so the ghost can still hunt). I opens it (see Player) and I or Esc
+## closes it. On a controller: B opens and closes it, the D-pad moves between
+## the rows and A ticks one.
 
 const INK := Color("000000")
 ## Ghost types that don't fit the marked evidence.
 const GRAYED_INK := Color("adab8c")
-## The box shown for each JournalItem.Mark.
+## The box shown for each Journal.Mark.
 const BOX_ICONS := {
-	JournalItem.Mark.NONE: preload("res://art/overlay/journal_checkbox_empty.png"),
-	JournalItem.Mark.FOUND: preload("res://art/overlay/journal_checkbox_check.png"),
-	JournalItem.Mark.RULED_OUT: preload("res://art/overlay/journal_checkbox_x.png"),
+	Journal.Mark.NONE: preload("res://art/overlay/journal_checkbox_empty.png"),
+	Journal.Mark.FOUND: preload("res://art/overlay/journal_checkbox_check.png"),
+	Journal.Mark.RULED_OUT: preload("res://art/overlay/journal_checkbox_x.png"),
 }
 
 ## Text size of the evidence and ghost lists (the headers use the Theme's
@@ -38,7 +38,9 @@ const BOX_ICONS := {
 @export var row_style: StyleBox
 @export var row_hover_style: StyleBox
 
-var _journal: JournalItem
+## The player's marks. A new one is made with each scene, so every job starts
+## a clean page.
+var journal := Journal.new()
 var _player: Player
 var _evidence_rows := {}   # Evidence.Type -> Button
 var _ghost_rows := {}   # GhostBehavior.Type -> Label
@@ -81,8 +83,7 @@ func _ready() -> void:
 		_ghost_rows[type] = row
 
 
-func open(journal: JournalItem, player: Player) -> void:
-	_journal = journal
+func open(player: Player) -> void:
 	_player = player
 	_refresh()
 	visible = true
@@ -98,13 +99,11 @@ func close() -> void:
 	Controls.drop_focus(_focus_buttons())
 	if is_instance_valid(_player):
 		_player.set_in_menu(false)
-	_journal = null
 	_player = null
 
 
 func _process(_delta: float) -> void:
-	# Close if the journal isn't in hand any more (dropped, caught...).
-	if visible and (_player.selected_item != _journal or _player.is_dead):
+	if visible and _player.is_dead:
 		close()
 
 
@@ -115,11 +114,7 @@ func _input(event: InputEvent) -> void:
 		Controls.focus_first(_focus_buttons())
 		get_viewport().set_input_as_handled()
 		return
-	# F or X closes it too (not a click or the trigger: clicks tick the boxes,
-	# and a held trigger keeps sending presses).
-	var key_use := (event is InputEventKey or event is InputEventJoypadButton) \
-			and event.is_action_pressed("use_tool")
-	if event.is_action_pressed("ui_cancel") or key_use:
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_journal"):
 		close()
 		get_viewport().set_input_as_handled()
 
@@ -131,20 +126,20 @@ func _focus_buttons() -> Array:
 
 ## Clicking a row moves it on to the next mark: empty -> found -> ruled out.
 func _on_evidence_pressed(evidence: Evidence.Type) -> void:
-	var next := (_journal.get_mark(evidence) + 1) % JournalItem.Mark.size()
-	_journal.set_mark(evidence, next)
+	var next := (journal.get_mark(evidence) + 1) % Journal.Mark.size()
+	journal.set_mark(evidence, next)
 	_refresh()
 
 
 ## Shows each row's mark, and grays out the ghosts that don't fit them.
 func _refresh() -> void:
 	for evidence in _evidence_rows:
-		var mark := _journal.get_mark(evidence)
+		var mark := journal.get_mark(evidence)
 		var row: Button = _evidence_rows[evidence]
 		row.icon = BOX_ICONS[mark]
-		var ink := GRAYED_INK if mark == JournalItem.Mark.RULED_OUT else INK
+		var ink := GRAYED_INK if mark == Journal.Mark.RULED_OUT else INK
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 			row.add_theme_color_override(state, ink)
-	var possible := _journal.possible_ghosts()
+	var possible := journal.possible_ghosts()
 	for type in _ghost_rows:
 		_ghost_rows[type].add_theme_color_override("font_color", INK if type in possible else GRAYED_INK)
