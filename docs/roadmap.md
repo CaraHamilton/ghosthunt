@@ -55,8 +55,9 @@ painful.
 
 - Add a ghost-collection book that shows which types you've caught.
 - Add a **SaveManager autoload**. Each system turns its state into a plain
-  dictionary (`to_dict` / `from_dict`), and the whole save goes to `user://`
-  as JSON.
+  dictionary (`to_dict` / `from_dict`), and the whole save goes to
+  `user://save` as JSON, through `SaveFiles.path()` (`scripts/save_files.gd`),
+  so the **Debug Clean Save** setting clears it.
 - **Put a version number in the save file from day one,** so later updates
   can upgrade old saves.
 - Give everything a **stable ID** (ghost types, items, NPCs) and save that

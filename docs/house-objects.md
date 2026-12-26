@@ -133,8 +133,9 @@ poltergeist's.
 
 **Saving:** who lives where is saved as soon as a home is chosen, and is
 still there after closing the game (`scripts/pet_ghosts.gd`, in
-`user://pet_ghosts.json`). Nothing else is saved yet. To start over, close the
-game and delete that file (Project > Open User Data Folder). If a home is
+`user://save/pet_ghosts.json`). Nothing else is saved yet. To start over, tick
+**Debug Clean Save** (see Starting with a clean save in
+[evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)). If a home is
 deleted from the plot or renamed (with no Home Id), its ghosts move into any
 home with space. Any that don't fit stay in the save until there's space.
 

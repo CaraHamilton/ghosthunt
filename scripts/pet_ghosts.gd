@@ -5,14 +5,14 @@ extends RefCounted
 ## home (Game.settle_ghost), and the home scene reads it to fill the rooms
 ## (Game._build_ghost_rooms).
 ##
-## This is the one thing the game saves so far: it's written to save_path
-## whenever it changes, and read back the first time it's needed. The file
-## is plain text: a version number, then each home's id with its ghosts.
-## To start over with no pets, delete it while the game is closed (in the
-## editor: Project > Open User Data Folder).
+## This is the one thing the game saves so far: it's written to FILE_NAME
+## in the save folder (see SaveFiles) whenever it changes, and read back the
+## first time it's needed. The file is plain text: a version number, then
+## each home's id with its ghosts. To start over with no pets, tick Debug
+## Clean Save on the Game node.
 
-## The save file. ("user://" is the game's own folder on this computer.)
-static var save_path := "user://pet_ghosts.json"
+## The save file's name, in the save folder.
+const FILE_NAME := "pet_ghosts.json"
 ## The save file's layout. Raise it if the layout ever changes, so old files
 ## can be told apart and updated.
 const SAVE_VERSION := 1
@@ -66,6 +66,7 @@ static func _save() -> void:
 	var names := {}
 	for id: String in _homes:
 		names[id] = _homes[id].map(func(t: int) -> String: return GhostBehavior.Type.keys()[t])
+	var save_path := SaveFiles.path(FILE_NAME)
 	var file := FileAccess.open(save_path, FileAccess.WRITE)
 	if file == null:
 		push_error("Couldn't save the pet ghosts to %s" % save_path)
@@ -78,6 +79,7 @@ static func _load_once() -> void:
 		return
 	_loaded = true
 	_homes = {}
+	var save_path := SaveFiles.path(FILE_NAME)
 	if not FileAccess.file_exists(save_path):
 		return
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path))

@@ -38,7 +38,16 @@ craft table works, and items can be set down in the trailer and on the plot.
   then drives home by itself to the trailer on the home plot. (After
   choosing a home there's no 2 s wait. A sunrise during the ritual doesn't
   end the job: the ritual plays out first.)
-- **Choosing the ghost's home:** after the ritual succeeds, the screen fades
+- **Keeping the ghost:** when the right candle has turned the ghost into its
+  calm form, the camera stays zoomed in on it and a window asks "Do you want
+  to keep this <type>?" **No** lets it go and drives home straight away (no
+  2 s wait). **Yes** seals it in the jar, then asks where it should live. Esc
+  doesn't skip it, and the clock stops meanwhile. It's asked **1.9 s** into
+  the `success` animation (the `ask_to_keep` key in
+  `scenes/ritual_cutscene.tscn`), even if every home is full. The window sits
+  above the ghost, or below it when the ghost is near the top of the screen
+  (**180 px** from the middle, `ASK_SHIFT` in `scripts/ui/confirm_menu.gd`).
+- **Choosing the ghost's home:** once the player keeps the ghost, the screen fades
   to a view of the home plot, centred on a ghost home, asking "Where should the
   <type> live?" The button at the bottom has the home's name (**Home
   Name**, e.g. "Oak Stump"), and pressing it moves the ghost in. With more
@@ -50,6 +59,14 @@ craft table works, and items can be set down in the trailer and on the plot.
   "There is no home for this <type>" for **3 s** (**No Home Wait**), the job
   ends and **the ghost is lost**. See Ghost homes in
   [house-objects.md](house-objects.md) for what they do there.
+- **Starting with a clean save (testing):** tick **Debug Clean Save** (off;
+  Debug group on the Game node, the top node of `scenes/home.tscn`) to delete
+  everything saved each time the game is run. It happens once, at the start,
+  so pets caught while playing last until the next run. Only the scene the
+  game starts in counts, and an exported release build ignores it. It clears
+  the whole save folder, `user://save` (Project > Open User Data Folder), so
+  **anything new that's saved must go there**, through `SaveFiles.path()`
+  (`scripts/save_files.gd`).
 - **Abandoning a job:** on a job, the driver seat asks "Abandon job?". Yes
   drives home straight away (no 2 s wait). It can't be asked once the
   ritual's candle is lit. Driving back to the job later means a **new
@@ -149,7 +166,9 @@ change both.
      holds still for **1 s**, then at 5 s the zoom stops, `build` ends and
      it transforms.
    - **Right candle** (`success`): the ghost flares white and turns into
-     its calm form (1.5 s). 2 s in it's **sucked into the jar** (it shrinks
+     its calm form (1.5 s). 1.9 s in, everything holds there while the player
+     is asked whether to **keep it** (`ask_to_keep`); No drives home. After
+     Yes, at 2 s, it's **sucked into the jar** (it shrinks
      into it and fades, over 0.6 s), the lid goes on, and the jar shows
      the ghost sealed inside. Then you win, and choose which
      ghost home it lives in (see [Home and jobs](#home-and-jobs)).
@@ -404,7 +423,7 @@ the ritual (see [The goal](#the-goal)).
   out or the ghost is sealed in.
 - Burnt out (wrong candle or wrong room), the jar stays open and empty for
   **3 s** (`burned_linger`), then fades over **1 s** and frees its tile.
-- **A caught ghost** doesn't go in the toolbar: the player chooses a home for
+- **A caught ghost** doesn't go in the toolbar: if the player keeps it, they choose a home for
   it on the home plot (see [Home and jobs](#home-and-jobs)). Its jar is used
   up.
 - Floor only: not on tables, not outside.

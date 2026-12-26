@@ -11,9 +11,11 @@ extends Node2D
 ##             and holds still; the zoom carries on until it transforms. Its length is
 ##             how long that takes.
 ##   success - the right candle: the ghost turns into its calmed form
-##             (calm_ghost), then is sucked into the jar and sealed in
-##             (capture_ghost, 2s in). When it ends, the player picks
-##             the ghost a home (Game.settle_ghost).
+##             (calm_ghost). The animation stops there while the player is
+##             asked whether to keep it (ask_to_keep, 1.9s in). No: she
+##             drives home. Yes: it carries on, and the ghost is sucked
+##             into the jar and sealed in (capture_ghost, 2s in). When it
+##             ends, the player picks the ghost a home (Game.settle_ghost).
 ##   fail    - the wrong candle: the ghost turns into its chase form
 ##             (enrage_ghost) and the candle burns out (burn_candle); then
 ##             it's game over (catch_player).
@@ -180,6 +182,19 @@ func catch_player() -> void:
 	var game := Game.current
 	if not game.is_game_over:
 		game.ghost.caught_player.emit()
+
+
+## Holds the animation here, zoomed in on the calmed ghost, and asks whether
+## to keep it (Game.ask_to_keep_ghost). Yes carries on with the animation; No
+## ends the job, so it never does. Key it after the ghost has finished
+## turning (calm_ghost) and before capture_ghost.
+func ask_to_keep() -> void:
+	var game := Game.current
+	if game.is_game_over:
+		return
+	animation_player.pause()
+	if await game.ask_to_keep_ghost(global_position - Vector2(0, focus_height)):
+		animation_player.play()
 
 
 ## The calmed ghost is sucked into the ghost jar over `time` seconds (see

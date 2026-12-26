@@ -61,6 +61,12 @@ static var glove_box := Inventory.new(GLOVE_BOX_SLOTS)
 ## Debug: start the game with sanity right at the point where the ghost is
 ## allowed to hunt (its hunt_sanity_threshold), to test hunts without waiting.
 @export var debug_start_at_hunt_threshold := false
+## Debug: delete everything the game has saved (pet ghosts, and anything
+## saved later on) each time you press Play, to start like a new player. It
+## happens once, at the start: what's saved while playing lasts until the
+## next Play. Only the scene the game starts in counts (normally Home). Does
+## nothing in an exported release build.
+@export var debug_clean_save := false
 @export_group("")
 
 ## How long (s) EMF from something the ghost did lasts (see EMFSource).
@@ -176,8 +182,9 @@ var ritual_started := false
 var ritual_fizzling := false
 ## The ghost type the ritual's candle was for.
 var _ritual_guess := GhostBehavior.Type.BANSHEE
-## True while the player chooses where the caught ghost lives (settle_ghost):
-## the clock and everything else in _process waits.
+## True while the player decides about the caught ghost: whether to keep it
+## (ask_to_keep_ghost), then where it lives (settle_ghost). The clock and
+## everything else in _process waits.
 var choosing_home := false
 var _cutscene: RitualCutscene
 
@@ -231,6 +238,11 @@ func emf_level_at(point: Vector2, reach: float) -> int:
 ## Seconds of game time (stops while paused, follows Engine.time_scale).
 static func game_time() -> float:
 	return Engine.get_physics_frames() / float(Engine.physics_ticks_per_second)
+
+
+## (Runs before anything in the scene is ready, so nothing reads an old save.)
+func _enter_tree() -> void:
+	SaveFiles.start_run(debug_clean_save)
 
 
 func _ready() -> void:
@@ -452,7 +464,22 @@ func stash_in_glove_box(item: ItemInstance) -> void:
 		print("[debug] The %s went in the glove box." % item.data.id)
 
 
-## The ghost is caught: shows her home plot and lets the player choose which
+## The right candle was lit and the ghost has turned into its calmed form:
+## asks "Do you want to keep this <type>?", still zoomed in on it (see
+## RitualCutscene.ask_to_keep). Yes returns true, and the cutscene carries on.
+## No drives home straight away, and the ghost is let go.
+func ask_to_keep_ghost(at: Vector2) -> bool:
+	choosing_home = true
+	var on_screen := get_viewport().get_canvas_transform() * at
+	var keep := await confirm_menu.ask(
+		"Do you want to keep this %s?" % GhostBehavior.type_name(ghost_type), player, on_screen)
+	player.set_in_menu(true)  # (closing the window let her move)
+	if not keep:
+		_end_job("Let the %s go." % GhostBehavior.type_name(ghost_type), 0.0)
+	return keep
+
+
+## The player is keeping the ghost: shows her home plot and lets the player choose which
 ## ghost home it lives in (see HomePicker), then remembers it (PetGhosts).
 ## Homes that are full aren't offered. With none left it says so, and the
 ## ghost is lost. Returns true if the ghost got a home.
@@ -631,7 +658,8 @@ func _fizzle_ritual(jar: GhostJar, room: String) -> void:
 
 
 ## The ritual's cutscene: "build", then "success" (the player
-## chooses the ghost's home, and the job ends) or
+## says whether to keep the ghost - No ends the job there, see
+## ask_to_keep_ghost - then chooses its home, and the job ends) or
 ## "fail" (its catch_player key ends the game: caught_player -> game over).
 func _run_ritual(jar: GhostJar) -> void:
 	_cutscene = _start_cutscene(jar)
