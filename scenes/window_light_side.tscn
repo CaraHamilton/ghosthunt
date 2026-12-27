@@ -5,4 +5,4 @@
 
 [node name="WindowLightSide" instance=ExtResource("1_base")]
 sheet = ExtResource("2_side")
-frame_count = 2
+frame_count = 4
