@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bmgpncfcihadd" path="res://art/overworld/incense_jar.png" id="1_floor"]
 [ext_resource type="Texture2D" uid="uid://c5bv4j0m75utc" path="res://art/toolbar_icons/incense_jar.png" id="2_icon"]
 [ext_resource type="PackedScene" uid="uid://n6ni8vptkdh" path="res://scenes/incense.tscn" id="3_world"]
-[ext_resource type="Texture2D" uid="uid://ee1nyenk7yke" path="res://art/held/incense_jar.png" id="4_held"]
+[ext_resource type="Texture2D" path="res://art/held/incense.png" id="4_held"]
 
 [resource]
 script = ExtResource("1_data")
