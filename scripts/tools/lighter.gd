@@ -3,9 +3,10 @@ extends ItemInstance
 ## The lighter: the player's only light. It glows on its own (no need to hold
 ## F) whenever it's the selected toolbar item, or lying on the floor. Carried
 ## but not selected, it's off and the player is in the dark. F or left click
-## (X or the right trigger on a controller) within reach of a fireplace or
-## candle lights it (put a lit one out by hand: E or a click). Next to a jar set down in the house,
-## it asks to light its candle (Yes starts the ritual - see GhostJar).
+## (X or the right trigger on a controller) within reach of a fireplace,
+## candle or incense jar set down on the floor lights it (put out a lit fire
+## by hand: E or a click; incense just gets picked up - see Incense). Next to
+## a ghost jar set down in the house, it asks to light its candle (Yes starts the ritual - see GhostJar).
 ##
 ## The light itself is res://scenes/lighter_light.tscn (tweak its colour and
 ## size there). It moves between the player and the lighter's floor node.
@@ -42,6 +43,7 @@ func on_dropped(node: Node2D) -> void:
 ## Kind Lit - see Switchable.in_lighter_reach) lights it, with her
 ## lighting motion (see Player.light_motion). Lit ones are skipped: the
 ## lighter doesn't put fires out (E or a click does - see Switchable).
+## An unlit incense jar on the floor lights the same way (see Incense).
 ## Within reach of an unlit jar, asks to light its candle (Yes starts the
 ## ritual - see GhostJar). The closest one, if several. With nothing in
 ## reach, she plays the lighting motion anyway.
@@ -67,12 +69,23 @@ func start_use() -> void:
 		if d < best_dist:
 			best_dist = d
 			best = jar
+	for thing in holder.get_tree().get_nodes_in_group(Incense.GROUP):
+		var incense := thing as Incense
+		if incense == null or incense.is_queued_for_deletion() or not incense.can_light(holder):
+			continue
+		var d := holder.global_position.distance_squared_to(incense.get_reach_area().get_center())
+		if d < best_dist:
+			best_dist = d
+			best = incense
 	if best is Switchable:
 		# Lighting a fire: her lighting motion first; it catches when the
 		# flame touches (Player.light_motion).
 		holder.light_motion((best as Switchable).get_footprint().get_center(), best.light_with_lighter)
+	elif best is Incense:
+		# The same for an incense jar.
+		holder.light_motion((best as Incense).get_reach_area().get_center(), best.light_with_lighter)
 	elif best:
-		# A jar asks first (its lighting motion plays in
+		# A ghost jar asks first (its lighting motion plays in
 		# Game.start_ritual).
 		best.light_with_lighter()
 	else:

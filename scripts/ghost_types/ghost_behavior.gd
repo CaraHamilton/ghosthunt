@@ -77,8 +77,8 @@ func get_evidence() -> Array[Evidence.Type]:
 		result.append(Evidence.Type.DOLL_POSSESSION)
 	if leaves_uv_residue():
 		result.append(Evidence.Type.UV_RESIDUE)
-	if shows_in_fog():
-		result.append(Evidence.Type.FOG_FIGURE)
+	if shows_in_smoke():
+		result.append(Evidence.Type.SMOKE_FIGURE)
 	if reacts_to_holy_water():
 		result.append(Evidence.Type.HOLY_WATER)
 	return result
@@ -182,9 +182,9 @@ func reacts_to_holy_water() -> bool:
 	return false
 
 
-## True if this ghost type shows up as a figure in a fog machine's fog
-## (see FogMachine) - the fog figure evidence.
-func shows_in_fog() -> bool:
+## True if this ghost type shows up as a figure in burning incense's smoke
+## (see Incense) - the smoke figure evidence.
+func shows_in_smoke() -> bool:
 	return false
 
 

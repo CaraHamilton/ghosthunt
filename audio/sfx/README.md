@@ -16,7 +16,6 @@ need to change any code. Any name without a file stays silent.
 | File | When |
 |---|---|
 | `tools/set_down` | Putting a tool down (right click or Q) |
-| `tools/fog_machine` | Loops while the fog machine is on the floor (set Loop Mode to Forward in its Import tab) |
 | `tools/pick_up` | Picking a tool up |
 | `tools/holy_water_throw` | Throwing a flask |
 | `tools/holy_water_splash` | The flask landing (in the world, at the splash) |
@@ -41,7 +40,7 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 | `objects/tub_water.wav` | Loops while the tub is on - set as Loop Sound on `oak_tub.tscn`, not found by name (Loop Mode is Forward in its Import tab) |
 | `objects/start_playing` | `_played` things: the rocking chair |
 | `objects/rocking_creak` | Loops while a rocking chair rocks (`_played` things) - the loop player starts it over when it ends, so no Loop Mode needed |
-| `objects/light_fire` / `objects/put_out_fire` | `_lit` things: fireplaces, candles (lighting also plays for the ghost jar's candle in the ritual) |
+| `objects/light_fire` / `objects/put_out_fire` | `_lit` things: fireplaces, candles (lighting also plays for the ghost jar's candle in the ritual, and an incense jar) |
 
 ## Ghost
 | File | When |

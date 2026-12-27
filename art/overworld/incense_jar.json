@@ -1,5 +1,5 @@
 { "frames": {
-   "insence_smoke #lit.aseprite": {
+   "incense_smoke #lit.aseprite": {
     "frame": { "x": 0, "y": 0, "w": 16, "h": 16 },
     "rotated": false,
     "trimmed": false,
@@ -7,7 +7,7 @@
     "sourceSize": { "w": 16, "h": 16 },
     "duration": 100
    },
-   "insence_smoke #unlit.aseprite": {
+   "incense_smoke #unlit.aseprite": {
     "frame": { "x": 0, "y": 16, "w": 16, "h": 16 },
     "rotated": false,
     "trimmed": false,
@@ -19,7 +19,7 @@
  "meta": {
   "app": "https://www.aseprite.org/",
   "version": "1.3.18.6-arm64",
-  "image": "insence_jar.png",
+  "image": "incense_jar.png",
   "format": "RGBA8888",
   "size": { "w": 16, "h": 32 },
   "scale": "1",

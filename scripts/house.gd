@@ -267,7 +267,7 @@ static func push_back_on_surface(spot: Dictionary, back: float) -> void:
 	spot.elevation += rest_y - moved
 
 
-## True if fog (or anything else drifting over the floor) can fill `cell`:
+## True if incense smoke (or anything else drifting over the floor) can fill `cell`:
 ## it's ground items can go on (house floor or the trailer - see
 ## can_hold_items) and no solid furniture covers it. Other placed items
 ## don't count.

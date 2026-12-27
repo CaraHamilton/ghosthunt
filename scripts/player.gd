@@ -2,8 +2,8 @@ class_name Player
 extends CharacterBody2D
 ## Top-down player. Walks with WASD/arrows, runs with Shift, and picks a
 ## toolbar slot with 1-9 or the mouse wheel.
-##   Left mouse / F  uses the selected item while held (the doll and fog
-##                   machine have no use in hand). Left-clicking a house
+##   Left mouse / F  uses the selected item while held (the doll and
+##                   incense have no use in hand). Left-clicking a house
 ##                   object (sink, tub, book stack...) uses that instead,
 ##                   if it's within USE_REACH (8 px) of her feet - or does
 ##                   nothing if it's further. See left_click.

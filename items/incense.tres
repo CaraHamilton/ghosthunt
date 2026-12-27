@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://t8q5mr32akh0"]
+
+[ext_resource type="Script" uid="uid://cr08oxhik4axq" path="res://scripts/items/item_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://bmgpncfcihadd" path="res://art/overworld/incense_jar.png" id="1_floor"]
+[ext_resource type="Texture2D" uid="uid://c5bv4j0m75utc" path="res://art/toolbar_icons/incense_jar.png" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://n6ni8vptkdh" path="res://scenes/incense.tscn" id="3_world"]
+[ext_resource type="Texture2D" uid="uid://ee1nyenk7yke" path="res://art/held/incense_jar.png" id="4_held"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"incense"
+display_name = "Incense"
+description = "Put it down (right click or Q), then light it with the lighter. Its smoke fills the tiles on all four sides. Some ghosts show up as a figure when they pass through it."
+icon = ExtResource("2_icon")
+held_sheet = ExtResource("4_held")
+floor_sprite = ExtResource("1_floor")
+footprint = Vector2(12, 10)
+world_scene = ExtResource("3_world")

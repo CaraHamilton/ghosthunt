@@ -13,6 +13,6 @@ func possesses_doll() -> bool:
 	return true
 
 
-## Marionettes show up as a figure in the fog machine's fog.
-func shows_in_fog() -> bool:
+## Marionettes show up as a figure in the incense's smoke.
+func shows_in_smoke() -> bool:
 	return true

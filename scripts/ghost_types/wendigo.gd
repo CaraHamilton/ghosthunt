@@ -9,8 +9,8 @@ func get_cold_temperature(base_temperature: float, is_favorite_room: bool) -> fl
 	return FREEZING_TEMPERATURE if is_favorite_room else base_temperature
 
 
-## Wendigos show up as a figure in the fog machine's fog.
-func shows_in_fog() -> bool:
+## Wendigos show up as a figure in the incense's smoke.
+func shows_in_smoke() -> bool:
 	return true
 
 
