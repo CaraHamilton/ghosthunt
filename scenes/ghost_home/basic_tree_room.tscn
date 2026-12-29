@@ -11,7 +11,6 @@ script = ExtResource("1_outside")
 size = Vector2(128, 144)
 same_darkness_as_house = true
 temperature = 18.0
-allow_placing = true
 door_paths = false
 
 [node name="Walls" type="TileMapLayer" parent="."]

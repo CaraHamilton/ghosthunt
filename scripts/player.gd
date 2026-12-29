@@ -352,7 +352,7 @@ func place_spot() -> Dictionary:
 
 
 ## House.get_place_spot for `cell`, but not ok if the selected item refuses
-## that spot (ItemInstance.can_place_at - e.g. a jar outside the house).
+## that spot (ItemInstance.can_place_at).
 func _place_spot_at(cell: Vector2i, on_surfaces: bool) -> Dictionary:
 	var spot := Game.current.house.get_place_spot(cell, on_surfaces)
 	if spot.ok and selected_item and not selected_item.can_place_at(spot):

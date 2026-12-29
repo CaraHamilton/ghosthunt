@@ -94,7 +94,7 @@ func _on_closed() -> void:
 
 
 ## Makes sure there's a button for every slot (the glove box grows when it
-## has to - see Game.stash_in_glove_box).
+## has to - see Game._pack_items).
 func _add_slots() -> void:
 	var count := Game.glove_box.slots.size()
 	for i in range(_buttons.size(), count):
