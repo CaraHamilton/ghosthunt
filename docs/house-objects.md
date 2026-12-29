@@ -255,8 +255,8 @@ Custom Data) gets a beam of light down onto the floor below it
 **Side-wall windows** aren't lit automatically. Place a beam by hand: drag
 `scenes/window_light_side.tscn` onto the map's WallDecor node and move it
 until its floor shape is where you want it (it shimmers in the editor). Its
-art, `art/lights/window_beam_side.png`, has 2 frames side by side (Frame Count
-**2** on that scene), looped like the window beam's (0.3 s each, inherited):
+art, `art/lights/window_beam_side.png`, has 4 frames side by side (Frame Count
+**4** on that scene), looped like the window beam's (0.3 s each, inherited):
 a beam with no window at the top, leaning as if from a window on the **right** wall. Set its **Scale** x
 to **−1** for a window on the left wall. It inherits `window_light.tscn`, so
 it shares its colour, brightness and frame time.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bb3ya8o00gh1m"
-path="res://.godot/imported/fog_overworld.png-4259c165d6e5ad9f29c4dcd0fd21a2eb.ctex"
+uid="uid://c5bv4j0m75utc"
+path="res://.godot/imported/incense_jar.png-4756144dcabeb6589f4224b1fa7f5fd1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/overworld/fog_overworld.png"
-dest_files=["res://.godot/imported/fog_overworld.png-4259c165d6e5ad9f29c4dcd0fd21a2eb.ctex"]
+source_file="res://art/toolbar_icons/incense_jar.png"
+dest_files=["res://.godot/imported/incense_jar.png-4756144dcabeb6589f4224b1fa7f5fd1.ctex"]
 
 [params]
 

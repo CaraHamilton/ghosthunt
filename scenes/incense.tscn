@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://n6ni8vptkdh"]
+
+[ext_resource type="Script" uid="uid://ckgspac466jk" path="res://scripts/tools/incense.gd" id="1_incense"]
+
+[node name="Incense" type="Node2D" unique_id=23910149]
+script = ExtResource("1_incense")
+smoke_frame_time = 0.9

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjnjip1i3whi"
-path="res://.godot/imported/fog_machine_toolbar.png-37885bd0b659e1796f491248771d1bcf.ctex"
+uid="uid://bmgpncfcihadd"
+path="res://.godot/imported/incense_jar.png-51e4ed551cc874bd8d59816a3c1e868f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/toolbar_icons/fog_machine_toolbar.png"
-dest_files=["res://.godot/imported/fog_machine_toolbar.png-37885bd0b659e1796f491248771d1bcf.ctex"]
+source_file="res://art/overworld/incense_jar.png"
+dest_files=["res://.godot/imported/incense_jar.png-51e4ed551cc874bd8d59816a3c1e868f.ctex"]
 
 [params]
 

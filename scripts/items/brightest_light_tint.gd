@@ -10,9 +10,9 @@ extends Node
 ## in the dark it looks like the room around it, under one candle it's lit
 ## like that candle, and under two candles it's no brighter than one.
 ##
-## What it tints: the item's own drawing (the floor pickup, the fog machine)
+## What it tints: the item's own drawing (the floor pickup, the incense jar)
 ## and a child named "Sprite" (the doll, a jar). Anything else on the
-## item, like the fog machine's fog, is left alone.
+## item, like the incense's smoke, is left alone.
 
 ## Light mask for the tinted art: a layer no light uses, so no light adds
 ## on top of the tint.

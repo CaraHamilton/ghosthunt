@@ -14,6 +14,6 @@ func shows_emf_5() -> bool:
 	return true
 
 
-## Sentries show up as a figure in the fog machine's fog.
-func shows_in_fog() -> bool:
+## Sentries show up as a figure in the incense's smoke.
+func shows_in_smoke() -> bool:
 	return true

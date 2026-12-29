@@ -8,8 +8,8 @@ func leaves_uv_residue() -> bool:
 	return true
 
 
-## Imps show up as a figure in the fog machine's fog.
-func shows_in_fog() -> bool:
+## Imps show up as a figure in the incense's smoke.
+func shows_in_smoke() -> bool:
 	return true
 
 

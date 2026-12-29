@@ -196,7 +196,7 @@ sanity isn't. Winning or losing, the player then drives home (see
 | **EMF 5** | The EMF reader hits **5** near something the ghost did | EMF reader |
 | **Doll possession** | The doll stands up and walks | Doll |
 | **UV residue** | Green handprints glow under UV light on things the ghost touched | UV light |
-| **Fog figure** | A ghostly figure shows up in fog while the ghost passes through it | Fog machine |
+| **Smoke figure** | A ghostly figure shows up in incense smoke while the ghost passes through it | Incense, lit |
 | **Holy water** | A visible ghost **freezes** (icy tint) when splashed | Holy water |
 
 Defined in `scripts/evidence.gd`. Each ghost type's script turns its 3 on
@@ -204,7 +204,7 @@ Defined in `scripts/evidence.gd`. Each ghost type's script turns its 3 on
 
 ## Starting toolbar
 
-Lighter, thermometer, EMF reader, doll, UV light, fog machine, holy water
+Lighter, thermometer, EMF reader, doll, UV light, incense, holy water
 (10 flasks). Set in `STARTING_ITEMS` in `scripts/game.gd`; each
 item's settings are in `items/*.tres`. It's what the player has at home;
 a job starts with whatever she brought from home (see
@@ -225,7 +225,7 @@ tile except under its door or on a solid wall tile; not the yard). An outdoor ar
 light** at the middle of the item's picture, not every light added
 together (two candles light it no more than one). World lights don't light
 the art directly; it's tinted to match instead. This covers every item set
-down: floor pickups, the doll, the fog machine (not its fog) and ghost jars.
+down: floor pickups, the doll, the incense jar (not its smoke) and ghost jars.
 Code: `scripts/items/brightest_light_tint.gd`, added in `ItemPickup.drop`;
 it measures with `PlayerLight.brightest_at`.
 
@@ -307,6 +307,8 @@ The player's only light.
   - Art: `art/player_light.png`, a row each for `light_down`, `light_up`,
     `light_side` (16×32 frames, side faces left). The lighter is drawn
     in her hand there; the held-lighter overlay hides while it plays.
+- F next to an unlit incense jar on the floor lights it the same way (see
+  [Incense](#incense)).
 - F next to a ghost jar on the floor asks "Light the <type> Candle?"; Yes
   starts the ritual, which plays the same lighting motion (see
   [The goal](#the-goal)).
@@ -365,16 +367,30 @@ green where the beam falls.
 - Where it shows on each object: that object's **UV Residue** settings
   (position and picture) in the Inspector.
 
-### Fog machine
-Put it down, and it fills the 4 tiles beside it (left, right, up, down) with
-fog. Walls and solid furniture block a side. It works in the trailer too:
-fog fills any tile items could be set down on (`House.is_tile_open`), so not
-under the trailer's door, craft table or walls.
-- Fog-figure types show as a figure that fades in while their feet are in
-  the fog.
+### Incense
+A jar of incense. Put it down, then light it with the lighter: F (or left
+click) within 8 px of its tile, with the same lighting motion as a
+fireplace. It's always unlit when it's set down.
+- **Lit**, the jar glows and smoke fills the 4 tiles beside it (left, right,
+  up, down), with a wisp over the jar's own tile. Walls and solid furniture
+  block a side. It works in the trailer too: smoke fills any tile items
+  could be set down on (`House.is_tile_open`), so not under the trailer's
+  door, craft table or walls.
+- **It can't be put out.** Pick it up (E or right click, lit or not) and it's
+  unlit the next time it's set down.
+- Smoke-figure types show as a figure that fades in while their feet are in
+  the smoke on one of those 4 tiles (not the jar's own tile).
 - Only while the ghost is wandering. Not while it's hunting, heading home
   after a hunt, possessing the doll or appearing.
-- Plays a looping running sound while it's on the floor.
+- It burns silently; only the lighting makes a sound (`objects/light_fire`).
+- **Settings:** `scenes/incense.tscn` (script `scripts/tools/incense.gd`):
+  `smoke_frame_time` (0.1 s), `smoke_opacity` (1 = as drawn),
+  `figure_fade_time` (0.4 s).
+- **Art:** `art/overworld/incense_jar.png` (tags `lit`, `unlit`) and
+  `art/overworld/incense_smoke.png` (tags `up`, `left`, `down`, `right`,
+  `middle`; each tag's frames loop), 16×16 frames, each with its JSON.
+  Frames are found by the tag in their **name**, so export with the tag in
+  the item filename (`{title} #{tag} {tagframe}`), as they are now.
 
 ### Doll
 No use in hand; put it down. Possessing types may possess it (see

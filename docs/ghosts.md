@@ -19,7 +19,7 @@ evidence. Each type is a small script in `scripts/ghost_types/` that
 switches its evidence on. The journal works the evidence out from those
 scripts, so it always matches how the ghost really behaves.
 
-| Type | Freezing | EMF 5 | Doll possession | UV residue | Fog figure | Holy water |
+| Type | Freezing | EMF 5 | Doll possession | UV residue | Smoke figure | Holy water |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
 | Acolyte | | | ✓ | | ✓ | ✓ |
 | Banshee | ✓ | ✓ | | ✓ | | |

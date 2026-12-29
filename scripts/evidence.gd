@@ -4,14 +4,14 @@ extends RefCounted
 ## (see GhostBehavior.get_evidence); the player records what they've found in
 ## the journal to narrow down which ghost it is.
 
-enum Type { FREEZING, EMF_5, DOLL_POSSESSION, UV_RESIDUE, FOG_FIGURE, HOLY_WATER }
+enum Type { FREEZING, EMF_5, DOLL_POSSESSION, UV_RESIDUE, SMOKE_FIGURE, HOLY_WATER }
 
 const NAMES := {
 	Type.FREEZING: "Freezing temperatures",
 	Type.EMF_5: "EMF 5",
 	Type.DOLL_POSSESSION: "Doll possession",
 	Type.UV_RESIDUE: "UV residue",
-	Type.FOG_FIGURE: "Fog figure",
+	Type.SMOKE_FIGURE: "Smoke figure",
 	Type.HOLY_WATER: "Holy water",
 }
 
