@@ -104,11 +104,17 @@ craft table works, and items can be set down in the trailer and on the plot.
   toolbar or inventory at the end of a job, plus the holy water refill, and it's the same glove
   box at home and on a job. Click the door (**Door Area**, plus **2 px**
   around it, **Click Margin**), or press E next to it, to open a window laid
-  out like a Stardew Valley chest: its slots sit right above the toolbar.
-  Clicking an item moves the whole stack into the toolbar, or the
-  inventory if that's full (the window then says so). **Items only come
-  out**: nothing can be put in. With both full the item stays put and the
-  toolbar flashes red. Esc (B on a controller) closes it. It has **27 slots**
+  out like a Minecraft chest: the glove box's slots, then the inventory's 18,
+  then the toolbar's 9. Items move as in the inventory (see
+  [Inventory](#inventory)), between her own slots too, except that **items
+  only come out** of the glove box. While anything is on the pointer the glove
+  box's slots are greyed out and do nothing. Something picked up from it can
+  go on any empty slot or a matching stack, but can't be swapped with another
+  item. It can't be picked up unless all of it fits ("Your inventory is
+  full"). Shift + click sends it to the first free slot, toolbar first;
+  1–9 sends it to that toolbar slot if it's empty. Closing the window with it
+  on the pointer puts it in the first free slot. I or Esc (B on a controller)
+  closes the window. It has **27 slots**
   (`GLOVE_BOX_SLOTS` in `scripts/game.gd`) and grows a row of 9 when it's
   full, so nothing is lost; past 5 rows the window scrolls
   (`scripts/ui/glove_box_menu.gd`). It's saved with the toolbar.
@@ -477,8 +483,8 @@ An item still on the pointer when the window closes (or the tab changes) goes
 back where it was picked up. Nothing can be dropped on the floor from here.
 **New items** (picked up, crafted, from the glove box, collected after a job)
 go in the toolbar first, then the inventory. The window is
-`scripts/ui/inventory_menu.gd`; the look of the slots, shared with the glove
-box, is `scripts/ui/slot_window.gd`.
+`scripts/ui/inventory_menu.gd`; the slots and how items move, shared with the
+glove box, are in `scripts/ui/slot_window.gd`.
 
 ### Journal
 The journal isn't an item: it's the second tab of the inventory window (**I**,

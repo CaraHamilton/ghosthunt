@@ -61,14 +61,14 @@ func _show_for(player: Player) -> void:
 	visible = true
 	player.set_in_menu(true)
 	if Controls.using_gamepad:
-		Controls.focus_first(_buttons)
+		Controls.focus_first(_focus_buttons())
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
-	Controls.drop_focus(_buttons)
+	Controls.drop_focus(_focus_buttons())
 	if is_instance_valid(_player):
 		_player.set_in_menu(false)
 	_player = null

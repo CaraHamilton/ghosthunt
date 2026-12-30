@@ -1,119 +1,155 @@
 class_name GloveBoxMenu
 extends SlotWindow
-## The glove box's window (see GloveBox), laid out like a chest in Stardew
-## Valley: a grid of slots right above the toolbar, in the same style.
-## Clicking an item moves it (the whole stack) into the toolbar, or the
-## inventory if the toolbar is full. Items only come out: nothing can be put
-## in. With both full the item stays and the toolbar flashes red. The name of
-## the item under the mouse shows at the top. Close with Esc (B on a controller); on a controller the D-pad moves
-## between the slots and A takes. (The window itself - and freezing the
-## player - is MenuWindow; the slots' look is SlotWindow.)
+## The glove box's window (see GloveBox), laid out like a chest in Minecraft:
+## the glove box's slots, then her inventory, then her toolbar. Items move as
+## they do in the inventory window (see SlotWindow), except that things only
+## come OUT of the glove box:
+##   - While anything is on the pointer the glove box's slots are greyed out
+##     and do nothing.
+##   - Something picked up from the glove box can only be put on an empty slot
+##     or a matching stack, not swapped with another item.
+##   - It can't be picked up at all unless there's room for it.
+##   - Shift + click sends it to the first free slot, toolbar first, and 1-9
+##     to that toolbar slot if it's empty.
+## Closing the window with a glove box item on the pointer puts it in the
+## first free slot. I or Esc (B on a controller) closes it.
 
-## How many rows show at once. With more items than that, the grid scrolls.
+## How many rows of the glove box show at once. With more items than that, the
+## grid scrolls.
 const MAX_ROWS := 5
-## How far (px) the window's bottom is from the bottom of the screen: just
-## above the toolbar.
-const BOTTOM := 116.0
+## The glove box's slots are numbered on from her own: this is its first.
+const FIRST := Player.INVENTORY_SIZE
+## Drawn over the glove box's slots while they can't be used.
+const GREYED := Color(0.396, 0.278, 0.337, 0.45)
 
 var _scroll: ScrollContainer
 var _grid: GridContainer
-var _toolbar_opacity := 1.0
-var _flash: Tween
+var _box_buttons: Array[Button] = []
 
 
 func _build() -> void:
-	# Sits on top of the toolbar and grows upwards, not mid-screen.
-	set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	offset_top = -BOTTOM
-	offset_bottom = -BOTTOM
-	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	(content.get_parent() as PanelContainer).add_theme_stylebox_override("panel", _window_style())
-
 	content.add_theme_constant_override("separation", 9)
 	_add_header("Glove Box")
-
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	content.add_child(_scroll)
 	_grid = _make_grid()
 	_scroll.add_child(_grid)
+	var title := _make_label("Inventory", 18)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.add_theme_color_override("font_color", INK)
+	content.add_child(title)
+	_add_own_slots()
 
 
 func open(player: Player) -> void:
-	_add_slots()
-	_name_label.text = ""
+	_add_box_slots()
 	_scroll.scroll_vertical = 0
-	# The toolbar is part of the window for now: solid, not see-through.
-	var toolbar := Game.current.toolbar
-	_toolbar_opacity = toolbar.background_opacity
-	toolbar.background_opacity = 1.0
-	_show_for(player)
+	_open_slots(player)
 
 
-func _on_closed() -> void:
-	Game.current.toolbar.background_opacity = _toolbar_opacity
+## The glove box's slots come first, so a controller starts there.
+func _focus_buttons() -> Array:
+	return _box_buttons + _buttons.filter(func(b: Button) -> bool: return not b in _box_buttons)
 
 
 ## Makes sure there's a button for every slot (the glove box grows when it
 ## has to - see Game._pack_items).
-func _add_slots() -> void:
+func _add_box_slots() -> void:
 	var count := Game.glove_box.slots.size()
-	for i in range(_buttons.size(), count):
-		var button := _make_slot(_on_slot_pressed.bind(i))
-		button.draw.connect(_draw_slot.bind(button, i))
-		button.mouse_entered.connect(_show_name.bind(i))
-		button.mouse_exited.connect(_show_name.bind(-1))
-		button.focus_entered.connect(_show_name.bind(i))
+	for i in range(_box_buttons.size(), count):
+		var button := _make_item_slot(FIRST + i)
 		_grid.add_child(button)
-	for button in _buttons:
-		button.queue_redraw()
+		_box_buttons.append(button)
 	var rows := ceili(count / float(COLUMNS))
 	var shown := mini(rows, MAX_ROWS)
 	_scroll.custom_minimum_size.y = (shown * SLOT + (shown - 1) * GAP) * ART_SCALE
 
 
-func _show_name(slot: int) -> void:
-	var item := Game.glove_box.get_item(slot)
-	_name_label.text = item.display_name if item else ""
+func _item_at(slot: int) -> ItemInstance:
+	return Game.glove_box.get_item(slot - FIRST) if slot >= FIRST else super(slot)
 
 
-## One slot, drawn like the toolbar's, with its item (and how many).
-func _draw_slot(button: Button, slot: int) -> void:
-	var box := Rect2(Vector2.ZERO, Vector2.ONE * SLOT * ART_SCALE)
-	_draw_box(button)
-	_draw_item(button, Game.glove_box.get_item(slot), box)
-	if button.is_hovered() or button.has_focus():
-		# (A little smaller than the toolbar's, so the scroll area doesn't cut it.)
-		button.draw_texture_rect(SELECT, box, false)
+func _click(slot: int) -> void:
+	if slot >= FIRST:
+		var item := _item_at(slot)
+		if item:
+			_pick_up_from_box(slot, item.count)
+	elif held and held_from < 0 and _item_at(slot) and not _fits_onto(_item_at(slot)):
+		_block()  # (no swapping while holding something from the glove box)
+	else:
+		super(slot)
 
 
-## Moves the item in `slot` into the toolbar (or the inventory), if there's
-## room.
-func _on_slot_pressed(slot: int) -> void:
-	var item := Game.glove_box.get_item(slot)
+func _right_click(slot: int) -> void:
+	if slot < FIRST:
+		super(slot)
+		return
+	var item := _item_at(slot)
+	if item:
+		_pick_up_from_box(slot, ceili(item.count / 2.0))
+
+
+func _quick_move(slot: int) -> void:
+	if slot < FIRST:
+		super(slot)
+		return
+	var item := _item_at(slot)
+	if item and _can_take(item):
+		Game.glove_box.slots[slot - FIRST] = null
+		_player.inventory.add_item(item)
+		_changed()
+
+
+func _swap_with_toolbar(slot: int, toolbar_slot: int) -> void:
+	if slot < FIRST:
+		super(slot, toolbar_slot)
+		return
+	var item := _item_at(slot)
 	if item == null:
 		return
-	var note := ""
-	if _player.inventory.add_item(item):
-		Game.glove_box.slots[slot] = null  # (the same item is in the toolbar now)
-		Sfx.play("tools/pick_up")
-		if _player.inventory.slots.find(item) >= Player.TOOLBAR_SLOTS:
-			note = "Put in your inventory"  # (out of sight from here)
+	if held or _item_at(toolbar_slot):
+		_block()
+		return
+	Game.glove_box.slots[slot - FIRST] = null
+	_player.inventory.put_back(item, toolbar_slot)
+	_changed()
+
+
+## Puts `amount` of what's in the glove box's `slot` on the pointer.
+func _pick_up_from_box(slot: int, amount: int) -> void:
+	var item := _item_at(slot)
+	var taken := item
+	if held == null and amount < item.count:
+		taken = item.split(amount)
+		if not _can_take(taken):
+			item.count += amount
+			return
+	elif _can_take(item):
+		Game.glove_box.slots[slot - FIRST] = null
 	else:
-		# Full. (Part of a stack may still have topped up one she has.)
-		_flash_toolbar()
-		Sfx.play("ui/blocked")
-	_buttons[slot].queue_redraw()
-	_show_name(slot)
-	if note:
-		_name_label.text = note
+		return
+	held = taken
+	held.holder = _player
+	held_from = -1  # it can't go back
+	_changed()
 
 
-func _flash_toolbar() -> void:
-	var toolbar := Game.current.toolbar
-	if _flash:
-		_flash.kill()
-	toolbar.modulate = Color(1.0, 0.45, 0.45)
-	_flash = create_tween()
-	_flash.tween_property(toolbar, "modulate", Color.WHITE, 0.3)
+## True if `item` can be taken out: nothing on the pointer, and she has room
+## for all of it. If not, says so.
+func _can_take(item: ItemInstance) -> bool:
+	if held:
+		_block()
+		return false
+	if not _player.inventory.has_room_for(item):
+		_block("Your inventory is full")
+		return false
+	return true
+
+
+func _draw_slot(button: Button, slot: int) -> void:
+	super(button, slot)
+	if slot >= FIRST and held:
+		button.draw_rect(Rect2(Vector2.ZERO, button.size), GREYED)

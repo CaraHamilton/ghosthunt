@@ -23,8 +23,8 @@ need to change any code. Any name without a file stays silent.
 ## UI
 | File | When |
 |---|---|
-| `ui/select_slot` | Changing toolbar slot (1-9, mouse wheel), or moving an item in the inventory |
-| `ui/blocked` | Trying to place somewhere you can't (the red flash), or take something from the glove box with everything full, or Shift + click an item in the inventory with no room for it |
+| `ui/select_slot` | Changing toolbar slot (1-9, mouse wheel), or moving an item in the inventory or glove box window |
+| `ui/blocked` | Trying to place somewhere you can't (the red flash), or moving an item where it can't go in the inventory or glove box window (or taking one out with everything full) |
 
 ## House objects (defaults for every switchable)
 Each object scene can override these in the Inspector, under **Sound**:

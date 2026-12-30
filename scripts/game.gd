@@ -434,11 +434,12 @@ func ask_abandon_job() -> void:
 func _pack_items() -> Dictionary:
 	var toolbar_copy := _copy_slots(player.inventory)
 	var box_copy := _copy_slots(glove_box)
-	# (On the pointer in the inventory window: as if she'd let go of it.)
-	if inventory_menu.held:
-		var held := SavedItems.copy_of(inventory_menu.held)
-		if not toolbar_copy.put_back(held, inventory_menu.held_from):
-			_add_to_box(box_copy, held)
+	# (On the pointer in a window: as if she'd let go of it.)
+	for menu: SlotWindow in [inventory_menu, glove_box_menu]:
+		if menu.held:
+			var held := SavedItems.copy_of(menu.held)
+			if not toolbar_copy.put_back(held, menu.held_from):
+				_add_to_box(box_copy, held)
 	var placed := {}
 	for area in _areas_keeping_items():
 		placed[KEEPS_ITEMS[area.scene_file_path]] = []
