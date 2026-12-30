@@ -15,10 +15,6 @@ var count := 1
 var holder: Player
 ## Its node in the world while it's on the floor, otherwise null.
 var world_node: Node2D
-## The toolbar slot it goes back to on the drive home (and to a job): the slot
-## it had when she set off, or where she last had it at home. -1 = none yet
-## (a jar just made on a job). See Game._pack_items.
-var home_slot := -1
 ## If true, the player stands still while using this item.
 var blocks_movement := false
 ## If true, it's in use the whole time it's the selected toolbar item - no

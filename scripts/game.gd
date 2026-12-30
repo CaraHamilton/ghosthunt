@@ -21,8 +21,8 @@ const GhostScene := preload("res://scenes/ghost.tscn")
 ## Items the player starts with, by id (see res://items/). Stackable ones
 ## (holy water) start as a full stack.
 const STARTING_ITEMS: Array[StringName] = [&"lighter", &"thermometer", &"emf_reader", &"doll", &"uv_light", &"incense", &"holy_water"]
-## Items topped up to a full stack every time she comes home from a job, even
-## if she used them all.
+## Items the glove box is topped up to one full stack of every time she comes
+## home from a job, whatever is in the toolbar (see _refill_glove_box).
 const REFILLED_ITEMS: Array[StringName] = [&"holy_water"]
 
 ## The running game, so items can find the house, ghost, etc.
@@ -403,7 +403,8 @@ func _end_job(outcome: String, wait := -1.0) -> void:
 		return
 	_leaving = true
 	player.set_in_menu(true)
-	_save_items(_refill_items())
+	_refill_glove_box()
+	_save_items()
 	LoadingScreen.go_to(HOME_SCENE, "Collecting your things and driving home...")
 
 
@@ -417,25 +418,19 @@ func ask_abandon_job() -> void:
 		_end_job("Abandoned the job.", 0.0))
 
 
-## Everything she has, packed for the drive: copies of what's in her toolbar,
-## plus every item she set down in the house, so nothing is left behind.
-## (Items in the trailer or on her plot stay there: they're noted in `placed`,
-## see KEEPS_ITEMS.) Each goes in its own slot
-## (ItemInstance.home_slot), so the toolbar comes back in the same order.
-## New things (jars made on the job) fill the slots left over, and whatever
-## doesn't fit goes in the glove box. Lit or burnt jars aren't items any
-## more, so they stay. `extra` is anything else to pack (see _refill_items).
+## Everything she has, packed for the drive. Her toolbar is copied exactly as
+## it is: nothing in it ever changes slot. Every item she set down in the
+## house is collected into the empty slots, from the front, and whatever
+## doesn't fit goes in the glove box. (Items in the trailer or on her plot
+## stay there: they're noted in `placed`, see KEEPS_ITEMS.) Lit or burnt jars
+## aren't items any more, so they stay.
 ## Returns {toolbar, glove_box, placed}; nothing real is moved.
-func _pack_items(extra: Array[ItemInstance] = []) -> Dictionary:
-	var toolbar_copy := Inventory.new(player.inventory.slots.size())
-	var box_copy := Inventory.new(0)
-	for item in glove_box.slots:
-		box_copy.slots.append(SavedItems.copy_of(item) if item else null)
+func _pack_items() -> Dictionary:
+	var toolbar_copy := _copy_slots(player.inventory)
+	var box_copy := _copy_slots(glove_box)
 	var placed := {}
 	for area in _areas_keeping_items():
 		placed[KEEPS_ITEMS[area.scene_file_path]] = []
-	# What she carries first, then what's lying around.
-	var things := player.inventory.items()
 	for node in get_tree().root.find_children("*", "Node2D", true, false):
 		if "item" in node and not node.is_queued_for_deletion():
 			var item := node.get("item") as ItemInstance
@@ -446,22 +441,20 @@ func _pack_items(extra: Array[ItemInstance] = []) -> Dictionary:
 			if area and area.scene_file_path in KEEPS_ITEMS:
 				placed[KEEPS_ITEMS[area.scene_file_path]].append(SavedItems.placed_entry(item,
 					Vector2i(((tile.position - area.global_position) / tile.size).round())))
-			else:
-				things.append(item)
-	things.append_array(extra)
-	# Everything whose own slot is free takes it...
-	var others: Array[ItemInstance] = []
-	for item in things:
-		if item.home_slot >= 0 and toolbar_copy.get_item(item.home_slot) == null:
-			toolbar_copy.add_item(SavedItems.copy_of(item), item.home_slot)
-		else:
-			others.append(item)
-	# ...then the rest go where they are now, or in the first empty slot.
-	for item in others:
-		var copy := SavedItems.copy_of(item)
-		if not toolbar_copy.add_item(copy, player.inventory.slots.find(item)):
-			_add_to_box(box_copy, copy)
+				continue
+			var copy := SavedItems.copy_of(item)
+			if not toolbar_copy.add_item(copy):
+				_add_to_box(box_copy, copy)
 	return {toolbar = toolbar_copy, glove_box = box_copy, placed = placed}
+
+
+## A copy of `inventory`, with a copy of each item in the same slot.
+func _copy_slots(inventory: Inventory) -> Inventory:
+	var copy := Inventory.new(inventory.slots.size())
+	for slot in inventory.slots.size():
+		if inventory.slots[slot]:
+			copy.slots[slot] = SavedItems.copy_of(inventory.slots[slot])
+	return copy
 
 
 ## Puts `item` in a glove box, which grows a row if it's full.
@@ -482,7 +475,7 @@ func _areas_keeping_items() -> Array[Outside]:
 
 ## Puts the items she left in the trailer and on her plot back where they
 ## were. One that no longer fits (its tile has furniture on it now, say) goes
-## in her toolbar, or the glove box if that's full.
+## in her toolbar's first empty slot, or the glove box if that's full.
 func _put_out_kept_items() -> void:
 	for area in _areas_keeping_items():
 		for entry: Variant in SavedItems.placed_in(KEEPS_ITEMS[area.scene_file_path]):
@@ -494,7 +487,7 @@ func _put_out_kept_items() -> void:
 			var spot := house.get_place_spot(cell, item.data.can_place_on_surfaces)
 			if spot.ok:
 				ItemPickup.place(item, world, spot)
-			elif not player.inventory.add_item(item, item.home_slot):
+			elif not player.inventory.add_item(item):
 				_add_to_box(glove_box, item)
 	_step_off_items()
 
@@ -519,43 +512,35 @@ func _step_off_items() -> void:
 		player.global_position += best
 
 
-## The job is over: tops up her REFILLED_ITEMS, in the toolbar or the glove
-## box. Returns a full new stack of any she ran out of, for the slot she had
-## it in when she set off.
-func _refill_items() -> Array[ItemInstance]:
-	var used_up: Array[ItemInstance] = []
+## The job is over: makes sure the glove box holds one full stack of each of
+## the REFILLED_ITEMS. What's left of a stack is topped up, a full one is left
+## alone, and the toolbar isn't looked at.
+func _refill_glove_box() -> void:
 	for id in REFILLED_ITEMS:
 		var full := ItemDB.get_data(id).max_stack
 		var found := false
-		for item: ItemInstance in player.inventory.items() + glove_box.items():
+		for item in glove_box.items():
 			if item.data.id == id:
 				item.count = full
 				found = true
+				break
 		if not found:
-			var item := ItemDB.create(id, full)
-			item.home_slot = SavedItems.slot_of(id)
-			used_up.append(item)
-	return used_up
+			_add_to_box(glove_box, ItemDB.create(id, full))
 
 
 ## She's driving off (to a job, or home): packs everything she has, saves
 ## it, and the next scene hands it back (see _give_starting_items).
-func _save_items(extra: Array[ItemInstance] = []) -> void:
-	var packed := _pack_items(extra)
+func _save_items() -> void:
+	var packed := _pack_items()
 	glove_box.slots = packed.glove_box.slots
 	SavedItems.save(packed.toolbar, glove_box, packed.placed)
 
 
-## At home, whenever the toolbar changes: notes which slot everything is in
-## (that's where it comes back to after a job) and saves, with what's set down
-## on the plot and in the trailer.
+## At home, whenever the toolbar changes: saves it, with what's set down on
+## the plot and in the trailer.
 func _save_home_items() -> void:
 	if _leaving:
 		return
-	for slot in player.inventory.slots.size():
-		var item := player.inventory.get_item(slot)
-		if item:
-			item.home_slot = slot
 	var packed := _pack_items()
 	SavedItems.save(packed.toolbar, packed.glove_box, packed.placed)
 
@@ -968,9 +953,6 @@ func _give_starting_items() -> void:
 	else:
 		for id in STARTING_ITEMS:
 			player.inventory.add_item(ItemDB.create(id, ItemDB.get_data(id).max_stack))
-		for slot in player.inventory.slots.size():
-			if player.inventory.slots[slot]:
-				player.inventory.slots[slot].home_slot = slot
 	_put_out_kept_items()
 	if is_home:
 		# (Deferred, so an item being set down is on the floor by then.)

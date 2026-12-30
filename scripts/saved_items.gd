@@ -36,18 +36,7 @@ static func has_toolbar() -> bool:
 	return not _toolbar.is_empty()
 
 
-## The slot the item with this id has in the saved toolbar (on a job: when she
-## set off), or -1 if it isn't there.
-static func slot_of(id: StringName) -> int:
-	_load_once()
-	for slot in _toolbar.size():
-		var entry: Variant = _toolbar[slot]
-		if entry is Dictionary and str(entry.get("id", "")) == String(id):
-			return slot
-	return -1
-
-
-## Puts the saved toolbar into `inventory`, every item in its own slot.
+## Puts the saved toolbar into `inventory`, every item in the slot it was in.
 static func fill_toolbar(inventory: Inventory) -> void:
 	_load_once()
 	_fill(inventory, _toolbar)
@@ -64,12 +53,11 @@ static func placed_in(area: String) -> Array:
 
 ## What's kept of an `item` set down on `tile` (counted from its area's
 ## top-left corner, as the area may be somewhere else in the next scene): the
-## usual, plus the way it faces and its toolbar slot.
+## usual, plus the way it faces.
 static func placed_entry(item: ItemInstance, tile: Vector2i) -> Dictionary:
 	var entry := _entry_for(item)
 	entry.tile = [tile.x, tile.y]
 	entry.facing = [item.placed_facing.x, item.placed_facing.y]
-	entry.slot = item.home_slot
 	return entry
 
 
@@ -78,7 +66,6 @@ static func placed_item(entry: Variant) -> ItemInstance:
 	var item := _item_from(entry)
 	if item:
 		item.placed_facing = _pair(entry, "facing", Vector2.DOWN)
-		item.home_slot = int(entry.get("slot", -1))
 	return item
 
 
@@ -131,7 +118,6 @@ static func _fill(inventory: Inventory, entries: Array) -> void:
 		var item := _item_from(entries[slot])
 		if item:
 			item.holder = inventory.holder
-			item.home_slot = slot
 		inventory.slots[slot] = item
 
 

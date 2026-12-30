@@ -25,19 +25,17 @@ craft table works, and items can be set down in the trailer and on the plot.
   to Tutorial House...") for at least **2 s** (`MIN_SHOW_TIME` in
   `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
   the hunt starts in the trailer in the yard.
-- **The toolbar comes along**, both ways, with **every item in its own slot**
-  (a jar keeps its ghost type). An item's slot is where she last had it **at
-  home**: shuffling things round on a job doesn't change it, so they're back
-  in their places on the drive home. New things (jars made on the job) take
-  the slots left over. Items are remade fresh. The journal starts a clean
+- **The toolbar comes along**, both ways, and the game **never rearranges
+  it**: every item stays in the slot she has it in when she drives off (a jar
+  keeps its ghost type). Items are remade fresh. The journal starts a clean
   page.
 - **Set-down items stay** on the **home plot** and in the **trailer**: same
   tile, facing the same way, after a job and after closing the game. The
   trailer is the same one at home and on every job, so what's in it rides
   along both ways. So a tool left on the plot isn't on the job unless she
   picks it up first. Incense is unlit again each time. If an item's tile is
-  no longer free (new furniture, say), it goes back in her toolbar, or the
-  glove box if that's full. If something sits right where she starts, she
+  no longer free (new furniture, say), it goes in her toolbar's first empty slot, or
+  the glove box if that's full. If something sits right where she starts, she
   starts on the nearest free tile. The areas are listed in `KEEPS_ITEMS` in
   `scripts/game.gd`; anywhere else (a house), her things are collected at the
   end of the job.
@@ -46,11 +44,15 @@ craft table works, and items can be set down in the trailer and on the plot.
   home they're saved at every change; on a job, only when it ends, so closing
   the game mid-job goes back to what she set off with. Only a new game starts
   with the starting toolbar: after that, whatever was used up on a job (a
-  burnt candle) stays used up, except holy water.
-- **Holy water refills** to a full **10 flasks** every time she comes home
-  from a job, however it ended, even if she used them all (it's back in the
-  same slot). `REFILLED_ITEMS` in `scripts/game.gd` lists what refills; the
-  10 is **Max Stack** on `items/holy_water.tres`.
+  burnt candle) stays used up, except holy water (next).
+- **Holy water refills in the glove box:** every time she comes home from a
+  job, however it ended, the glove box is topped up to one full stack of
+  **10 flasks**: none becomes 10, 5 becomes 10, and 10 stays 10. The toolbar
+  isn't looked at or changed, even if it has room or already has holy water.
+  This happens at no other time. A new game starts with 10 in the toolbar and
+  none in the glove box. `REFILLED_ITEMS` in `scripts/game.gd` lists what
+  refills (`_refill_glove_box`); the 10 is **Max Stack** on
+  `items/holy_water.tres`.
 - **After a job:** there's no end screen. Once a caught ghost has
   a home (see below), it catches the player (a failed ritual included), or the **sun comes
   up** (frame 0), the game waits **2 s** (`END_WAIT` in `scripts/game.gd`),
@@ -91,15 +93,15 @@ craft table works, and items can be set down in the trailer and on the plot.
   ritual's candle is lit. Driving back to the job later means a **new
   ghost**: a fresh random type and favourite room, like every job.
 - **Collecting your things:** however a job ends, every item she set down
-  in the house (on the floor or a table) goes back into its slot in her
-  toolbar on the way home ("Collecting your things and driving home...").
-  Lit or burnt jars aren't items any more, so they stay. If the
-  toolbar is full, what doesn't fit goes in the glove box (new things
-  first: her own items keep their slots). This is `_pack_items` in `scripts/game.gd`.
+  in the house (on the floor or a table) goes into the empty slots of her
+  toolbar, from the front, in no special order ("Collecting your things and
+  driving home..."). What she's carrying stays where it is. If the toolbar is
+  full, the rest goes in the glove box. Lit or burnt jars aren't items any
+  more, so they stay. This is `_pack_items` in `scripts/game.gd`.
 - **Glove box:** the small door on the trailer's dashboard, below the
   steering wheel (`scripts/glove_box.gd` on
   `scenes/furniture/rv/dashboard.tscn`). It holds whatever didn't fit in the
-  toolbar at the end of a job, and it's the same glove
+  toolbar at the end of a job, plus the holy water refill, and it's the same glove
   box at home and on a job. Click the door (**Door Area**, plus **2 px**
   around it, **Click Margin**), or press E next to it, to open a window laid
   out like a Stardew Valley chest: its slots sit right above the toolbar.
