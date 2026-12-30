@@ -70,7 +70,7 @@ const KEEPS_ITEMS := {
 ## at a time if it ever fills up, so nothing is lost.
 const GLOVE_BOX_SLOTS := 27
 ## What's in the glove box on the trailer's dashboard (see GloveBox): the
-## items that didn't fit in the toolbar at the end of a job. Kept from
+## items that didn't fit in her inventory at the end of a job. Kept from
 ## scene to scene, so it's the same glove box at home and on a job, and
 ## saved with the toolbar (see SavedItems).
 static var glove_box := Inventory.new(GLOVE_BOX_SLOTS)
@@ -158,6 +158,8 @@ var confirm_menu: ConfirmMenu
 var job_menu: JobMenu
 ## The glove box's window (see GloveBoxMenu), built in _ready.
 var glove_box_menu: GloveBoxMenu
+## The inventory and journal window (I).
+var inventory_menu: InventoryMenu
 ## True from starting the ritual on (it can only happen once).
 var ritual_started := false
 ## True while a ritual outside the ghost's favourite room is fizzling out.
@@ -251,6 +253,10 @@ func _ready() -> void:
 	glove_box_menu = GloveBoxMenu.new()
 	$HUD.add_child(glove_box_menu)
 	$HUD.move_child(glove_box_menu, game_over_panel.get_index())
+	inventory_menu = InventoryMenu.new()
+	$HUD.add_child(inventory_menu)
+	$HUD.move_child(inventory_menu, game_over_panel.get_index())
+	inventory_menu.add_journal(journal_panel)
 	var time_dial := TimeDial.new()
 	$HUD.add_child(time_dial)
 	$HUD.move_child(time_dial, craft_menu.get_index())  # under the menus
@@ -392,7 +398,7 @@ func _end_job(outcome: String, wait := -1.0) -> void:
 	if is_game_over:
 		return
 	is_game_over = true
-	journal_panel.close()
+	inventory_menu.close()
 	craft_menu.close()
 	confirm_menu.close()
 	glove_box_menu.close()
@@ -418,9 +424,9 @@ func ask_abandon_job() -> void:
 		_end_job("Abandoned the job.", 0.0))
 
 
-## Everything she has, packed for the drive. Her toolbar is copied exactly as
-## it is: nothing in it ever changes slot. Every item she set down in the
-## house is collected into the empty slots, from the front, and whatever
+## Everything she has, packed for the drive. Her toolbar and inventory are
+## copied exactly as they are: nothing in them ever changes slot. Every item she set down in the
+## house is collected into the empty slots, toolbar first, and whatever
 ## doesn't fit goes in the glove box. (Items in the trailer or on her plot
 ## stay there: they're noted in `placed`, see KEEPS_ITEMS.) Lit or burnt jars
 ## aren't items any more, so they stay.
@@ -428,6 +434,11 @@ func ask_abandon_job() -> void:
 func _pack_items() -> Dictionary:
 	var toolbar_copy := _copy_slots(player.inventory)
 	var box_copy := _copy_slots(glove_box)
+	# (On the pointer in the inventory window: as if she'd let go of it.)
+	if inventory_menu.held:
+		var held := SavedItems.copy_of(inventory_menu.held)
+		if not toolbar_copy.put_back(held, inventory_menu.held_from):
+			_add_to_box(box_copy, held)
 	var placed := {}
 	for area in _areas_keeping_items():
 		placed[KEEPS_ITEMS[area.scene_file_path]] = []
@@ -457,6 +468,11 @@ func _copy_slots(inventory: Inventory) -> Inventory:
 	return copy
 
 
+## Puts `item` in the trailer's glove box.
+func add_to_glove_box(item: ItemInstance) -> void:
+	_add_to_box(glove_box, item)
+
+
 ## Puts `item` in a glove box, which grows a row if it's full.
 func _add_to_box(box: Inventory, item: ItemInstance) -> void:
 	if not box.has_room_for(item):
@@ -475,7 +491,7 @@ func _areas_keeping_items() -> Array[Outside]:
 
 ## Puts the items she left in the trailer and on her plot back where they
 ## were. One that no longer fits (its tile has furniture on it now, say) goes
-## in her toolbar's first empty slot, or the glove box if that's full.
+## in her first empty slot (toolbar first), or the glove box if she's full.
 func _put_out_kept_items() -> void:
 	for area in _areas_keeping_items():
 		for entry: Variant in SavedItems.placed_in(KEEPS_ITEMS[area.scene_file_path]):
@@ -680,7 +696,7 @@ func ask_to_burn(jar: GhostJar) -> void:
 func start_ritual(jar: GhostJar) -> void:
 	if is_game_over or ritual_started or ritual_fizzling or jar.state != GhostJar.State.UNLIT:
 		return
-	journal_panel.close()
+	inventory_menu.close()
 	craft_menu.close()
 	confirm_menu.close()
 	player.set_in_menu(true)  # the player can't move or use things now
@@ -942,7 +958,7 @@ func _build_fade() -> void:
 
 # --- Home and jobs ----------------------------------------------------------------
 
-## Fills the toolbar: what the player had, in the same slots (see
+## Fills the toolbar and inventory: what the player had, in the same slots (see
 ## SavedItems) - or, with nothing saved yet (a new game), STARTING_ITEMS -
 ## and puts out what she left in the trailer and on her plot.
 ## (Journal marks aren't kept: every job starts a clean page.) At home,

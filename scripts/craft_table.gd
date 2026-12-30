@@ -4,8 +4,8 @@ extends Prop
 ## The craft table in the trailer (scenes/furniture/craft_table.tscn): a
 ## piece of furniture like any other Prop (art, footprint, facing...), that
 ## the player can also click (or press E next to) to open the candle list
-## (see CraftMenu). Picking one puts that candle (in its ghost jar) in the toolbar. It never
-## runs out: take as many as the toolbar holds.
+## (see CraftMenu). Picking one puts that candle (in its ghost jar) in the toolbar (or the
+## inventory, if that's full). It never runs out: take as many as she can hold.
 
 
 func _ready() -> void:
@@ -31,14 +31,16 @@ func player_interact(player: Player) -> void:
 
 
 ## Called by the menu: gives the player the candle for `type`. Returns false
-## (and gives nothing) if their toolbar is full.
+## (and gives nothing) if their inventory is full.
 func take_candle(type: GhostBehavior.Type, player: Player) -> bool:
 	var jar := ItemDB.create(&"ghost_jar") as CandleItem
 	jar.ghost_type = type
 	if not player.inventory.has_room_for(jar):
 		return false
 	player.inventory.add_item(jar)
-	player.select_slot(player.inventory.slots.find(jar))
+	var slot := player.inventory.slots.find(jar)
+	if slot < Player.TOOLBAR_SLOTS:
+		player.select_slot(slot)
 	Sfx.play("tools/pick_up")
 	if OS.is_debug_build():
 		print("[debug] Took the %s" % CandleItem.name_for(type))

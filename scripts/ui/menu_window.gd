@@ -75,6 +75,11 @@ func close() -> void:
 	_on_closed()
 
 
+## The buttons the D-pad moves between. Override if only some of them count.
+func _focus_buttons() -> Array:
+	return _buttons
+
+
 ## A text label for `content`, centred.
 func _make_label(text: String, font_size: int) -> Label:
 	var label := Label.new()
@@ -103,8 +108,8 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and Controls.wants_focus(event, _buttons):
-		Controls.focus_first(_buttons)
+	if visible and Controls.wants_focus(event, _focus_buttons()):
+		Controls.focus_first(_focus_buttons())
 		get_viewport().set_input_as_handled()
 		return
 	if visible and event.is_action_pressed("ui_cancel"):

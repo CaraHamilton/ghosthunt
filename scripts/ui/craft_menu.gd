@@ -1,9 +1,9 @@
 class_name CraftMenu
 extends MenuWindow
 ## The craft table's window: one button per ghost type's candle.
-## Each click puts that candle in the player's toolbar; the window stays open so
-## they can take several (as many as the toolbar holds). Close with Esc (B
-## on a controller). (The window itself - and freezing the player - is MenuWindow.)
+## Each click puts that candle in the player's toolbar (or inventory); the
+## window stays open so they can take several (as many as fit). Close with Esc
+## (B on a controller). (The window itself - and freezing the player - is MenuWindow.)
 
 var _table: CraftTable
 var _note: Label
@@ -45,6 +45,6 @@ func _on_candle_pressed(type: GhostBehavior.Type) -> void:
 		_note.text = "Took the %s." % CandleItem.name_for(type)
 		_note.add_theme_color_override("font_color", CandleItem.color_for(type).lightened(0.35))
 	else:
-		_note.text = "Your toolbar is full - put something down first."
+		_note.text = "Your inventory is full - put something down first."
 		_note.add_theme_color_override("font_color", Color(0.95, 0.45, 0.45))
 		Sfx.play("ui/blocked")

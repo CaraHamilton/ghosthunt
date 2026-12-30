@@ -25,8 +25,8 @@ craft table works, and items can be set down in the trailer and on the plot.
   to Tutorial House...") for at least **2 s** (`MIN_SHOW_TIME` in
   `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
   the hunt starts in the trailer in the yard.
-- **The toolbar comes along**, both ways, and the game **never rearranges
-  it**: every item stays in the slot she has it in when she drives off (a jar
+- **The toolbar and inventory come along**, both ways, and the game **never rearranges
+  them**: every item stays in the slot she has it in when she drives off (a jar
   keeps its ghost type). Items are remade fresh. The journal starts a clean
   page.
 - **Set-down items stay** on the **home plot** and in the **trailer**: same
@@ -34,12 +34,12 @@ craft table works, and items can be set down in the trailer and on the plot.
   trailer is the same one at home and on every job, so what's in it rides
   along both ways. So a tool left on the plot isn't on the job unless she
   picks it up first. Incense is unlit again each time. If an item's tile is
-  no longer free (new furniture, say), it goes in her toolbar's first empty slot, or
-  the glove box if that's full. If something sits right where she starts, she
+  no longer free (new furniture, say), it goes in her first empty slot (toolbar
+  first, then inventory), or the glove box if both are full. If something sits right where she starts, she
   starts on the nearest free tile. The areas are listed in `KEEPS_ITEMS` in
   `scripts/game.gd`; anywhere else (a house), her things are collected at the
   end of the job.
-- **The toolbar, glove box and set-down items are saved** (`scripts/saved_items.gd`, in
+- **The toolbar, inventory, glove box and set-down items are saved** (`scripts/saved_items.gd`, in
   `user://save/items.json`), and are still there after closing the game. At
   home they're saved at every change; on a job, only when it ends, so closing
   the game mid-job goes back to what she set off with. Only a new game starts
@@ -47,8 +47,8 @@ craft table works, and items can be set down in the trailer and on the plot.
   burnt candle) stays used up, except holy water (next).
 - **Holy water refills in the glove box:** every time she comes home from a
   job, however it ended, the glove box is topped up to one full stack of
-  **10 flasks**: none becomes 10, 5 becomes 10, and 10 stays 10. The toolbar
-  isn't looked at or changed, even if it has room or already has holy water.
+  **10 flasks**: none becomes 10, 5 becomes 10, and 10 stays 10. What she
+  carries isn't looked at or changed, even if it has room or already has holy water.
   This happens at no other time. A new game starts with 10 in the toolbar and
   none in the glove box. `REFILLED_ITEMS` in `scripts/game.gd` lists what
   refills (`_refill_glove_box`); the 10 is **Max Stack** on
@@ -93,20 +93,21 @@ craft table works, and items can be set down in the trailer and on the plot.
   ritual's candle is lit. Driving back to the job later means a **new
   ghost**: a fresh random type and favourite room, like every job.
 - **Collecting your things:** however a job ends, every item she set down
-  in the house (on the floor or a table) goes into the empty slots of her
-  toolbar, from the front, in no special order ("Collecting your things and
-  driving home..."). What she's carrying stays where it is. If the toolbar is
+  in the house (on the floor or a table) goes into her empty slots, from
+  the front of the toolbar and then the inventory, in no special order ("Collecting your things and
+  driving home..."). What she's carrying stays where it is. If all 27 slots are
   full, the rest goes in the glove box. Lit or burnt jars aren't items any
   more, so they stay. This is `_pack_items` in `scripts/game.gd`.
 - **Glove box:** the small door on the trailer's dashboard, below the
   steering wheel (`scripts/glove_box.gd` on
   `scenes/furniture/rv/dashboard.tscn`). It holds whatever didn't fit in the
-  toolbar at the end of a job, plus the holy water refill, and it's the same glove
+  toolbar or inventory at the end of a job, plus the holy water refill, and it's the same glove
   box at home and on a job. Click the door (**Door Area**, plus **2 px**
   around it, **Click Margin**), or press E next to it, to open a window laid
   out like a Stardew Valley chest: its slots sit right above the toolbar.
-  Clicking an item moves the whole stack into the toolbar. **Items only come
-  out**: nothing can be put in. With a full toolbar the item stays put and the
+  Clicking an item moves the whole stack into the toolbar, or the
+  inventory if that's full (the window then says so). **Items only come
+  out**: nothing can be put in. With both full the item stays put and the
   toolbar flashes red. Esc (B on a controller) closes it. It has **27 slots**
   (`GLOVE_BOX_SLOTS` in `scripts/game.gd`) and grows a row of 9 when it's
   full, so nothing is lost; past 5 rows the window scrolls
@@ -278,7 +279,7 @@ Code: `ItemPickup.floor_frame_region`. The UV light uses this.
 | Put the selected item down | Q (hold to see the tile, let go to place), or right click | Y (hold, let go to place) |
 | Change toolbar slot | 1–9 / mouse wheel | LB / RB |
 | Aim holy water | Mouse | Right stick |
-| Open or close the journal | I | B |
+| Open or close the inventory and journal | I | B |
 | Close a window | Esc | B |
 
 The game switches between the two automatically: it hides the mouse
@@ -448,13 +449,43 @@ holy water can't be put down. The `thrown` frames loop
 (0.08 s each, `flask_frame_time` in `scripts/tools/holy_water_flask.gd`)
 while a flask flies.
 
+### Inventory
+The player has **27 slots** in all (`INVENTORY_SIZE` in `scripts/player.gd`):
+the **9** of the toolbar (`TOOLBAR_SLOTS`) and **18** more. **I** (B on a
+controller) opens the inventory window at any time, at home too (the
+`open_journal` action in Project Settings → Input Map). It has two tabs,
+**Inventory** and **Journal**, and always opens on Inventory. The inventory
+page shows the 18 slots with the toolbar's 9 under them. (The toolbar at the
+bottom of the screen hides meanwhile.) Only toolbar items can be used.
+
+Items move like in Minecraft:
+
+| | Mouse and keyboard | Controller |
+|---|---|---|
+| Pick up a stack, put it down, add it to a matching one, or swap | Left click | A |
+| Pick up half a stack, or put one down | Right click | X |
+| Jump between inventory and toolbar | Shift + left click | Y |
+| Swap with a toolbar slot | 1–9 over a slot | – |
+| Change tab | Click it | LB / RB |
+
+On a controller the left stick or D-pad moves between slots. **Holding** it
+keeps going: after **0.35 s** (`HOLD_DELAY`) it moves on every **0.1 s**
+(`HOLD_STEP`, both in `scripts/ui/slot_window.gd`) and stops at the edge. The
+journal's rows and the glove box do the same.
+
+An item still on the pointer when the window closes (or the tab changes) goes
+back where it was picked up. Nothing can be dropped on the floor from here.
+**New items** (picked up, crafted, from the glove box, collected after a job)
+go in the toolbar first, then the inventory. The window is
+`scripts/ui/inventory_menu.gd`; the look of the slots, shared with the glove
+box, is `scripts/ui/slot_window.gd`.
+
 ### Journal
-The journal isn't an item: **I** (B on a controller) opens it at any time,
-whatever is in hand, at home too (the `open_journal` action in Project
-Settings → Input Map). The player can't move while it's open, but the game
+The journal isn't an item: it's the second tab of the inventory window (**I**,
+B on a controller; see above). The player can't move while it's open, but the game
 keeps running. Mark each kind of evidence **found** (✓) or **ruled
 out** (✗). It lists the ghost types that still fit. I or Esc (B on a
-controller) closes it; there's no Close button. The marks last for the whole
+controller) closes the window; there's no Close button. The marks last for the whole
 job; each job starts a clean page (`scripts/journal.gd`, shown by
 `scripts/ui/journal_panel.gd`).
 

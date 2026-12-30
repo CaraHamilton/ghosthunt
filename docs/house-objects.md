@@ -133,7 +133,7 @@ poltergeist's.
 
 **Saving:** who lives where is saved as soon as a home is chosen, and is
 still there after closing the game (`scripts/pet_ghosts.gd`, in
-`user://save/pet_ghosts.json`). (The toolbar and
+`user://save/pet_ghosts.json`). (The toolbar, inventory and
 glove box are saved too: see [evidence-and-tools.md](evidence-and-tools.md#home-and-jobs).) To start over, tick
 **Debug Clean Save** (see Starting with a clean save in
 [evidence-and-tools.md](evidence-and-tools.md#home-and-jobs)). If a home is

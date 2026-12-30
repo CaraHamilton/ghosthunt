@@ -1,38 +1,20 @@
 class_name GloveBoxMenu
-extends MenuWindow
+extends SlotWindow
 ## The glove box's window (see GloveBox), laid out like a chest in Stardew
 ## Valley: a grid of slots right above the toolbar, in the same style.
-## Clicking an item moves it (the whole stack) into the toolbar. Items only
-## come out: nothing can be put in. With a full toolbar the item stays and
-## the toolbar flashes red. The name of the item under the mouse shows at the
-## top. Close with Esc (B on a controller); on a controller the D-pad moves
+## Clicking an item moves it (the whole stack) into the toolbar, or the
+## inventory if the toolbar is full. Items only come out: nothing can be put
+## in. With both full the item stays and the toolbar flashes red. The name of
+## the item under the mouse shows at the top. Close with Esc (B on a controller); on a controller the D-pad moves
 ## between the slots and A takes. (The window itself - and freezing the
-## player - is MenuWindow.)
+## player - is MenuWindow; the slots' look is SlotWindow.)
 
-## Slots per row, like the toolbar's.
-const COLUMNS := 9
 ## How many rows show at once. With more items than that, the grid scrolls.
 const MAX_ROWS := 5
-## Size of a slot's box, the gap between two, and an item's icon, in the
-## art's own px (drawn ART_SCALE times bigger, like the toolbar).
-const SLOT := 20.0
-const GAP := 2.0
-const ICON := 16.0
-const ART_SCALE := 3.0
 ## How far (px) the window's bottom is from the bottom of the screen: just
 ## above the toolbar.
 const BOTTOM := 116.0
-const SELECT := preload("res://art/overlay/toolbar_select.png")
 
-## The toolbar art's colours.
-const FRAME := Color("423039")
-const FRAME_INNER := Color("654756")
-const FILL := Color("ada0a6")
-const SHADE := Color("9c8c93")
-const LIGHT := Color("bdb0b6")
-const INK := Color("583a49")
-
-var _name_label: Label
 var _scroll: ScrollContainer
 var _grid: GridContainer
 var _toolbar_opacity := 1.0
@@ -45,36 +27,16 @@ func _build() -> void:
 	offset_top = -BOTTOM
 	offset_bottom = -BOTTOM
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var style := StyleBoxFlat.new()
-	style.bg_color = FILL
-	style.border_color = FRAME_INNER
-	style.set_border_width_all(6)
-	style.shadow_color = FRAME  # the dark outer edge
-	style.shadow_size = 3
-	style.anti_aliasing = false
-	style.set_content_margin_all(12)
-	(content.get_parent() as PanelContainer).add_theme_stylebox_override("panel", style)
+	(content.get_parent() as PanelContainer).add_theme_stylebox_override("panel", _window_style())
 
 	content.add_theme_constant_override("separation", 9)
-	var header := HBoxContainer.new()
-	content.add_child(header)
-	var title := _make_label("Glove Box", 18)
-	title.add_theme_color_override("font_color", INK)
-	header.add_child(title)
-	_name_label = _make_label("", 18)
-	_name_label.add_theme_color_override("font_color", INK)
-	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_name_label)
+	_add_header("Glove Box")
 
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.follow_focus = true
 	content.add_child(_scroll)
-	_grid = GridContainer.new()
-	_grid.columns = COLUMNS
-	_grid.add_theme_constant_override("h_separation", int(GAP * ART_SCALE))
-	_grid.add_theme_constant_override("v_separation", int(GAP * ART_SCALE))
+	_grid = _make_grid()
 	_scroll.add_child(_grid)
 
 
@@ -98,9 +60,7 @@ func _on_closed() -> void:
 func _add_slots() -> void:
 	var count := Game.glove_box.slots.size()
 	for i in range(_buttons.size(), count):
-		var button := _make_button("", Vector2.ONE * SLOT * ART_SCALE, 18, _on_slot_pressed.bind(i))
-		for state in ["normal", "hover", "pressed", "focus", "hover_pressed"]:
-			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		var button := _make_slot(_on_slot_pressed.bind(i))
 		button.draw.connect(_draw_slot.bind(button, i))
 		button.mouse_entered.connect(_show_name.bind(i))
 		button.mouse_exited.connect(_show_name.bind(-1))
@@ -120,37 +80,34 @@ func _show_name(slot: int) -> void:
 
 ## One slot, drawn like the toolbar's, with its item (and how many).
 func _draw_slot(button: Button, slot: int) -> void:
-	var px := ART_SCALE
-	var box := Rect2(Vector2.ZERO, Vector2.ONE * SLOT * px)
-	button.draw_rect(box, FILL)
-	button.draw_rect(Rect2(0, 0, box.size.x, px), LIGHT)
-	button.draw_rect(Rect2(box.size.x - px, 0, px, box.size.y), LIGHT)
-	button.draw_rect(Rect2(0, 0, px, box.size.y), SHADE)
-	button.draw_rect(Rect2(0, box.size.y - px, box.size.x - px, px), SHADE)
-	var item := Game.glove_box.get_item(slot)
-	if item:
-		item.draw_icon(button, box.grow(-(SLOT - ICON) / 2.0 * px))
-		if item.count > 1:
-			Game.current.toolbar.draw_count(button, item.count, box.end - Vector2.ONE * px)
+	var box := Rect2(Vector2.ZERO, Vector2.ONE * SLOT * ART_SCALE)
+	_draw_box(button)
+	_draw_item(button, Game.glove_box.get_item(slot), box)
 	if button.is_hovered() or button.has_focus():
 		# (A little smaller than the toolbar's, so the scroll area doesn't cut it.)
 		button.draw_texture_rect(SELECT, box, false)
 
 
-## Moves the item in `slot` into the toolbar, if there's room.
+## Moves the item in `slot` into the toolbar (or the inventory), if there's
+## room.
 func _on_slot_pressed(slot: int) -> void:
 	var item := Game.glove_box.get_item(slot)
 	if item == null:
 		return
+	var note := ""
 	if _player.inventory.add_item(item):
 		Game.glove_box.slots[slot] = null  # (the same item is in the toolbar now)
 		Sfx.play("tools/pick_up")
+		if _player.inventory.slots.find(item) >= Player.TOOLBAR_SLOTS:
+			note = "Put in your inventory"  # (out of sight from here)
 	else:
 		# Full. (Part of a stack may still have topped up one she has.)
 		_flash_toolbar()
 		Sfx.play("ui/blocked")
 	_buttons[slot].queue_redraw()
 	_show_name(slot)
+	if note:
+		_name_label.text = note
 
 
 func _flash_toolbar() -> void:

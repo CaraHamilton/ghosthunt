@@ -3,7 +3,7 @@ class_name GloveBox
 extends Prop
 ## The trailer's dashboard (scenes/furniture/rv/dashboard.tscn): a piece of
 ## furniture like any other Prop, with a glove box the player can click (or
-## press E next to). It holds whatever didn't fit in her toolbar at the end
+## press E next to). It holds whatever didn't fit in her inventory at the end
 ## of a job (Game.glove_box), and opens a window to take it out again (see
 ## GloveBoxMenu). Nothing can be put in by hand. The rest of the dashboard
 ## does nothing.

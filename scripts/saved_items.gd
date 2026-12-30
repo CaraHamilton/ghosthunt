@@ -1,7 +1,7 @@
 class_name SavedItems
 extends RefCounted
-## What's in the player's toolbar and the trailer's glove box, slot by slot,
-## and what she has set down on the home plot and in the trailer. Kept from
+## What's in the player's toolbar and inventory and the trailer's glove box,
+## slot by slot, and what she has set down on the home plot and in the trailer. Kept from
 ## scene to scene and after the game is closed.
 ##
 ## At home it's saved whenever something changes (Game._save_home_items). On
@@ -19,7 +19,8 @@ const FILE_NAME := "items.json"
 ## can be told apart and updated.
 const SAVE_VERSION := 1
 
-## One entry per toolbar slot (see _entry_for). Empty = nothing saved yet: a
+## One entry per slot (see _entry_for), the toolbar's first, then the rest of
+## her inventory ("toolbar" in the file too, from when that was all). Empty = nothing saved yet: a
 ## new game, which starts with Game.STARTING_ITEMS.
 static var _toolbar: Array = []
 ## What's set down in each area that keeps its items: area name (see
@@ -36,7 +37,7 @@ static func has_toolbar() -> bool:
 	return not _toolbar.is_empty()
 
 
-## Puts the saved toolbar into `inventory`, every item in the slot it was in.
+## Puts the saved toolbar and the rest into `inventory`, every item in the slot it was in.
 static func fill_toolbar(inventory: Inventory) -> void:
 	_load_once()
 	_fill(inventory, _toolbar)
