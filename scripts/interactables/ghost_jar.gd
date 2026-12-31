@@ -1,9 +1,9 @@
 class_name GhostJar
 extends Node2D
-## A ghost jar set down on a floor tile in the house: a candle for one type
+## A ghost jar set down on the ground: a candle for one type
 ## of ghost, in a jar - the world version of a CandleItem
 ## (scenes/ghost_jar.tscn). E or right click picks it back up until it's
-## lit. The lighter (F / left click, X or the right trigger on a controller)
+## lit. Inside a house, the lighter (F / left click, X or the right trigger on a controller)
 ## asks "Light the <type> Candle?"; Yes lights it and starts the ritual (see
 ## Game.ask_to_burn and Game.start_ritual). What it shows:
 ##   down      - the candle, unlit.
@@ -134,9 +134,11 @@ func mouth_point() -> Vector2:
 	return get_art_rect().get_center()
 
 
-## True if the lighter can light it: it's unlit and `player` is within reach.
+## True if the lighter can light it: it's unlit, it's inside a house (there's
+## no ritual in the trailer or at home) and `player` is within reach.
 func can_light(player: Player) -> bool:
 	return state == State.UNLIT \
+		and Game.current.house.is_inside(room_point()) \
 		and player.feet_rect().grow(Player.USE_REACH).intersects(get_reach_area(), true)
 
 

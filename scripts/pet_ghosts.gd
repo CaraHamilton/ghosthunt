@@ -5,7 +5,7 @@ extends RefCounted
 ## home (Game.settle_ghost), and the home scene reads it to fill the rooms
 ## (Game._build_ghost_rooms).
 ##
-## This is the one thing the game saves so far: it's written to FILE_NAME
+## It's written to FILE_NAME
 ## in the save folder (see SaveFiles) whenever it changes, and read back the
 ## first time it's needed. The file is plain text: a version number, then
 ## each home's id with its ghosts. To start over with no pets, tick Debug

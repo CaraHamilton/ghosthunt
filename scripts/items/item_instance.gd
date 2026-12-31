@@ -104,7 +104,8 @@ func can_be_placed() -> bool:
 
 
 ## False if the item can't be put down at `spot` (from House.get_place_spot,
-## already ok) - e.g. a jar outside the house.
+## already ok), if the item is fussy about
+## where it goes. (None are right now.)
 func can_place_at(_spot: Dictionary) -> bool:
 	return true
 

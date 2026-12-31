@@ -2,7 +2,7 @@ class_name Journal
 extends RefCounted
 ## The player's notes on the ghost: each piece of evidence marked as found
 ## (tick) or ruled out (X), and which ghost types still fit. It isn't an
-## item: the journal window (JournalPanel) holds it and opens with I (B on a
+## item: the journal window (JournalPanel) holds it, a tab of the window that opens with I (B on a
 ## controller). Every job starts a clean one.
 
 ## How a piece of evidence is marked in the journal.

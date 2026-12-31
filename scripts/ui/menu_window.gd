@@ -61,18 +61,23 @@ func _show_for(player: Player) -> void:
 	visible = true
 	player.set_in_menu(true)
 	if Controls.using_gamepad:
-		Controls.focus_first(_buttons)
+		Controls.focus_first(_focus_buttons())
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
-	Controls.drop_focus(_buttons)
+	Controls.drop_focus(_focus_buttons())
 	if is_instance_valid(_player):
 		_player.set_in_menu(false)
 	_player = null
 	_on_closed()
+
+
+## The buttons the D-pad moves between. Override if only some of them count.
+func _focus_buttons() -> Array:
+	return _buttons
 
 
 ## A text label for `content`, centred.
@@ -103,8 +108,8 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and Controls.wants_focus(event, _buttons):
-		Controls.focus_first(_buttons)
+	if visible and Controls.wants_focus(event, _focus_buttons()):
+		Controls.focus_first(_focus_buttons())
 		get_viewport().set_input_as_handled()
 		return
 	if visible and event.is_action_pressed("ui_cancel"):

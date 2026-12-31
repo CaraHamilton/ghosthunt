@@ -1,9 +1,10 @@
 class_name CandleItem
 extends ItemInstance
 ## A candle in a ghost jar, for capturing one type of ghost, taken from the
-## craft table in the trailer (see CraftTable). Put the jar down on a floor
-## tile in the house (right click or Q - not outside, and not up on a
-## table), then light its candle with the lighter (see GhostJar, its floor
+## craft table in the trailer (see CraftTable). It can be put
+## down on the ground wherever other items can (right click or Q), but not up
+## on a table. Its candle only lights inside a house: put it down there, then
+## light its candle with the lighter (see GhostJar, its floor
 ## version). That starts the ritual (Game.start_ritual): it burns, the ghost
 ## appears on it and transforms. The right candle: the calmed ghost is
 ## sucked into the jar and sealed in. The wrong one: it attacks. Lit in any
@@ -48,10 +49,3 @@ static func color_for(type: GhostBehavior.Type) -> Color:
 ## "Banshee Candle".
 func get_name() -> String:
 	return name_for(ghost_type)
-
-
-## Only inside the house - never the yard or the trailer.
-func can_place_at(spot: Dictionary) -> bool:
-	var house := Game.current.house if Game.current else null
-	return house != null and house.is_inside((spot.rect as Rect2).get_center())
-

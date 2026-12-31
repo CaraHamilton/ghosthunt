@@ -26,9 +26,10 @@ extends CharacterBody2D
 ## Emitted once when sanity hits 0.
 signal sanity_depleted
 
-## How many inventory slots the player has. The toolbar shows the first
-## TOOLBAR_SLOTS of them (all of them, for now).
-const INVENTORY_SIZE := 9
+## How many slots the player has in all. The first TOOLBAR_SLOTS of them are
+## the toolbar; the rest are only seen in the inventory window (I, see
+## InventoryMenu), 9 to a row.
+const INVENTORY_SIZE := 27
 const TOOLBAR_SLOTS := 9
 ## How close (px) the edge of her feet (her collision box) must be to a house
 ## object - its footprint, or for decor up on a table the tile it sits on - to
@@ -190,10 +191,11 @@ func _nudge_around_corners(input: Vector2, delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if is_dead or in_menu:
 		return
-	# I (B on a controller) opens the journal; the window closes itself.
+	# I (B on a controller) opens the inventory and journal; the window closes
+	# itself.
 	if event.is_action_pressed("open_journal"):
 		if not is_lighting:
-			Game.current.journal_panel.open(self)
+			Game.current.inventory_menu.open(self)
 		get_viewport().set_input_as_handled()
 		return
 	for i in TOOLBAR_SLOTS:
@@ -329,7 +331,8 @@ func select_slot(slot: int) -> void:
 func pick_up(item: ItemInstance) -> bool:
 	if not inventory.has_room_for(item):
 		return false
-	# Into the selected slot if it's free, else the first free one.
+	# Into the selected slot if it's free, else the first free one (the
+	# toolbar's come before the rest of the inventory).
 	inventory.add_item(item, selected_slot)
 	item.on_picked_up(self)
 	Sfx.play("tools/pick_up")
@@ -352,7 +355,7 @@ func place_spot() -> Dictionary:
 
 
 ## House.get_place_spot for `cell`, but not ok if the selected item refuses
-## that spot (ItemInstance.can_place_at - e.g. a jar outside the house).
+## that spot (ItemInstance.can_place_at).
 func _place_spot_at(cell: Vector2i, on_surfaces: bool) -> Dictionary:
 	var spot := Game.current.house.get_place_spot(cell, on_surfaces)
 	if spot.ok and selected_item and not selected_item.can_place_at(spot):

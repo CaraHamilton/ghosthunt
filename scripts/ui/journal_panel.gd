@@ -1,6 +1,7 @@
 class_name JournalPanel
 extends PanelContainer
-## The journal window. Lists every kind of evidence, each with a box the
+## The journal page: the second tab of the window I opens (InventoryMenu,
+## which shows and closes it). Lists every kind of evidence, each with a box the
 ## player clicks through empty -> found (tick) -> ruled out (X) -> empty, and
 ## below it every ghost type, grayed out once the marks rule it out. The
 ## marks are kept in `journal` for the whole job, open or closed.
@@ -16,10 +17,7 @@ extends PanelContainer
 ## only scales in whole steps, so sizes must be multiples of 9. The space
 ## between list rows is the lists' separation in journal_panel.tscn.
 ##
-## While it's open the player can't move or use items (the game keeps
-## running, so the ghost can still hunt). I opens it (see Player) and I or Esc
-## closes it. On a controller: B opens and closes it, the D-pad moves between
-## the rows and A ticks one.
+## On a controller the D-pad moves between the rows and A ticks one.
 
 const INK := Color("000000")
 ## Ghost types that don't fit the marked evidence.
@@ -41,7 +39,6 @@ const BOX_ICONS := {
 ## The player's marks. A new one is made with each scene, so every job starts
 ## a clean page.
 var journal := Journal.new()
-var _player: Player
 var _evidence_rows := {}   # Evidence.Type -> Button
 var _ghost_rows := {}   # GhostBehavior.Type -> Label
 
@@ -83,44 +80,8 @@ func _ready() -> void:
 		_ghost_rows[type] = row
 
 
-func open(player: Player) -> void:
-	_player = player
-	_refresh()
-	visible = true
-	player.set_in_menu(true)
-	if Controls.using_gamepad:
-		Controls.focus_first(_focus_buttons())
-
-
-func close() -> void:
-	if not visible:
-		return
-	visible = false
-	Controls.drop_focus(_focus_buttons())
-	if is_instance_valid(_player):
-		_player.set_in_menu(false)
-	_player = null
-
-
-func _process(_delta: float) -> void:
-	if visible and _player.is_dead:
-		close()
-
-
-func _input(event: InputEvent) -> void:
-	if not visible:
-		return
-	if Controls.wants_focus(event, _focus_buttons()):
-		Controls.focus_first(_focus_buttons())
-		get_viewport().set_input_as_handled()
-		return
-	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("open_journal"):
-		close()
-		get_viewport().set_input_as_handled()
-
-
 ## The evidence rows, for controller focus (Controls).
-func _focus_buttons() -> Array:
+func focus_buttons() -> Array:
 	return _evidence_rows.values()
 
 
@@ -128,11 +89,11 @@ func _focus_buttons() -> Array:
 func _on_evidence_pressed(evidence: Evidence.Type) -> void:
 	var next := (journal.get_mark(evidence) + 1) % Journal.Mark.size()
 	journal.set_mark(evidence, next)
-	_refresh()
+	refresh()
 
 
 ## Shows each row's mark, and grays out the ghosts that don't fit them.
-func _refresh() -> void:
+func refresh() -> void:
 	for evidence in _evidence_rows:
 		var mark := journal.get_mark(evidence)
 		var row: Button = _evidence_rows[evidence]

@@ -2,7 +2,7 @@ class_name Inventory
 extends RefCounted
 ## A fixed number of slots, each empty (null) or holding one ItemInstance
 ## (which may be a stack). The toolbar shows the first slots of the player's
-## inventory.
+## inventory, so an item added to it goes there first; InventoryMenu shows all.
 
 signal changed
 
@@ -40,6 +40,17 @@ func add_item(item: ItemInstance, preferred_slot := -1) -> bool:
 			return false
 		slots[empty] = item
 		_take(item)
+	changed.emit()
+	return true
+
+
+## Puts back an item that was taken out of `slot`: there if it's still empty,
+## else like add_item.
+func put_back(item: ItemInstance, slot: int) -> bool:
+	if slot < 0 or slot >= slots.size() or slots[slot]:
+		return add_item(item)
+	slots[slot] = item
+	_take(item)
 	changed.emit()
 	return true
 

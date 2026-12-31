@@ -6,7 +6,7 @@ extends ItemInstance
 ## (X or the right trigger on a controller) within reach of a fireplace,
 ## candle or incense jar set down on the floor lights it (put out a lit fire
 ## by hand: E or a click; incense just gets picked up - see Incense). Next to
-## a ghost jar set down in the house, it asks to light its candle (Yes starts the ritual - see GhostJar).
+## a ghost jar set down in a house, it asks to light its candle (Yes starts the ritual - see GhostJar).
 ##
 ## The light itself is res://scenes/lighter_light.tscn (tweak its colour and
 ## size there). It moves between the player and the lighter's floor node.
@@ -44,7 +44,7 @@ func on_dropped(node: Node2D) -> void:
 ## lighting motion (see Player.light_motion). Lit ones are skipped: the
 ## lighter doesn't put fires out (E or a click does - see Switchable).
 ## An unlit incense jar on the floor lights the same way (see Incense).
-## Within reach of an unlit jar, asks to light its candle (Yes starts the
+## Within reach of an unlit jar in a house, asks to light its candle (Yes starts the
 ## ritual - see GhostJar). The closest one, if several. With nothing in
 ## reach, she plays the lighting motion anyway.
 func start_use() -> void:
