@@ -5,12 +5,13 @@ extends Control
 ## while in use. Stacks show their count in the corner.
 ##
 ## The bar (slot numbers included) is res://art/overlay/toolbar.png and the selection
-## res://art/overlay/toolbar_select.png, both exported at 3x. The constants below say
-## where the slots are in the bar art, in its 1x pixels.
+## res://art/overlay/toolbar_select.png. They can be exported at 1x or any bigger
+## size: they're always drawn ART_SCALE times their Aseprite size. The
+## constants below say where the slots are in the bar art, in its 1x pixels.
 ##
 ## Stack counts are drawn with res://art/overlay/numbers.png: the ten digits
 ## stacked top to bottom (or side by side), all the same size, in the order
-## of DIGIT_ORDER, exported at 3x like the bar.
+## of DIGIT_ORDER. Unlike the bar, they must be exported at 3x.
 const BAR := preload("res://art/overlay/toolbar.png")
 const SELECT := preload("res://art/overlay/toolbar_select.png")
 const DIGITS := preload("res://art/overlay/numbers.png")
@@ -23,6 +24,9 @@ const DIGIT_STEP := 4.0
 const COUNT_INSET := Vector2(1, 1)
 ## How much bigger the art is drawn than its Aseprite pixels.
 const ART_SCALE := 3.0
+## Size of the bar and the selection's canvases in Aseprite.
+const BAR_SIZE := Vector2(204, 28)
+const SELECT_SIZE := Vector2(24, 24)
 ## Top-left of the first slot's box.
 const FIRST_SLOT := Vector2(4, 4)
 ## Distance from one slot to the next (box + gap).
@@ -62,10 +66,17 @@ func slot_rect(i: int) -> Rect2:
 	return Rect2(pos * ART_SCALE, Vector2.ONE * SLOT_SIZE * ART_SCALE)
 
 
+## Slot `i`'s box in the BAR picture, in that picture's own pixels (whatever
+## size it was exported at).
+func slot_source(i: int) -> Rect2:
+	var export_scale := BAR.get_width() / BAR_SIZE.x
+	return Rect2((FIRST_SLOT + Vector2(i * SLOT_STEP, 0)) * export_scale, Vector2.ONE * SLOT_SIZE * export_scale)
+
+
 func _draw() -> void:
 	if player == null:
 		return
-	draw_texture(BAR, Vector2.ZERO, Color(1, 1, 1, background_opacity))
+	draw_texture_rect(BAR, Rect2(Vector2.ZERO, BAR_SIZE * ART_SCALE), false, Color(1, 1, 1, background_opacity))
 	for i in Player.TOOLBAR_SLOTS:
 		var rect := slot_rect(i)
 		var item := player.inventory.get_item(i)
@@ -75,7 +86,8 @@ func _draw() -> void:
 				draw_count(self, item.count, rect.end - COUNT_INSET * ART_SCALE)
 	# The highlight is centred on the selected slot (it can be bigger than it).
 	var selected := slot_rect(player.selected_slot)
-	draw_texture(SELECT, selected.get_center() - SELECT.get_size() / 2.0)
+	var select_size := SELECT_SIZE * ART_SCALE
+	draw_texture_rect(SELECT, Rect2(selected.get_center() - select_size / 2.0, select_size), false)
 
 
 ## Draws `count` in pixel digits (DIGITS) on `canvas` (this toolbar, or a slot

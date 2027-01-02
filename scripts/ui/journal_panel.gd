@@ -21,7 +21,7 @@ extends PanelContainer
 
 const INK := Color("000000")
 ## Ghost types that don't fit the marked evidence.
-const GRAYED_INK := Color("adab8c")
+const GRAYED_INK := Color("8c8a70")
 ## The box shown for each Journal.Mark.
 const BOX_ICONS := {
 	Journal.Mark.NONE: preload("res://art/overlay/journal_checkbox_empty.png"),

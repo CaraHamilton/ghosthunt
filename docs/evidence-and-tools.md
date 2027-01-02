@@ -459,8 +459,9 @@ while a flask flies.
 The player has **27 slots** in all (`INVENTORY_SIZE` in `scripts/player.gd`):
 the **9** of the toolbar (`TOOLBAR_SLOTS`) and **18** more. **I** (B on a
 controller) opens the inventory window at any time, at home too (the
-`open_journal` action in Project Settings → Input Map). It has two tabs,
-**Inventory** and **Journal**, and always opens on Inventory. The inventory
+`open_journal` action in Project Settings → Input Map). It has five icon
+tabs, **Inventory**, **Journal**, **Ghosts**, **Relationships** and **Jobs**,
+and always opens on Inventory. The last three are empty pages for now. The inventory
 page shows the 18 slots with the toolbar's 9 under them. (The toolbar at the
 bottom of the screen hides meanwhile.) Only toolbar items can be used.
 
@@ -472,7 +473,7 @@ Items move like in Minecraft:
 | Pick up half a stack, or put one down | Right click | X |
 | Jump between inventory and toolbar | Shift + left click | Y |
 | Swap with a toolbar slot | 1–9 over a slot | – |
-| Change tab | Click it | LB / RB |
+| Change tab | Click it | LB / RB (goes round at the ends) |
 
 On a controller the left stick or D-pad moves between slots. **Holding** it
 keeps going: after **0.35 s** (`HOLD_DELAY`) it moves on every **0.1 s**
@@ -485,6 +486,24 @@ back where it was picked up. Nothing can be dropped on the floor from here.
 go in the toolbar first, then the inventory. The window is
 `scripts/ui/inventory_menu.gd`; the slots and how items move, shared with the
 glove box, are in `scripts/ui/slot_window.gd`.
+
+**Tab art** (`art/menu/`): `tabs.png` holds the tab itself, 22×20, in frames
+tagged `open` and `closed` (PNG plus JSON). Each icon is its own 16×16 PNG
+(`inventory`, `journal`, `ghosts`, `relationships`, `jobs`); their JSONs aren't
+read. All exported at 1× and drawn at 3×. Which icon goes with which page, and
+their order, is `PAGE_ICONS` in `scripts/ui/inventory_menu.gd`.
+
+**Colours:** the inventory, the empty pages and the glove box match the journal
+page: light yellow in a three-line purple border. They're read from
+`toolbar.png` when the game starts (`scripts/ui/slot_window.gd`), so
+recolouring the toolbar recolours them too. Keep `journal_page.png` and
+`tabs.png` the same colours. Ruled-out text in the journal is `GRAYED_INK`
+(`8c8a70`) in `scripts/ui/journal_panel.gd`; change it if the page colour
+changes a lot.
+
+**Toolbar art:** `toolbar.aseprite` (204×28) and `toolbar_select.aseprite`
+(24×24), in `art/toolbar_icons/`, are exported to `art/overlay/`. Any export
+size works; the game always draws them at 3×.
 
 ### Journal
 The journal isn't an item: it's the second tab of the inventory window (**I**,

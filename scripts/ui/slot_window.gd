@@ -1,6 +1,6 @@
 class_name SlotWindow
 extends MenuWindow
-## The base for windows made of item slots, in the toolbar's style: the glove
+## The base for windows made of item slots, in the journal page's colours: the glove
 ## box (GloveBoxMenu) and the inventory (InventoryMenu). It has the shared
 ## sizes and colours, her own slots, and moving items between them.
 ##
@@ -38,12 +38,19 @@ const ART_SCALE := 3.0
 const BAR := preload("res://art/overlay/toolbar.png")
 const SELECT := preload("res://art/overlay/toolbar_select.png")
 
-## The toolbar art's colours.
-const FRAME := Color("423039")
-const FRAME_INNER := Color("654756")
-const FILL := Color("ada0a6")
-const SHADE := Color("9c8c93")
-const LIGHT := Color("bdb0b6")
+## The windows' colours, read from the toolbar's art (BAR) when the game
+## starts, so recolouring the toolbar recolours these windows too. Keep the
+## journal page and the menu's tabs (art/overlay/journal_page.png,
+## art/menu/tabs.png) the same colours, so they all match.
+## The border: a dark line, a purple one and a dark one, each 1 art px.
+static var frame_color := _bar_color(0, 0)
+static var frame_inner_color := _bar_color(1, 1)
+## The page itself, and a slot's darker (left, bottom) and lighter (top,
+## right) edges on it.
+static var fill_color := _bar_color(3, 3)
+static var shade_color := _bar_color(4, 12)
+static var light_color := _bar_color(12, 4)
+## Text.
 const INK := Color("583a49")
 
 ## The item (stack) on the pointer, or null. It isn't in the inventory
@@ -156,16 +163,26 @@ func _repeat_direction(delta: float) -> void:
 		next.grab_focus()
 
 
-## The window's look: the toolbar's fill and frame.
-func _window_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = FILL
-	style.border_color = FRAME_INNER
-	style.set_border_width_all(6)
-	style.shadow_color = FRAME  # the dark outer edge
-	style.shadow_size = 3
-	style.anti_aliasing = false
-	style.set_content_margin_all(12)
+## The colour of BAR's pixel at (`x`, `y`), counted in Aseprite pixels.
+static func _bar_color(x: int, y: int) -> Color:
+	var img := BAR.get_image()
+	var export_scale := img.get_width() / 204  # (the bar is 204 wide in Aseprite)
+	return img.get_pixel(x * export_scale, y * export_scale)
+
+
+## The window's look: the journal page's light yellow in its purple border.
+func _window_style() -> StyleBox:
+	# A small picture of the border, stretched in the middle to fit.
+	var px := int(ART_SCALE)
+	var img := Image.create(7 * px, 7 * px, false, Image.FORMAT_RGBA8)
+	img.fill(frame_color)
+	img.fill_rect(Rect2i(px, px, 5 * px, 5 * px), frame_inner_color)
+	img.fill_rect(Rect2i(2 * px, 2 * px, 3 * px, 3 * px), frame_color)
+	img.fill_rect(Rect2i(3 * px, 3 * px, px, px), fill_color)
+	var style := StyleBoxTexture.new()
+	style.texture = ImageTexture.create_from_image(img)
+	style.set_texture_margin_all(3 * px)
+	style.set_content_margin_all(15)
 	return style
 
 
@@ -205,11 +222,11 @@ func _make_slot(on_pressed: Callable) -> Button:
 func _draw_box(button: Button) -> void:
 	var px := ART_SCALE
 	var box := Rect2(Vector2.ZERO, Vector2.ONE * SLOT * px)
-	button.draw_rect(box, FILL)
-	button.draw_rect(Rect2(0, 0, box.size.x, px), LIGHT)
-	button.draw_rect(Rect2(box.size.x - px, 0, px, box.size.y), LIGHT)
-	button.draw_rect(Rect2(0, 0, px, box.size.y), SHADE)
-	button.draw_rect(Rect2(0, box.size.y - px, box.size.x - px, px), SHADE)
+	button.draw_rect(box, fill_color)
+	button.draw_rect(Rect2(0, 0, box.size.x, px), light_color)
+	button.draw_rect(Rect2(box.size.x - px, 0, px, box.size.y), light_color)
+	button.draw_rect(Rect2(0, 0, px, box.size.y), shade_color)
+	button.draw_rect(Rect2(0, box.size.y - px, box.size.x - px, px), shade_color)
 
 
 ## Draws `item` (null = nothing) and how many in a slot whose box is `box` on
@@ -433,7 +450,7 @@ func _draw_slot(button: Button, slot: int) -> void:
 		return
 	var box := Rect2(Vector2.ZERO, Vector2.ONE * SLOT * ART_SCALE)
 	if slot < Player.TOOLBAR_SLOTS:
-		button.draw_texture_rect_region(BAR, box, Game.current.toolbar.slot_rect(slot))
+		button.draw_texture_rect_region(BAR, box, Game.current.toolbar.slot_source(slot))
 	else:
 		_draw_box(button)
 	_draw_item(button, _item_at(slot), box)
