@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/interactables/ghost_jar.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/interactables/ghost_candle.gd" id="1_script"]
 
 [sub_resource type="Gradient" id="Gradient_fire"]
 offsets = PackedFloat32Array(0, 0.8601036, 1)
@@ -14,7 +14,7 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(0.5, 0)
 
-[node name="GhostJar" type="Node2D"]
+[node name="GhostCandle" type="Node2D"]
 script = ExtResource("1_script")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
@@ -22,7 +22,7 @@ position = Vector2(0, -8)
 
 [node name="FlameLight" type="PointLight2D" parent="." groups=["world_lights"]]
 visible = false
-position = Vector2(0, -7)
+position = Vector2(0, -9)
 color = Color(1, 0.85, 0.6, 1)
 energy = 0.8
 texture = SubResource("GradientTexture2D_fire")

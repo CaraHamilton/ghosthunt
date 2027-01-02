@@ -70,7 +70,7 @@ const LIGHT_LAYER := 3
 ## light_down / light_up / light_side rows of art/player_light.png).
 @export var light_frame_time := 0.22
 ## The frame of the lighting motion where the flame touches and the fire,
-## candle or jar catches (counting from 0: 1 is the second frame).
+## candle or incense catches (counting from 0: 1 is the second frame).
 @export var light_catch_frame := 1
 
 var sanity := 100.0
@@ -364,7 +364,7 @@ func _place_spot_at(cell: Vector2i, on_surfaces: bool) -> Dictionary:
 
 
 ## True if the selected item can be put down (not empty, and not an item
-## like holy water or a jar with a ghost in it, which are never put down -
+## like holy water, which is never put down -
 ## ItemInstance.can_be_placed).
 func can_place_selected() -> bool:
 	return selected_item != null and selected_item.can_be_placed()

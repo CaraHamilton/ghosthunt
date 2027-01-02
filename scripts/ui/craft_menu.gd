@@ -31,7 +31,7 @@ func _build() -> void:
 
 func open(table: CraftTable, player: Player) -> void:
 	_table = table
-	_note.text = "Set the jar down in the ghost's favourite room, then light its candle with the lighter."
+	_note.text = "Set the candle down in the ghost's favourite room, then light it with the lighter."
 	_note.add_theme_color_override("font_color", Color(0.8, 0.78, 0.9))
 	_show_for(player)
 

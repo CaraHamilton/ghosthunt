@@ -1,18 +1,17 @@
 class_name CandleItem
 extends ItemInstance
-## A candle in a ghost jar, for capturing one type of ghost, taken from the
-## craft table in the trailer (see CraftTable). It can be put
-## down on the ground wherever other items can (right click or Q), but not up
-## on a table. Its candle only lights inside a house: put it down there, then
-## light its candle with the lighter (see GhostJar, its floor
-## version). That starts the ritual (Game.start_ritual): it burns, the ghost
-## appears on it and transforms. The right candle: the calmed ghost is
-## sucked into the jar and sealed in. The wrong one: it attacks. Lit in any
-## other room than the ghost's favourite, it just burns out and nothing
-## comes.
+## A candle that calms one type of ghost, taken from the craft table in the
+## trailer (see CraftTable). It can be put down on the ground wherever other
+## items can (right click or Q), but not up on a table. It only lights inside
+## a house: put it down there, then light it with the lighter (see
+## GhostCandle, its floor version). That starts the ritual
+## (Game.start_ritual): it burns, and the ghost appears over it and
+## transforms. The right candle: into its calm form, and the player can give
+## it a home. The wrong one: it attacks. Lit in any other room than the
+## ghost's favourite, it just goes out and nothing comes.
 ##
 ## Every type's candle shows the same toolbar icon: ItemData.icon in
-## items/ghost_jar.tres (the unlit frame of art/overworld/ghost_jar.png).
+## items/ghost_candle.tres (art/toolbar_icons/ghost_candle.png).
 
 ## A colour for each ghost type's candle, used for the craft table's button
 ## text and its "Took the X." note.
@@ -33,7 +32,7 @@ const COLORS := {
 	GhostBehavior.Type.MARIONETTE: Color("d98fb8"),
 }
 
-## Which ghost this candle captures.
+## Which ghost this candle calms.
 var ghost_type := GhostBehavior.Type.BANSHEE
 
 

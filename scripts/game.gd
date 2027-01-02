@@ -1,7 +1,7 @@
 class_name Game
 extends Node2D
 ## Main game loop: places the house's ghost, reacts to its hunts, tracks
-## survival time and ends the job (caught, the ghost sealed, or sunrise)
+## survival time and ends the job (caught, the ghost calmed, or sunrise)
 ## with a drive home. It also keeps the time of day going (see DayClock) and
 ## lights the world to match.
 ##
@@ -13,7 +13,7 @@ extends Node2D
 ##       toolbar and drives there (see start_job and LoadingScreen).
 ##   a job (scenes/main.tscn - the tutorial house) - the ghost hunt, which
 ##       starts in the trailer in the yard with the toolbar from home. When
-##       it ends - caught, the ghost sealed in its jar, or the sun coming
+##       it ends - caught, the ghost calmed by its candle, or the sun coming
 ##       up - she drives home by herself (see _end_job). A caught ghost
 ##       gets a home on her plot first (see settle_ghost).
 
@@ -50,7 +50,7 @@ const EMF_DURATION := 60.0
 ## (the lighting motion, the cutscene) starts this much later.
 const RITUAL_LIGHT_DELAY := 0.5
 ## How long (s) the game lingers after a job ends - the player caught, or
-## the ghost sealed in its jar - before fading to the drive home.
+## the ghost calmed - before fading to the drive home.
 const END_WAIT := 2.0
 ## The ritual: how long (seconds) the ghost takes to fade out, where it
 ## stops, after the player says Yes (if it was showing - in a hunt, say).
@@ -388,7 +388,7 @@ func _on_ghost_caught_player() -> void:
 		_end_job("The ghost got you after %d seconds." % int(survived_time))
 
 
-## Ends the job (the player caught, the ghost sealed, sunrise, or the job
+## Ends the job (the player caught, the ghost calmed, sunrise, or the job
 ## abandoned): everything stops (the clock too), and after `wait` seconds
 ## (END_WAIT unless given) she gathers up every item she set down in the
 ## house (see _pack_items) and drives home (back to the trailer on her home
@@ -428,7 +428,7 @@ func ask_abandon_job() -> void:
 ## copied exactly as they are: nothing in them ever changes slot. Every item she set down in the
 ## house is collected into the empty slots, toolbar first, and whatever
 ## doesn't fit goes in the glove box. (Items in the trailer or on her plot
-## stay there: they're noted in `placed`, see KEEPS_ITEMS.) Lit or burnt jars
+## stay there: they're noted in `placed`, see KEEPS_ITEMS.) Lit or burnt candles
 ## aren't items any more, so they stay.
 ## Returns {toolbar, glove_box, placed}; nothing real is moved.
 func _pack_items() -> Dictionary:
@@ -663,29 +663,28 @@ func _build_ghost_rooms() -> void:
 
 # --- The ritual -----------------------------------------------------------------
 
-## Called when the player uses the lighter on `jar` (see GhostJar): asks
+## Called when the player uses the lighter on `candle` (see GhostCandle): asks
 ## "Light the <type> Candle?" (the player can't move while it's open). Yes
-## starts the ritual (start_ritual); No leaves the jar unlit.
-func ask_to_burn(jar: GhostJar) -> void:
-	if is_game_over or ritual_started or ritual_fizzling or jar.state != GhostJar.State.UNLIT:
+## starts the ritual (start_ritual); No leaves the candle unlit.
+func ask_to_burn(candle: GhostCandle) -> void:
+	if is_game_over or ritual_started or ritual_fizzling or candle.state != GhostCandle.State.UNLIT:
 		return
-	confirm_menu.open("Light the %s?" % CandleItem.name_for(jar.ghost_type), player,
+	confirm_menu.open("Light the %s?" % CandleItem.name_for(candle.ghost_type), player,
 		func() -> void:
-			if is_instance_valid(jar):
-				start_ritual(jar),
-		CandleItem.color_for(jar.ghost_type))
+			if is_instance_valid(candle):
+				start_ritual(candle),
+		CandleItem.color_for(candle.ghost_type))
 
 
-## Starts the ritual on `jar` (after the player said Yes - see
+## Starts the ritual on `candle` (after the player said Yes - see
 ## ask_to_burn). The player can't move from now on. After
 ## RITUAL_LIGHT_DELAY she lights it (her lighting motion - see
 ## Player.light_motion) and stays where she is. Then
-## the cutscene (scenes/ritual_cutscene.tscn) plays on the jar: the camera
+## the cutscene (scenes/ritual_cutscene.tscn) plays on the candle: the camera
 ## slowly zooms in on the candle, the ghost vanishes from wherever it was
-## and fades in floating over the jar, facing the camera (the "build"
+## and fades in floating over the candle, facing the camera (the "build"
 ## animation). If the candle matches the ghost, it turns into its calmed
-## form, is sucked into the jar and sealed in (the "success" animation),
-## and the player wins. If not, it turns into its chase form, the candle
+## form (the "success" animation), and the player wins. If not, it turns into its chase form, the candle
 ## burns out, and it's game over ("fail").
 ## In the right room the ghost is taken the moment she says Yes: it stops
 ## where it is and fades out (RITUAL_GHOST_FADE_OUT), so lighting the
@@ -694,19 +693,19 @@ func ask_to_burn(jar: GhostJar) -> void:
 ## It only works in the ghost's favourite room. Anywhere else the candle
 ## just burns out (see _fizzle_ritual) and nothing comes - with no text
 ## saying why.
-func start_ritual(jar: GhostJar) -> void:
-	if is_game_over or ritual_started or ritual_fizzling or jar.state != GhostJar.State.UNLIT:
+func start_ritual(candle: GhostCandle) -> void:
+	if is_game_over or ritual_started or ritual_fizzling or candle.state != GhostCandle.State.UNLIT:
 		return
 	inventory_menu.close()
 	craft_menu.close()
 	confirm_menu.close()
 	player.set_in_menu(true)  # the player can't move or use things now
-	var room := house.room_at(jar.room_point())
+	var room := house.room_at(candle.room_point())
 	var right_room := room == ghost.favorite_room
 	# Set now, so nothing else can start (or a door take her) mid-motion.
 	if right_room:
 		ritual_started = true
-		_ritual_guess = jar.ghost_type
+		_ritual_guess = candle.ghost_type
 		# The ghost is taken straight away: it stops (a hunt ends) and, if
 		# it was showing, fades out where it is.
 		ghost.begin_ritual(RITUAL_GHOST_FADE_OUT)
@@ -717,39 +716,40 @@ func start_ritual(jar: GhostJar) -> void:
 	await get_tree().create_timer(RITUAL_LIGHT_DELAY).timeout
 	if is_game_over:
 		return
-	await player.light_motion(jar.room_point(), jar.light)
+	await player.light_motion(candle.room_point(), candle.light)
 	if is_game_over:
 		return
 	if not right_room:
-		_fizzle_ritual(jar, room)
+		_fizzle_ritual(candle, room)
 		return
 	if OS.is_debug_build():
 		print("[debug] Ritual started with the %s (the ghost is a %s)" % [
 			CandleItem.name_for(_ritual_guess), GhostBehavior.type_name(ghost_type)])
-	_run_ritual(jar)
+	_run_ritual(candle)
 
 
-## Puts a ritual cutscene on `jar`: the ghost appears there. (A pixel
+## Puts a ritual cutscene on `candle`: the ghost appears there. (A pixel
 ## behind it, so the flames draw in front of the ghost's feet.)
-func _start_cutscene(jar: GhostJar) -> RitualCutscene:
+func _start_cutscene(candle: GhostCandle) -> RitualCutscene:
 	var cutscene: RitualCutscene = RITUAL_CUTSCENE.instantiate()
-	cutscene.jar = jar
+	cutscene.candle = candle
 	world.add_child(cutscene)
-	cutscene.global_position = jar.global_position - Vector2(0, 1)
+	cutscene.global_position = candle.global_position - Vector2(0, 1)
 	return cutscene
 
 
-## The jar lit outside the ghost's favourite room (`room`): the
+## The candle lit outside the ghost's favourite room (`room`): the
 ## cutscene's "fizzle" animation plays (the camera zooms in, the candle
-## burns out, the camera zooms back out), then the player can move again. The ghost isn't pulled in: a hunt already going
+## burns out, the camera zooms back out), then the candle fades away and the player can move again. The ghost isn't pulled in: a hunt already going
 ## carries on, but no new one starts meanwhile.
-func _fizzle_ritual(jar: GhostJar, room: String) -> void:
+func _fizzle_ritual(candle: GhostCandle, room: String) -> void:
 	if OS.is_debug_build():
 		print("[debug] The %s burned out: lit in \"%s\", not the ghost's favourite room (%s)" % [
-			CandleItem.name_for(jar.ghost_type), room, ghost.favorite_room])
-	var cutscene := _start_cutscene(jar)
+			CandleItem.name_for(candle.ghost_type), room, ghost.favorite_room])
+	var cutscene := _start_cutscene(candle)
 	await cutscene.play(&"fizzle")
 	cutscene.queue_free()
+	candle.fade_away()
 	ritual_fizzling = false
 	if not is_game_over:
 		player.set_in_menu(false)
@@ -759,19 +759,19 @@ func _fizzle_ritual(jar: GhostJar, room: String) -> void:
 ## says whether to keep the ghost - No ends the job there, see
 ## ask_to_keep_ghost - then chooses its home, and the job ends) or
 ## "fail" (its catch_player key ends the game: caught_player -> game over).
-func _run_ritual(jar: GhostJar) -> void:
-	_cutscene = _start_cutscene(jar)
+func _run_ritual(candle: GhostCandle) -> void:
+	_cutscene = _start_cutscene(candle)
 	await _cutscene.play(&"build")
 	if is_game_over:
 		return
 	if not is_correct_guess(_ritual_guess):
-		_cutscene.play(&"fail")
+		await _cutscene.play(&"fail")
+		candle.fade_away()
 		return
 	await _cutscene.play(&"success")
 	if not is_game_over:
-		jar.capture()  # (in case the animation didn't get to it)
 		var settled := await settle_ghost(ghost_type)
-		_end_job("Captured the %s in %d seconds." % [
+		_end_job("Calmed the %s in %d seconds." % [
 			GhostBehavior.type_name(ghost_type), int(survived_time)],
 			0.0 if settled else NO_HOME_WAIT)
 

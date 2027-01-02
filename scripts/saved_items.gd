@@ -11,13 +11,15 @@ extends RefCounted
 ## It's written to FILE_NAME in the save folder (see SaveFiles) as plain text:
 ## a version number, one entry per slot (null for an empty one), and the
 ## set-down items by area. Each item is remade fresh from its entry: its id,
-## how many, and a jar's ghost type.
+## how many, and a candle's ghost type.
 
 ## The save file's name, in the save folder.
 const FILE_NAME := "items.json"
 ## The save file's layout. Raise it if the layout ever changes, so old files
 ## can be told apart and updated.
 const SAVE_VERSION := 1
+## Items that have been renamed: old id -> new one, so old saves keep them.
+const RENAMED_ITEMS := {"ghost_jar": "ghost_candle"}
 
 ## One entry per slot (see _entry_for), the toolbar's first, then the rest of
 ## her inventory ("toolbar" in the file too, from when that was all). Empty = nothing saved yet: a
@@ -137,6 +139,7 @@ static func _item_from(entry: Variant) -> ItemInstance:
 	if not entry is Dictionary:
 		return null
 	var id := str(entry.get("id", ""))
+	id = RENAMED_ITEMS.get(id, id)
 	if not ResourceLoader.exists("%s%s.tres" % [ItemDB.ITEMS_DIR, id]):
 		push_warning("The saved item \"%s\" isn't in the game any more" % id)
 		return null

@@ -2,8 +2,8 @@
 
 A top-down, 2D pixel-art ghost-hunting game in **Godot 4.7** (GDScript). The
 player explores a house, gathers evidence with tools, works out which of 14
-ghost types is haunting it, and lights the matching candle (in its ghost
-jar) in the ghost's favourite room to seal the ghost in, while surviving the ghost's hunts. It plays with mouse and
+ghost types is haunting it, and lights the matching candle in the
+ghost's favourite room to calm the ghost and give it a home, while surviving the ghost's hunts. It plays with mouse and
 keyboard or a controller.
 
 ## Gameplay docs: keep them current
@@ -52,6 +52,13 @@ Adding or renaming a sound name means updating `audio/sfx/README.md`.
   code positions them from their footprint (see `docs/house-objects.md`).
 - Don't edit `.godot/` or hand-edit `.import` files unless needed (e.g. a
   sound's Loop Mode). The editor regenerates them.
-- Godot isn't installed on the command line here, so changes can't be run
-  or tested from a session. Say so when reporting work, and tell the user
-  what to check in the editor.
+- **Check every script you change with Godot** before reporting work. It
+  isn't on the PATH; find the app with
+  `mdfind "kMDItemCFBundleIdentifier == 'org.godotengine.godot'"` (it was in
+  `~/Downloads/Godot.app`), then from the project folder run:
+  `<Godot.app>/Contents/MacOS/Godot --headless --path . --check-only --script res://scripts/<file>.gd`
+  No `SCRIPT ERROR` lines means it parses. This doesn't run the game, so say
+  what wasn't tested and tell the user what to check in the editor.
+- Don't run the game itself without keeping it away from the user's real
+  saves (`user://save`): the Game node's Debug Clean Save setting deletes
+  them at the start of a run (`scripts/save_files.gd`).

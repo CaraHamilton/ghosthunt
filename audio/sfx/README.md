@@ -40,12 +40,12 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 | `objects/tub_water.wav` | Loops while the tub is on - set as Loop Sound on `oak_tub.tscn`, not found by name (Loop Mode is Forward in its Import tab) |
 | `objects/start_playing` | `_played` things: the rocking chair |
 | `objects/rocking_creak` | Loops while a rocking chair rocks (`_played` things) - the loop player starts it over when it ends, so no Loop Mode needed |
-| `objects/light_fire` / `objects/put_out_fire` | `_lit` things: fireplaces, candles (lighting also plays for the ghost jar's candle in the ritual, and an incense jar) |
+| `objects/light_fire` / `objects/put_out_fire` | `_lit` things: fireplaces, candles (lighting also plays for the ghost candle in the ritual, and an incense jar) |
 
 ## Ghost
 | File | When |
 |---|---|
-| `ghost/appear` | The ghost appears (after breaking something, and over the jar in the ritual) |
+| `ghost/appear` | The ghost appears (after breaking something, and over the candle in the ritual) |
 | `ghost/ghost_cry` | The ghost cries: as it switches to its chase animation during an appearance, the first time it chases you in each hunt, and as it turns into its chase form when the ritual fails (in the world, at the ghost) |
 | `ghost/hunt_start` | A hunt starts (heard everywhere) |
 
@@ -54,7 +54,6 @@ Change Sound, Change Back Sound, and Loop Sound (loops while it's on, lit or roc
 |---|---|
 | `ritual/start` | Starting the ritual: Yes to "Light the X Candle?" |
 | `ritual/success` | The right candle: the ghost turns into its calmed form (in the world, at the ghost) |
-| `ritual/capture` | The calmed ghost is sealed in the ghost jar: the lid goes on (in the world, at the jar) |
 | `ritual/fail` | The wrong candle: the ghost turns on you (in the world, at the ghost) |
 | `ritual/fizzle` | The ritual sputters out (not in the ghost's favourite room, or outside - e.g. the trailer) |
 

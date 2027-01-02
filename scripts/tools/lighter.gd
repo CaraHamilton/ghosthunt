@@ -6,7 +6,7 @@ extends ItemInstance
 ## (X or the right trigger on a controller) within reach of a fireplace,
 ## candle or incense jar set down on the floor lights it (put out a lit fire
 ## by hand: E or a click; incense just gets picked up - see Incense). Next to
-## a ghost jar set down in a house, it asks to light its candle (Yes starts the ritual - see GhostJar).
+## a ghost candle set down in a house, it asks to light it (Yes starts the ritual - see GhostCandle).
 ##
 ## The light itself is res://scenes/lighter_light.tscn (tweak its colour and
 ## size there). It moves between the player and the lighter's floor node.
@@ -44,8 +44,8 @@ func on_dropped(node: Node2D) -> void:
 ## lighting motion (see Player.light_motion). Lit ones are skipped: the
 ## lighter doesn't put fires out (E or a click does - see Switchable).
 ## An unlit incense jar on the floor lights the same way (see Incense).
-## Within reach of an unlit jar in a house, asks to light its candle (Yes starts the
-## ritual - see GhostJar). The closest one, if several. With nothing in
+## Within reach of an unlit ghost candle in a house, asks to light it (Yes starts the
+## ritual - see GhostCandle). The closest one, if several. With nothing in
 ## reach, she plays the lighting motion anyway.
 func start_use() -> void:
 	if holder == null or holder.is_lighting:
@@ -61,14 +61,14 @@ func start_use() -> void:
 		if d < best_dist:
 			best_dist = d
 			best = fire
-	for thing in holder.get_tree().get_nodes_in_group(GhostJar.GROUP):
-		var jar := thing as GhostJar
-		if jar == null or jar.is_queued_for_deletion() or not jar.can_light(holder):
+	for thing in holder.get_tree().get_nodes_in_group(GhostCandle.GROUP):
+		var candle := thing as GhostCandle
+		if candle == null or candle.is_queued_for_deletion() or not candle.can_light(holder):
 			continue
-		var d := holder.global_position.distance_squared_to(jar.get_reach_area().get_center())
+		var d := holder.global_position.distance_squared_to(candle.get_reach_area().get_center())
 		if d < best_dist:
 			best_dist = d
-			best = jar
+			best = candle
 	for thing in holder.get_tree().get_nodes_in_group(Incense.GROUP):
 		var incense := thing as Incense
 		if incense == null or incense.is_queued_for_deletion() or not incense.can_light(holder):
@@ -85,7 +85,7 @@ func start_use() -> void:
 		# The same for an incense jar.
 		holder.light_motion((best as Incense).get_reach_area().get_center(), best.light_with_lighter)
 	elif best:
-		# A ghost jar asks first (its lighting motion plays in
+		# A ghost candle asks first (its lighting motion plays in
 		# Game.start_ritual).
 		best.light_with_lighter()
 	else:

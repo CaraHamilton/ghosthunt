@@ -1,21 +1,21 @@
 class_name RitualCutscene
 extends Node2D
 ## The ritual cutscene (scenes/ritual_cutscene.tscn). Game puts one on the
-## jar when the player lights it with the lighter (see
+## candle when the player lights it with the lighter (see
 ## Game.start_ritual), and plays its animations:
 ##   build   - always first: the camera slowly zooms in on the burning
 ##             candle (camera_zoom, camera_focus). The ghost is already
 ##             gone (taken when the player said Yes), and fades in
-##             floating over the jar, facing the camera (summon_ghost). A
+##             floating over the candle, facing the camera (summon_ghost). A
 ##             second before the end the ghost stops bobbing (still_ghost)
 ##             and holds still; the zoom carries on until it transforms. Its length is
 ##             how long that takes.
 ##   success - the right candle: the ghost turns into its calmed form
 ##             (calm_ghost). The animation stops there while the player is
 ##             asked whether to keep it (ask_to_keep, 1.9s in). No: she
-##             drives home. Yes: it carries on, and the ghost is sucked
-##             into the jar and sealed in (capture_ghost, 2s in). When it
-##             ends, the player picks the ghost a home (Game.settle_ghost).
+##             drives home. Yes: it carries on, the calm ghost still
+##             floating over the candle, and when it ends the player picks
+##             the ghost a home (Game.settle_ghost).
 ##   fail    - the wrong candle: the ghost turns into its chase form
 ##             (enrage_ghost) and the candle burns out (burn_candle); then
 ##             it's game over (catch_player).
@@ -25,7 +25,7 @@ extends Node2D
 ##             out, and the player can move again when it ends.
 ##
 ## Edit them in the Animation panel: select the AnimationPlayer node. The
-## node's origin is the jar (where the ghost appears).
+## node's origin is the candle (where the ghost appears).
 ##
 ## The animations can also call the functions below with a Call Method
 ## track on this node (summon the ghost, calm it, play sounds...), and key
@@ -35,36 +35,36 @@ extends Node2D
 ## = a tenth closer. (Steps of 1/3 - 1.333, 1.667, 2 - keep the pixels
 ## crisp; anything in between shimmers a little.)
 @export var camera_zoom := 1.0
-## How far the camera has glided from where it was to the jar, in a straight
-## line: 0 = where it was when the cutscene started, 1 = centred on the jar
+## How far the camera has glided from where it was to the candle, in a straight
+## line: 0 = where it was when the cutscene started, 1 = centred on the candle
 ## (focus_height above its base). It never shows past the camera's limits
 ## (the edges of the house): near a wall it centres as close as it can.
 @export_range(0.0, 1.0) var camera_focus := 0.0
-## How high (px) above the jar's base the camera centres at camera_focus 1:
-## about the middle of the jar and the ghost floating over it.
+## How high (px) above the candle's base the camera centres at camera_focus 1:
+## about the middle of the candle and the ghost floating over it.
 @export var focus_height := 16.0
 ## How far (px) the camera shakes: 0 = still.
 @export var camera_shake := 0.0
-## How far (px) above the ghost jar the summoned ghost floats (its shadow
-## stays on the floor, under the jar).
+## How far (px) above the ghost candle the summoned ghost floats (its shadow
+## stays on the floor, under the candle).
 @export var ghost_height := 12.0
-## How long (seconds) the summoned ghost takes to fade in over the jar
+## How long (seconds) the summoned ghost takes to fade in over the candle
 ## (from the summon_ghost key until it's fully visible).
 @export var ghost_fade_time := 2.0
 
-## The jar that was lit (set before it's added to the scene).
-var jar: GhostJar
+## The candle that was lit (set before it's added to the scene).
+var candle: GhostCandle
 
 var _camera: Camera2D
 var _camera_zoom := Vector2.ONE
 var _camera_offset := Vector2.ZERO
 ## Where the middle of the screen was when the cutscene started.
 var _start_center := Vector2.ZERO
-## Where the glide ends: the jar, kept inside the camera's limits at the
+## Where the glide ends: the candle, kept inside the camera's limits at the
 ## build animation's closest zoom.
 var _end_center := Vector2.ZERO
 ## False until the first frame has worked out _start_center and _end_center
-## (Game positions this node on the jar just after adding it).
+## (Game positions this node on the candle just after adding it).
 var _glide_ready := false
 
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -87,7 +87,7 @@ func _process(_delta: float) -> void:
 		_end_center = _keep_in_limits(focus_point, _camera_zoom * _closest_zoom())
 	_camera.zoom = _camera_zoom * camera_zoom
 	# Where the middle of the screen should be: a straight line from where
-	# it started to the jar, in step with camera_focus.
+	# it started to the candle, in step with camera_focus.
 	var center := _keep_in_limits(_start_center.lerp(_end_center, camera_focus), _camera.zoom)
 	# The camera follows the player (and its limits move it as it zooms);
 	# the offset makes up the difference. (Where it is without the offset,
@@ -147,7 +147,7 @@ func take_ghost() -> void:
 	game.ghost.begin_ritual()
 
 
-## The ghost fades in here (on the jar, floating `ghost_height` px above
+## The ghost fades in here (on the candle, floating `ghost_height` px above
 ## it) in its floating animation, facing the camera. (Takes it first, if
 ## take_ghost hasn't.)
 func summon_ghost() -> void:
@@ -187,7 +187,7 @@ func catch_player() -> void:
 ## Holds the animation here, zoomed in on the calmed ghost, and asks whether
 ## to keep it (Game.ask_to_keep_ghost). Yes carries on with the animation; No
 ## ends the job, so it never does. Key it after the ghost has finished
-## turning (calm_ghost) and before capture_ghost.
+## turning (calm_ghost).
 func ask_to_keep() -> void:
 	var game := Game.current
 	if game.is_game_over:
@@ -197,20 +197,8 @@ func ask_to_keep() -> void:
 		animation_player.play()
 
 
-## The calmed ghost is sucked into the ghost jar over `time` seconds (see
-## Ghost.suck_into), then the lid goes on with it inside (GhostJar.capture).
-func capture_ghost(time: float) -> void:
-	var game := Game.current
-	if game.is_game_over or not is_instance_valid(jar):
-		return
-	game.ghost.suck_into(jar.mouth_point(), time)
-	await get_tree().create_timer(time).timeout
-	if is_instance_valid(jar):
-		jar.capture()
-
-
-## The candle burns out: the jar shows burned (open and empty), then fades
-## away - see GhostJar.
+## The candle goes out and shows burned. It fades away once the cutscene is
+## over (Game calls GhostCandle.fade_away).
 func burn_candle() -> void:
-	if is_instance_valid(jar):
-		jar.burn_out()
+	if is_instance_valid(candle):
+		candle.burn_out()

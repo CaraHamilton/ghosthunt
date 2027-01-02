@@ -26,7 +26,7 @@ craft table works, and items can be set down in the trailer and on the plot.
   `scripts/ui/loading_screen.gd`; fades take **0.4 s**, `FADE_TIME`), then
   the hunt starts in the trailer in the yard.
 - **The toolbar and inventory come along**, both ways, and the game **never rearranges
-  them**: every item stays in the slot she has it in when she drives off (a jar
+  them**: every item stays in the slot she has it in when she drives off (a candle
   keeps its ghost type). Items are remade fresh. The journal starts a clean
   page.
 - **Set-down items stay** on the **home plot** and in the **trailer**: same
@@ -62,7 +62,7 @@ craft table works, and items can be set down in the trailer and on the plot.
 - **Keeping the ghost:** when the right candle has turned the ghost into its
   calm form, the camera stays zoomed in on it and a window asks "Do you want
   to keep this <type>?" **No** lets it go and drives home straight away (no
-  2 s wait). **Yes** seals it in the jar, then asks where it should live. Esc
+  2 s wait). **Yes** asks where it should live. Esc
   doesn't skip it, and the clock stops meanwhile. It's asked **1.9 s** into
   the `success` animation (the `ask_to_keep` key in
   `scenes/ritual_cutscene.tscn`), even if every home is full. The window sits
@@ -96,7 +96,7 @@ craft table works, and items can be set down in the trailer and on the plot.
   in the house (on the floor or a table) goes into her empty slots, from
   the front of the toolbar and then the inventory, in no special order ("Collecting your things and
   driving home..."). What she's carrying stays where it is. If all 27 slots are
-  full, the rest goes in the glove box. Lit or burnt jars aren't items any
+  full, the rest goes in the glove box. Lit or burnt candles aren't items any
   more, so they stay. This is `_pack_items` in `scripts/game.gd`.
 - **Glove box:** the small door on the trailer's dashboard, below the
   steering wheel (`scripts/glove_box.gd` on
@@ -161,11 +161,10 @@ The clock is `scripts/day_clock.gd`; `_update_daylight` in
 1. Find the ghost's **favourite room** (the coldest room).
 2. Collect evidence and mark it in the **journal** (I) until one ghost type is
    left.
-3. Take that ghost's **candle** from the craft table in the trailer. (at
-   home before setting off, or on the job) It
-   comes in a **ghost jar**.
-4. **Put the jar down** on a floor tile in the favourite room (not on a
-   table, not outside), then **light its candle with the lighter**. A
+3. Take that ghost's **candle** from the craft table in the trailer (at
+   home before setting off, or on the job)
+4. **Put the candle down** on a floor tile in the favourite room (not on a
+   table, not outside), then **light it with the lighter**. A
    pop-up asks "Light the <type> Candle?" (the player can't move while
    it's open). No
    leaves it unlit. Yes starts the ritual, and from then on the player
@@ -180,14 +179,14 @@ The clock is `scripts/day_clock.gd`; `_update_daylight` in
    - The camera **slowly zooms in** very slightly, just enough to show
      it's a cutscene: from normal to 1.1× over 5 s, right up until the
      ghost transforms. At the same pace it glides in a straight line to
-     centre on the jar, arriving as the zoom ends (`camera_zoom` and
+     centre on the candle, arriving as the zoom ends (`camera_zoom` and
      `camera_focus` keys in the `build` animation of
      `scenes/ritual_cutscene.tscn`; the centre point is `focus_height`,
-     16 px above the jar's base). It never shows past the edges of the
-     house: with the jar near a wall, it centres as close as it can.
+     16 px above the candle's base). It never shows past the edges of the
+     house: with the candle near a wall, it centres as close as it can.
    - 1 s into the zoom the ghost **fades in** (over 2 s, `ghost_fade_time`, so it's fully
      visible at 3 s) in its floating animation, **facing the camera**,
-     **12 px** above the jar (`ghost_height`). Its shadow stays on the floor under the jar.
+     **12 px** above the candle (`ghost_height`). Its shadow stays on the floor under the candle.
    - At 4 s the ghost **stops bobbing** (its floating animation pauses
      where it is: `still_ghost`) while the camera keeps closing in. It
      holds still for **1 s**, then at 5 s the zoom stops, `build` ends and
@@ -195,19 +194,18 @@ The clock is `scripts/day_clock.gd`; `_update_daylight` in
    - **Right candle** (`success`): the ghost flares white and turns into
      its calm form (1.5 s). 1.9 s in, everything holds there while the player
      is asked whether to **keep it** (`ask_to_keep`); No drives home. After
-     Yes, at 2 s, it's **sucked into the jar** (it shrinks
-     into it and fades, over 0.6 s), the lid goes on, and the jar shows
-     the ghost sealed inside. Then you win, and choose which
+     Yes, the calm ghost stays floating over the burning candle for another
+     **0.5 s** (the animation ends at 2.4 s). Then you win, and choose which
      ghost home it lives in (see [Home and jobs](#home-and-jobs)).
    - **Wrong candle** (`fail`): the ghost flares white and turns into its
      **chase animation** (0.8 s, `enrage_ghost`), the camera shakes, and
-     the candle burns out (the jar is left open and empty). 1.6 s in it's
+     the candle goes out. 1.6 s in it's
      **game over** (`catch_player`). The ghost doesn't move.
    - **Wrong room** (`fizzle`): shorter. The camera zooms in at the same
      pace, so it looks the same at first, but only for 3 s (reaching 1.06×,
-     60% of the way to the jar). The ghost isn't taken. At 3 s the candle
+     60% of the way to the candle). The ghost isn't taken. At 3 s the candle
      burns out and nothing comes (no message says why), the camera eases
-     back over 1 s, and then the player can move again. The jar is used up.
+     back over 1 s, and then the player can move again. The candle is used up.
    - In the wrong room the ghost isn't taken: a hunt already going
      carries on, and it can catch you while you can't move.
 
@@ -246,7 +244,7 @@ go on tables.
 
 **Where items can go down:**
 
-| Area | Tools and ghost jars | Holy water |
+| Area | Tools and ghost candles | Holy water |
 |---|---|---|
 | Houses | Yes | No |
 | Trailer | Yes | No |
@@ -257,15 +255,15 @@ go on tables.
 Never on a wall, under furniture, under a door or where the player comes out
 of one. House floor always allows it. Any other area needs **Allow Placing**
 ticked (off; `scripts/outside.gd`; on in `scenes/outside/trailer.tscn` and
-`scenes/outside/home_plot.tscn`). A jar's candle only lights in a
-house (`can_light` in `scripts/interactables/ghost_jar.gd`). Holy water is only
+`scenes/outside/home_plot.tscn`). A ghost candle only lights in a
+house (`can_light` in `scripts/interactables/ghost_candle.gd`). Holy water is only
 thrown (**Can Place** off on `items/holy_water.tres`).
 
 **How set-down items are lit:** like the player, by the **brightest
 light** at the middle of the item's picture, not every light added
 together (two candles light it no more than one). World lights don't light
 the art directly; it's tinted to match instead. This covers every item set
-down: floor pickups, the doll, the incense jar (not its smoke) and ghost jars.
+down: floor pickups, the doll, the incense jar (not its smoke) and ghost candles.
 Code: `scripts/items/brightest_light_tint.gd`, added in `ItemPickup.drop`;
 it measures with `PlayerLight.brightest_at`.
 
@@ -349,7 +347,7 @@ The player's only light.
     in her hand there; the held-lighter overlay hides while it plays.
 - F next to an unlit incense jar on the floor lights it the same way (see
   [Incense](#incense)).
-- F next to a ghost jar on the floor asks "Light the <type> Candle?"; Yes
+- F next to a ghost candle on the floor asks "Light the <type> Candle?"; Yes
   starts the ritual, which plays the same lighting motion (see
   [The goal](#the-goal)).
 - Light settings: `scenes/lighter_light.tscn`.
@@ -514,31 +512,29 @@ controller) closes the window; there's no Close button. The marks last for the w
 job; each job starts a clean page (`scripts/journal.gd`, shown by
 `scripts/ui/journal_panel.gd`).
 
-### Candles (ghost jars)
+### Ghost candles
 Taken from the **craft table** in the trailer, one candle per ghost type,
 and it never runs out. Esc (B on a controller) closes the craft table's
-window; there's no Close button. Each comes in a **ghost jar**: put the jar down on a
-floor tile in the house, then light its candle with the lighter to start
-the ritual (see [The goal](#the-goal)).
+window; there's no Close button. Put the candle down on a floor tile in the
+house, then light it with the lighter to start the ritual (see
+[The goal](#the-goal)).
 - Until it's lit, E or right click picks it back up.
-- While the candle burns, it gives off the same warm light as the house's
-  candles (the **FlameLight** node on `scenes/ghost_jar.tscn`; copied from
+- While it burns, it gives off the same warm light as the house's candles (the
+  **FlameLight** node on `scenes/ghost_candle.tscn`; copied from
   `scenes/house_decor/candles.tscn`). It's a world light, so it also lights
-  the player and set-down items nearby. It goes out when the candle burns
-  out or the ghost is sealed in.
-- Burnt out (wrong candle or wrong room), the jar stays open and empty for
-  **3 s** (`burned_linger`), then fades over **1 s** and frees its tile.
-- **A caught ghost** doesn't go in the toolbar: if the player keeps it, they choose a home for
-  it on the home plot (see [Home and jobs](#home-and-jobs)). Its jar is used
-  up.
+  the player and set-down items nearby.
+- **Right candle:** it turns the ghost into its calm form and goes on burning
+  until she leaves. If the player keeps the ghost, they choose a home for it
+  on the home plot (see [Home and jobs](#home-and-jobs)). It's never an item.
+- **Wrong candle or wrong room:** it goes out and shows burned (melted down).
+  The moment the cutscene ends it starts to fade, over **1 s** (`fade_time` on
+  `scenes/ghost_candle.tscn`), then frees its tile.
 - It goes down on the ground wherever other items can (see "Where items can go
-  down"), but not on tables. **Its candle only lights inside a house**: in the
-  trailer or on the home plot the lighter ignores it.
-- **Art:** `art/overworld/ghost_jar.png`, rows of 16×16 frames. Which row
-  is which: unlit 0, lit 1 (the flame, 3 frames) and burned 2 are under
-  **Sheet rows** on `scenes/ghost_jar.tscn`; each caught ghost's row is in
-  `CAPTURED_ROWS` in `scripts/interactables/ghost_jar.gd` (rows 4-15, in the
-  order of the Aseprite file's tags). **Heretic** and **Phantom** have no
-  row yet, so they show the closed, empty jar (row 3, `CLOSED_ROW`). To add
-  one, draw its row, then add a line to `CAPTURED_ROWS`.
-- Toolbar icon: the unlit frame of the same sheet (`items/ghost_jar.tres`).
+  down"), but not on tables. **It only lights inside a house**: in the trailer
+  or on the home plot the lighter ignores it.
+- **Art:** `art/overworld/ghost_candle.png`, rows of 16×16 frames: unlit in
+  row 0, lit in row 1 (the flame, 2 frames, `fps` 6), burned in row 2. Set
+  under **Sheet rows** on `scenes/ghost_candle.tscn`.
+- Toolbar icon: `art/toolbar_icons/ghost_candle.png` (`items/ghost_candle.tres`).
+- Old saves with a ghost jar in them turn it into a ghost candle
+  (`RENAMED_ITEMS` in `scripts/saved_items.gd`).

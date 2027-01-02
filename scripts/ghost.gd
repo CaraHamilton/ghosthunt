@@ -631,7 +631,7 @@ func begin_ritual(fade_out := 1.0) -> void:
 
 ## The ritual pulls it to `spot`, where it fades in (over `fade` seconds)
 ## in its floating animation, facing the camera (down), floating `height` px up
-## off the floor (over the ghost jar). Only the picture and its glow go up:
+## off the floor (over the ghost candle). Only the picture and its glow go up:
 ## its feet - its shadow, and what it's drawn in front of or behind - stay
 ## at `spot`. Its calmed form floats there too.
 func appear_for_ritual(spot: Vector2, height := 0.0, fade := 1.0) -> void:
@@ -687,26 +687,6 @@ func calm(time: float) -> void:
 		calmed.visible = true
 		calmed.play())
 	tween.tween_property(calmed, "modulate", Color.WHITE, time * 0.6)
-
-
-## The end of a successful ritual: the calmed ghost is sucked into the ghost
-## jar at `point` (global) - it shrinks towards it and fades out over `time`
-## seconds, its glow with it - then it's gone (hidden; it isn't freed -
-## other things still look it up).
-func suck_into(point: Vector2, time: float) -> void:
-	var target := to_local(point)
-	var tween := create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	for node in [$Sprite, get_node_or_null(^"CalmSprite")]:
-		var sprite := node as Node2D
-		if sprite == null or not sprite.visible:
-			continue
-		tween.tween_property(sprite, "position", target, time)
-		tween.tween_property(sprite, "scale", Vector2(0.1, 0.1), time)
-		tween.tween_property(sprite, "modulate:a", 0.0, time)
-	tween.tween_property($Glow, "energy", 0.0, time)
-	tween.chain().tween_callback(func() -> void:
-		is_manifested = false
-		visible = false)
 
 
 ## Where the sprite and its glow normally sit (px above the feet - as in
